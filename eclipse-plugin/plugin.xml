@@ -73,19 +73,6 @@
    </extension>
    <!-- OPEN-36: the agent status in the status bar is added by ui.StatusTrim at start-up (an E4 tool control; as a
         toolbar <control> here it was only 7 px high on Windows, 27 Nov). -->
-   <!-- OPEN-36: the Agent Activity view's own area, to the right of the Console: not stacked with the Console (which
-        comes to the front whenever the program prints) nor with Variables (front at each stop). Applies to a new or
-        reset perspective (Window > Perspective > Reset Perspective...). -->
-   <extension point="org.eclipse.ui.perspectiveExtensions">
-      <perspectiveExtension targetID="org.eclipse.jdt.ui.JavaPerspective">
-         <view id="org.learningfromexperience.eclipse.agentdebug.activityView" relative="org.eclipse.ui.console.ConsoleView"
-               relationship="right" ratio="0.45" visible="false"/>
-      </perspectiveExtension>
-      <perspectiveExtension targetID="org.eclipse.debug.ui.DebugPerspective">
-         <view id="org.learningfromexperience.eclipse.agentdebug.activityView" relative="org.eclipse.ui.console.ConsoleView"
-               relationship="right" ratio="0.45" visible="false"/>
-      </perspectiveExtension>
-   </extension>
    <!-- OPEN-35: where the debug views go when an agent session opens them in the Java perspective: their own group
         under the editor, never the group of the terminal that runs Claude. Placeholders only (visible="false"): the
         Java perspective looks unchanged until debugging starts. Applies to a new or reset Java perspective. -->
@@ -101,23 +88,12 @@
                relationship="stack" visible="false"/>
       </perspectiveExtension>
    </extension>
-   <!-- OPEN-36: when Eclipse switches to the Debug perspective for an agent investigation, the open terminal views
-        (the Claude terminal) are shown there too (TerminalCarrier). Their place: below the Debug view, where neither the
-        Console nor Variables covers them. Placeholders only (visible="false"); the ":*" forms cover a second Terminal
-        view. IDs: Eclipse Platform Terminal (2025-09 and later) and the earlier CDT/TM Terminal. Applies to a new or
-        reset Debug perspective; in an existing one TerminalCarrier moves a covered terminal once. -->
+   <!-- OPEN-59: GitHub Copilot's Chat view, carried into the Debug perspective for an agent investigation (TerminalCarrier).
+        The terminal views are not carried or placed any more (29 Nov): their placeholders here were removed. -->
    <extension point="org.eclipse.ui.perspectiveExtensions">
       <perspectiveExtension targetID="org.eclipse.debug.ui.DebugPerspective">
-         <view id="org.eclipse.terminal.view.ui.TerminalsView" relative="org.eclipse.debug.ui.DebugView"
-               relationship="bottom" ratio="0.5" visible="false"/>
-         <view id="org.eclipse.terminal.view.ui.TerminalsView:*" relative="org.eclipse.terminal.view.ui.TerminalsView"
-               relationship="stack" visible="false"/>
-         <view id="org.eclipse.tm.terminal.view.ui.TerminalsView" relative="org.eclipse.terminal.view.ui.TerminalsView"
-               relationship="stack" visible="false"/>
-         <view id="org.eclipse.tm.terminal.view.ui.TerminalsView:*" relative="org.eclipse.terminal.view.ui.TerminalsView"
-               relationship="stack" visible="false"/>
-         <!-- OPEN-59: GitHub Copilot's Chat view, carried along like the terminal; same place as Copilot gives it in
-              the Resource perspective (right of the editors). Ignored when Copilot is not installed. -->
+         <!-- Same place as Copilot gives it in the Resource perspective (right of the editors). Ignored when Copilot
+              is not installed. -->
          <view id="com.microsoft.copilot.eclipse.ui.chat.ChatView" relative="org.eclipse.ui.editorss"
                relationship="right" ratio="0.66" visible="false"/>
       </perspectiveExtension>

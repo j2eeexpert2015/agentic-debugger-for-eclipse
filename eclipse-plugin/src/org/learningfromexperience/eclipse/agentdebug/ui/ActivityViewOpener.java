@@ -13,22 +13,14 @@ import org.eclipse.ui.PlatformUI;
 import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
 
 /**
- * Opens Agent Activity when an agent investigation starts (OPEN-36), once per investigation, and keeps it in view when
- * it ends. No notification popup at the end (removed 26 Nov, OPEN-52): the Agent Activity banner, the status bar and
- * the agent's own answer already say it.
+ * Prepares Eclipse when an agent investigation starts (OPEN-36): switches to the Debug perspective if the preference
+ * says so, carrying Copilot's Chat view along. <b>Agent Activity is not opened by itself any more</b> (Ayan, 29 Nov
+ * 01:15): the user opens it from the agent status in the status bar (bottom left), as its own window (default) or as a
+ * docked view (Preferences &gt; Agentic Debugger), wherever it was last put. No notification popup at the end (removed
+ * 26 Nov, OPEN-52).
  *
- * <p><b>Own window (default).</b> {@link ActivityWindow}: belongs to the Eclipse window, not to a perspective, so the
- * switch to the Debug perspective cannot hide it (user check 25 Nov 02:38: the floating view of the Java perspective
- * disappeared at the switch). A floating view this plugin made earlier ({@link ActivityViewPlacement#AUTO_FLOATED}) is
- * closed in each perspective it shows up in, so there is only one Agent Activity.
- *
- * <p><b>Docked view</b> (Preferences &gt; Agentic Debugger, own window off). The view is shown with
- * {@link IWorkbenchPage#VIEW_VISIBLE}: brought to the front of its own area, never activated, so the keyboard stays
- * where the user types (the Claude terminal). Its area: to the right of the Console (plugin.xml for a new or reset
- * perspective; {@link ActivityViewPlacement} moves it there when it shares a stack with other views, for example
- * Variables, so no other view can hide it); shown again in any perspective activated during an investigation.
- *
- * <p>In both cases: if the user closes it during an investigation, it is not opened again until the next one.
+ * <p>A floating view this plugin made before 25 Nov ({@link ActivityViewPlacement#AUTO_FLOATED}) is still closed in
+ * each perspective it shows up in, so there is only one Agent Activity.
  *
  * @author Ayan Dutta
  */
@@ -70,12 +62,7 @@ public final class ActivityViewOpener {
             // The perspective may have changed during the run (for example to Debug): keep the view clear there too.
             IWorkbenchWindow window = PlatformUI.isWorkbenchRunning() ? PlatformUI.getWorkbench().getActiveWorkbenchWindow() : null;
             IWorkbenchPage page = window == null ? null : window.getActivePage();
-            if (ownWindow()) {
-                if (page != null) ActivityViewPlacement.hideAutoFloated(window, page);
-            } else if (page != null && page.findView(AgentActivityView.ID) != null) {
-                ActivityViewPlacement.ensureOwnArea(window);
-                page.showView(AgentActivityView.ID, null, IWorkbenchPage.VIEW_VISIBLE);
-            }
+            if (ownWindow() && page != null) ActivityViewPlacement.hideAutoFloated(window, page);
         } catch (Exception | LinkageError ignored) {
             // Placement is a convenience.
         }
@@ -93,32 +80,19 @@ public final class ActivityViewOpener {
             listenToPerspectives(window);
             IWorkbenchPage page = window.getActivePage();
             if (page == null) return;
-            // First the perspective the session will end up in, then the view: a switch after the view was shown
-            // would leave it behind in the old perspective.
             if (switchToDebug()) {
                 IPerspectiveDescriptor debug = PlatformUI.getWorkbench().getPerspectiveRegistry()
                         .findPerspectiveWithId(DEBUG_PERSPECTIVE);
                 if (debug != null && (page.getPerspective() == null || !DEBUG_PERSPECTIVE.equals(page.getPerspective().getId())))
-                    TerminalCarrier.switchPerspective(window, page, debug);   // the terminal views come along
+                    TerminalCarrier.switchPerspective(window, page, debug);   // Copilot's Chat comes along
             }
-            if (ownWindow()) {
-                ActivityViewPlacement.hideAutoFloated(window, page);
-                ActivityWindow.open(window, false);
-            } else {
-                place(window, page);
-            }
+            // Agent Activity is not opened here (Ayan, 29 Nov 01:15): the user opens it from the status bar.
+            if (ownWindow()) ActivityViewPlacement.hideAutoFloated(window, page);   // leftovers from before 25 Nov
         } catch (Exception | LinkageError unavailable) {
-            // Showing the view is a convenience; it must never affect debugging.
-            Platform.getLog(ActivityViewOpener.class).warn("[Agentic Debugger] Could not open Agent Activity: " + unavailable);
+            // A convenience; it must never affect debugging.
+            Platform.getLog(ActivityViewOpener.class).warn("[Agentic Debugger] Could not prepare the investigation's"
+                    + " perspective: " + unavailable);
         }
-    }
-
-    /** Creates the view in the page's perspective, puts it where nothing hides it, brings it to the front. */
-    private static void place(IWorkbenchWindow window, IWorkbenchPage page) throws Exception {
-        // Never activated: the keyboard stays where the user types.
-        page.showView(AgentActivityView.ID, null, IWorkbenchPage.VIEW_CREATE);
-        ActivityViewPlacement.ensureOwnArea(window);
-        page.showView(AgentActivityView.ID, null, IWorkbenchPage.VIEW_VISIBLE);
     }
 
     /** Agent Activity in its own window (default), or as a docked view: Preferences &gt; Agentic Debugger. */
@@ -171,30 +145,16 @@ public final class ActivityViewOpener {
                     if (shown != null && !shown.isDisposed())
                         shown.asyncExec(() -> TerminalCarrier.carry(window, page, terminals));
                 }
-                boolean ownWindow = ownWindow();
-                ActivityStore.Investigation current = ActivityStore.global().current();
-                if (!ownWindow && (current == null || !recent(current))) return;
+                if (!ownWindow()) return;                     // the docked view is not shown by itself (29 Nov)
                 Display display = Display.getDefault();
                 if (display == null || display.isDisposed()) return;
                 display.asyncExec(() -> {
                     try {
-                        if (ownWindow) ActivityViewPlacement.hideAutoFloated(window, page);
-                        else place(window, page);
+                        ActivityViewPlacement.hideAutoFloated(window, page);
                     } catch (Exception | LinkageError ignored) {
                         // A convenience only.
                     }
                 });
             }
         });
-    }
-
-    /** Running, or finished less than ten minutes ago (its result is still worth seeing). */
-    private static boolean recent(ActivityStore.Investigation inv) {
-        if (!inv.finished()) return true;
-        try {
-            return java.time.Duration.between(java.time.Instant.parse(inv.finishedAt()), java.time.Instant.now()).toMinutes() < 10;
-        } catch (RuntimeException unknown) {
-            return false;
-        }
-    }
-}
+    }}

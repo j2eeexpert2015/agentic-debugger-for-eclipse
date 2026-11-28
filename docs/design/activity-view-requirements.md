@@ -53,7 +53,7 @@ Layout in the Java perspective (the Activity view column comes with OPEN-36):
 
 **Behaviour**
 
-- A1 The view opens by itself when an investigation starts and is pinned. It comes to the front of its area without taking the keyboard focus from the Claude terminal. It can also be opened with Window → Show View → Agentic Debugger → Agent Activity.
+- A1 (Changed 29 Nov: Agent Activity no longer opens by itself, nor is it moved; the user opens it from the agent status in the status bar.) The view opens by itself when an investigation starts and is pinned. It comes to the front of its area without taking the keyboard focus from the Claude terminal. It can also be opened with Window → Show View → Agentic Debugger → Agent Activity.
 - A2 It works with reports on or off, and when the agent is not connected (then it says so).
 
 **Status banner** (top, always visible)

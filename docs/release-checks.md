@@ -61,7 +61,7 @@ Watch the Agent Activity window during the runs above, and do these extra cases:
 
 | # | Case | How | Expected |
 |---|---|---|---|
-| D1 | Normal run | any of C1 to C3 | opens by itself at the right without taking the keyboard; banner thinking (orange) / debugging (red) / finished (green); "Paused in Class.method:line" while stopped; the agent's analysis at the end; Open HTML Report works |
+| D1 | Normal run | any of C1 to C3 | does **not** open by itself (29 Nov); click the agent status in the status bar (bottom left): it opens; banner thinking (orange) / debugging (red) / finished (green); "Paused in Class.method:line" while stopped; the agent's analysis at the end; Open HTML Report works |
 | D2 | Run without a stop | prompt: `Run StepFilterApplication in phase-one-debugging in the debugger with the eclipse-debugger tools, without breakpoints, and tell me what it prints.` | warning that the program ended without a stop; finished banner |
 | D3 | Window closed | close Agent Activity in the middle of a run | the run goes on; clicking the agent status in Eclipse's status bar opens it again with the full history |
 | D4 | Agent stops | press Stop in the Copilot chat in the middle of a run | after 2 minutes the warning "no agent activity"; the agent's own program and breakpoints are cleaned up at the latest after 10 minutes (banner: ended without the agent finishing it) |

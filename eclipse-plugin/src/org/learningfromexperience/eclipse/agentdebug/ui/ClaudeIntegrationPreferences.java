@@ -59,8 +59,9 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
         perspective.addListener(SWT.Selection, event -> save(settings, PerspectivePolicy.SWITCH_TO_DEBUG_PERSPECTIVE,
                 perspective.getSelection()));
         Button window = PrefUi.check(debugs, "Show Agent Activity in its own window",
-                "A separate window that stays on top of Eclipse; move it anywhere, even to a second screen, and it opens"
-                        + " there next time. Off: a view next to the Console.",
+                "Opened from the agent status in the status bar (bottom left). A separate window that stays on top of"
+                        + " Eclipse; move it anywhere, even to a second screen, and it opens there next time. Off: a view"
+                        + " in the Eclipse window.",
                 PerspectivePolicy.floatingActivityView(settings.get(PerspectivePolicy.FLOATING_ACTIVITY_VIEW, null)));
         window.addListener(SWT.Selection, event -> {
             if (!window.getSelection()) ActivityWindow.close();   // the docked view takes over

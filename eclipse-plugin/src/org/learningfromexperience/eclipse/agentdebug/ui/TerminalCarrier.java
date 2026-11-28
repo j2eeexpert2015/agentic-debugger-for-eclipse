@@ -12,7 +12,11 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 
 /**
- * Carries the open terminal views into the perspective Eclipse switches to for an agent investigation (OPEN-36, user
+ * <b>Since 29 Nov (Ayan, 00:58): carries only GitHub Copilot's Chat view</b> ({@link PerspectivePolicy#carriedView}).
+ * Terminal views are no longer carried or placed: the Claude terminal stays where the user has it, in its own
+ * perspective. The text below describes the earlier behaviour for terminals, kept for the record.
+ *
+ * <p>Carries the open terminal views into the perspective Eclipse switches to for an agent investigation (OPEN-36, user
  * request 25 Nov 02:57): the Claude terminal no longer disappears when Eclipse switches to the Debug perspective.
  * GitHub Copilot's Chat view is carried the same way (OPEN-59, 27 Nov): the same view with the same conversation,
  * nothing restarted; a new or reset Debug perspective has a place for it to the right of the editors (plugin.xml).
@@ -27,9 +31,8 @@ import org.eclipse.ui.IWorkbenchWindow;
  * <p><b>Keyboard.</b> The views are shown without activation; only the terminal view that had the keyboard before the
  * switch gets it back, so typing in the Claude terminal continues.
  *
- * <p><b>Place.</b> A new or reset Debug perspective has a place for it below the Debug view (plugin.xml). In an existing
- * one, a terminal that lands in a tab group with Console or Variables is moved once into a group of its own
- * ({@link ActivityViewPlacement#giveTerminalItsArea}); afterwards Eclipse keeps it where the user puts it.
+ * <p><b>Place.</b> Until 29 Nov a terminal got a place below the Debug view (plugin.xml placeholders and a one-time
+ * move); both removed.
  *
  * <p>Never throws: a convenience that must never affect debugging.
  *
@@ -72,8 +75,6 @@ final class TerminalCarrier {
         for (Open terminal : terminals) {
             try {
                 page.showView(terminal.id(), terminal.secondaryId(), IWorkbenchPage.VIEW_CREATE);
-                if (PerspectivePolicy.terminalView(terminal.id()))
-                    ActivityViewPlacement.giveTerminalItsArea(window, terminal.id(), terminal.secondaryId());
                 IViewPart shown = page.showView(terminal.id(), terminal.secondaryId(), IWorkbenchPage.VIEW_VISIBLE);
                 if (terminal.active() && shown != null) page.activate(shown);
             } catch (Exception | LinkageError failed) {

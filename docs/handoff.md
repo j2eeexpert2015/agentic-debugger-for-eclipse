@@ -312,6 +312,19 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`no-view-moves-1.zip` (29 Nov 01:10, includes `no-terminal-handling-1.zip`), on `ci/open-73-test-names-all-platforms`:
+the plugin no longer rearranges views (OPEN-75, Ayan 00:58 and 01:02). Agent Activity (docked): `ensureOwnArea` and
+its calls (`ActivityViewOpener.place`, `keepInView`, the perspective listener, `AgentStatusControl`) removed, and its
+places in plugin.xml (Java and Debug perspectives) removed; it opens wherever Eclipse or the user put it. Terminal: `PerspectivePolicy.carriedView` is Copilot's Chat only (test PP-U8 changed);
+`TerminalCarrier.carry` no longer places terminals; `ActivityViewPlacement.giveTerminalItsArea` removed; the terminal
+placeholders in the Debug perspective removed from plugin.xml. The OPEN-75 attempt (`open-75-terminal-front-1..4`,
+terminal in the Console's tab group, Console buttons switched off during an investigation) was dropped unmerged.
+`no-view-moves-2.zip` adds: Agent Activity no longer opens by itself (Ayan 01:15): `ActivityViewOpener` only switches
+the perspective (if set) and closes pre-25-Nov floating leftovers; the user opens it from the agent status in the
+status bar (`AgentStatusControl`, unchanged). Release check D1 and the preference tooltip updated.
+
+Before it:
+
 `ci-cross-platform-7.zip` (28 Nov 22:40), docs only: run #6 (with -6) was green on every job, all three systems
 (6 min 55 s); STATUS rows OPEN-54/55, test-plan §2, this file. Next: pull request `ci/open-73-test-names-all-platforms`
 → `main` ("CI and release" must pass), squash merge, then the `main` ruleset (docs/ci.md).

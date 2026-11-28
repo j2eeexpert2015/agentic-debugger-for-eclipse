@@ -144,9 +144,12 @@ public final class PerspectivePolicy {
         return COPILOT_CHAT_VIEW.equals(viewId);
     }
 
-    /** Views carried into the Debug perspective for an investigation: terminal views and Copilot's Chat view. */
+    /**
+     * Views carried into the Debug perspective for an investigation: Copilot's Chat view only. Terminal views are no
+     * longer carried or placed (Ayan, 29 Nov 00:58): the terminal stays where the user has it, in its own perspective.
+     */
     public static boolean carriedView(String viewId) {
-        return terminalView(viewId) || copilotChatView(viewId);
+        return copilotChatView(viewId);
     }
 
     /** JDK code that the editor skips when choosing which frame to show (the Debug view still shows it). */

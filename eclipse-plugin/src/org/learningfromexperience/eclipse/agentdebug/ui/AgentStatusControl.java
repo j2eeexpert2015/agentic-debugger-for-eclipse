@@ -164,9 +164,7 @@ public final class AgentStatusControl {
             }
             IWorkbenchPage page = window == null ? null : window.getActivePage();
             if (page == null) return;
-            page.showView(AgentActivityView.ID, null, IWorkbenchPage.VIEW_CREATE);
-            ActivityViewPlacement.ensureOwnArea(window);
-            page.showView(AgentActivityView.ID);
+            page.showView(AgentActivityView.ID);   // where Eclipse or the user put it (not moved since 29 Nov)
         } catch (Exception unavailable) {
             System.err.println("[Eclipse Agentic Debugger] Could not open Agent Activity: " + unavailable.getMessage());
         }
