@@ -15,6 +15,25 @@
     <build>
       <plugins>
 
+        <!-- macOS (28 Nov, all-platform runs): org.eclipse.jdt.launching pulls in the macOS-only fragment
+             org.eclipse.jdt.launching.macosx, and the plain unit-test run (maven-surefire, above) then failed to
+             collect the dependencies ("Invalid Collect Request: null"). Removing the fragment broke resolution, but
+             jdt.launching asks for it only when org.eclipse.jdt.buildtime is not true (its p2 filter): setting that
+             for the build is the way Eclipse provides to leave it out. No effect on Windows and Linux, nor on the
+             installed plugin (the property only applies to this build's dependency resolution). -->
+        <plugin>
+          <groupId>org.eclipse.tycho</groupId>
+          <artifactId>target-platform-configuration</artifactId>
+          <version>${tycho.version}</version>
+          <configuration>
+            <dependency-resolution>
+              <profileProperties>
+                <org.eclipse.jdt.buildtime>true</org.eclipse.jdt.buildtime>
+              </profileProperties>
+            </dependency-resolution>
+          </configuration>
+        </plugin>
+
         <!-- Unit tests (folder "tests", declared as a test source folder in .classpath), JUnit 5.
              Tycho's documented way for plain unit tests in an eclipse-plugin module: maven-surefire-plugin
              with an explicit JUnit Platform provider (https://tycho.eclipseprojects.io/doc/master/TestingBundles.html,
