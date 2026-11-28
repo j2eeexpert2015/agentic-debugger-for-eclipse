@@ -100,6 +100,8 @@ class SequencePageTest {
         assertTrue(html.contains("INFERRED"), "back in the caller is marked inferred");
         assertTrue(html.contains("Agent thinking · 8.0 s") || html.contains("Agent thinking · 8 s"), html);
         assertTrue(html.contains("sqbox cur"), "the paused stop glows");
+        assertTrue(html.contains("return sqGo(-1)") && html.contains("return sqGo(1)") && html.contains("return sqReplay()")
+                && SequencePage.SCRIPT.contains("function sqKeys"), "Previous, Next and Replay, as in Program flow (29 Nov)");
         assertTrue(SequencePage.live(inv(RUN.subList(0, 2), false, null)).contains("No pause yet"));
     }
 

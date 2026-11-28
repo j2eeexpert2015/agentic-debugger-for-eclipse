@@ -148,6 +148,12 @@ final class SequencePage {
                     + " (caller in the stack)</span><span class=\"ls\"><i></i>step, same method</span><span class=\"lr\"><i>"
                     + "</i>back in the caller (inferred)</span><span class=\"th\">thinking N s = the agent's time between"
                     + " calls</span></div>");
+            // Ayan 29 Nov 03:07: Previous, Next and Replay as in Program flow, through the pauses and the moves between them.
+            out.append("<div class=\"sqctl\"><button onclick=\"sqStop();return sqGo(-1)\" title=\"Previous (←)\">← Previous"
+                    + "</button><button class=\"p\" onclick=\"sqStop();return sqGo(1)\" title=\"Next (→)\">Next →</button>"
+                    + "<button id=\"sqplay\" onclick=\"return sqReplay()\" title=\"Go through the pauses and the moves from"
+                    + " the start (R)\">&#x27F2; Replay</button><span id=\"sqnum\"></span><span class=\"sqhint\">pauses and"
+                    + " the moves between them · keys ← → R</span></div>");
         }
         out.append("</div><div class=\"sqp sqd-sel\"><div class=\"sqh\"><b id=\"sqselt\">Selected</b><small>click a box, a line"
                 + " or a class</small></div><div class=\"sqblocks\">");
@@ -570,6 +576,12 @@ final class SequencePage {
             .sqleg .ls{color:#15803d}.sqleg .ls i{border-top:3px dashed #16a34a}
             .sqleg .lr{color:#6d28d9}.sqleg .lr i{border-top:3px dotted #7c3aed}
             .sqleg .th{color:#9a3412;font-style:italic}
+            .sqctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #e2e8f0}
+            .sqctl button{font:inherit;font-size:13px;font-weight:600;padding:4px 14px;border:1.5px solid #94a3b8;border-radius:7px;
+            background:#fff;color:#111827;cursor:pointer}
+            .sqctl button.p{background:#2563eb;color:#fff;border-color:#2563eb}
+            .sqctl #sqnum{font-size:13px;font-weight:600;color:#111827;min-width:60px}
+            .sqctl .sqhint{font-size:12px;color:#374151;margin-left:auto}
             .sqblocks{padding:10px 12px}.sqb{display:none}.sqb.on{display:block}
             .sqb>h3{font-size:14px;margin:2px 0 6px;color:#0b1220;overflow-wrap:anywhere}
             .sqb>h3{border-left:4px solid var(--cc,transparent);padding-left:var(--pl,0)}
@@ -613,6 +625,10 @@ final class SequencePage {
             body.dark .sqleg{border-color:#223047}body.dark .sqleg span{background:#1b2638}
             body.dark .sqleg .le{color:#fda4af}body.dark .sqleg .lc{color:#67e8f9}body.dark .sqleg .ls{color:#86efac}
             body.dark .sqleg .lr{color:#d8b4fe}
+            body.dark .sqctl{border-color:#223047}
+            body.dark .sqctl button{background:#1b2638;color:#f1f5fb;border:1px solid #2c3a50;border-radius:10px}
+            body.dark .sqctl button.p{background:#5aa2ff;color:#07122b;border-color:#5aa2ff}
+            body.dark .sqctl #sqnum{color:#f1f5fb}body.dark .sqctl .sqhint{color:#c3cfdf}
             body.dark .sqev:hover{background:#1b2638}
             body.dark .sqev.stop{background:var(--ck)}
             body.dark .sqev.wait{background:rgba(245,158,11,.14);border-color:#f59e0b}
@@ -632,6 +648,27 @@ final class SequencePage {
               blocks.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-b')===k);});
               var on=root.querySelector('.sqb.on');var t=document.getElementById('sqselt');if(t)t.textContent=on?on.getAttribute('data-t'):'Selected';
               root.querySelectorAll('[data-k]').forEach(function(e){e.classList.toggle('sel',!!ad.sq&&e.getAttribute('data-k')===ad.sq);});
-              var tl=root.querySelector('.sqtl');if(tl&&!ad.sq&&ad.follow&&!ad.paused)tl.scrollTop=tl.scrollHeight;}
+              var tl=root.querySelector('.sqtl');if(tl&&!ad.sq&&ad.follow&&!ad.paused)tl.scrollTop=tl.scrollHeight;
+              sqNum();}
+            // Previous, Next, Replay (29 Nov): the first move, the first pause, the next move, the next pause, ...
+            var sq={timer:null};
+            function sqKeys(){var r=document.getElementById('seq'),k=[];if(!r)return k;
+              var n=r.querySelectorAll('.sqbox').length;
+              for(var i=0;i<n;i++){if(r.querySelector('.sqb[data-b="e'+i+'"]'))k.push('e'+i);k.push('s'+i);}return k;}
+            function sqNum(){var e=document.getElementById('sqnum');if(!e)return;var k=sqKeys(),i=k.indexOf(ad.sq);
+              e.textContent=k.length?(i<0?'':(i+1)+' of '+k.length):'';}
+            function sqGo(d){var k=sqKeys();if(!k.length)return false;var i=k.indexOf(ad.sq);
+              i=i<0?(d>0?0:k.length-1):Math.max(0,Math.min(k.length-1,i+d));adSq(k[i]);return false;}
+            function sqStop(){if(sq.timer){clearInterval(sq.timer);sq.timer=null;}
+              var b=document.getElementById('sqplay');if(b)b.textContent='\u27F2 Replay';}
+            function sqReplay(){if(sq.timer){sqStop();return false;}var k=sqKeys();if(!k.length)return false;adSq(k[0]);
+              var b=document.getElementById('sqplay');if(b)b.textContent='\u25A0 Stop';
+              sq.timer=setInterval(function(){var k=sqKeys(),i=k.indexOf(ad.sq);if(i<0||i>=k.length-1){sqStop();return;}
+                adSq(k[i+1]);},1600);return false;}
+            document.addEventListener('keydown',function(e){if(!document.body.classList.contains('vseq'))return;
+              if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+              if(e.key==='ArrowRight'){sqStop();sqGo(1);e.preventDefault();}
+              else if(e.key==='ArrowLeft'){sqStop();sqGo(-1);e.preventDefault();}
+              else if(e.key==='r'||e.key==='R')sqReplay();});
             """;
 }

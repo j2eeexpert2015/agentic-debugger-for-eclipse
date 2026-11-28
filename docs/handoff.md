@@ -312,6 +312,10 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`open-77-server-refresh-2.zip` (29 Nov 03:20): adds Previous / Next / Replay to the Sequence view (report and Agent
+Activity; `SequencePage` live() controls, SCRIPT `sqKeys`, `sqGo`, `sqReplay`, `sqNum`, CSS `.sqctl`; test SQ-U4).
+Checked here in a browser on the loyalty sample: Next and → move through 10 places (5 pauses, 5 moves).
+
 `open-77-server-refresh-1.zip` (29 Nov 02:55, includes everything since the CI branch): OPEN-77, Claude Code started an
 old MCP server in the test Eclipse. `AgentDebugStartup`: the Claude runtime refresh no longer skipped when
 `AGENTDEBUG_FIXTURE_SOURCE` is set. `ClaudeIntegration.registration()` / `status()`: for our current entry, the jar and
