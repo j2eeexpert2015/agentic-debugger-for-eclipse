@@ -452,6 +452,12 @@ public final class ActivityPage {
             #bar .rep{flex:1;color:#6b7280;font-size:11.5px}
             body.report a.src{color:inherit;text-decoration:none;cursor:text;pointer-events:none}
             body.report #jump{display:none!important}
+            body.js.vseq main.fl,body.js.vseq #fctl,body.js.vseq .flegend,body.js.vseq .ftrack,body.js.vseq .fmis,
+            body.js.vseq #pin .ftw{display:none}
+            body.js.vseq{padding-bottom:14px}
+            body.report:not(.js) #seq{display:block}
+            body.js #seq>h2.seqh{display:none}
+            body.js #seq .fd{display:block}
             """;
 
     /**
@@ -459,11 +465,13 @@ public final class ActivityPage {
      * itself (styles, script, content; nothing is loaded from anywhere), and the content is in the HTML, so the report
      * reads without its script too; the script only adds the interactions.
      *
-     * <p>Two views of the same investigation (OPEN-30 R4, phase 1): <b>Program flow</b> (the default, {@link FlowPage}):
-     * where the program went, one place at a time, with Previous, Next and Replay; and <b>All steps</b>: the page of
+     * <p>Three views of the same investigation, as in the Agent Activity view (OPEN-30 R4; Sequence added 29 Nov, Ayan:
+     * "both should be in sync"): <b>Program flow</b> (the default, {@link FlowPage}): where the program went, one place
+     * at a time, with Previous, Next and Replay; <b>Sequence</b> ({@link SequencePage}, OPEN-65): the pauses by class,
+     * the moves between them and the timeline, click a box, a line or a class; and <b>All steps</b>: the page of
      * the Agent Activity view, every tool call in order, with Expand All and Collapse All. Differences of All steps
      * from the view: no Follow and no Open HTML Report, source references are text, the time taken is written in,
-     * every step's details and the last stop are open. Without the script both views are shown, one after the other.
+     * every step's details and the last stop are open. Without the script all three are shown, one after the other.
      *
      * @param product shown next to "Debugging session report" (the report setting's project name)
      */
@@ -484,8 +492,9 @@ public final class ActivityPage {
                 + (started.isEmpty() ? "" : " - " + started);
         return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + html(title)
-                + "</title><style>" + CSS + ReportFormat.MARKDOWN_CSS + REPORT_CSS + FlowPage.CSS + FlowPage.DARK_CSS + "</style><script>" + SCRIPT
-                + FlowPage.SCRIPT + "</script></head><body class=\"report dark\">"
+                + "</title><style>" + CSS + ReportFormat.MARKDOWN_CSS + FlowPage.CSS + FlowPage.DARK_CSS + SequencePage.CSS
+                + REPORT_CSS + "</style><script>" + SCRIPT + FlowPage.SCRIPT + SequencePage.SCRIPT
+                + "</script></head><body class=\"report dark\">"
                 + "<div id=\"pin\"><div id=\"bar\"><span class=\"rep\">" + html("Debugging session report · "
                 + (product == null ? "Agentic Debugger" : product)) + "</span>"
                 + "<button class=\"xa\" onclick=\"return adSteps(true)\" title=\"Open the details of every step\">Expand All</button>"
@@ -494,14 +503,15 @@ public final class ActivityPage {
                 + " and the light look\">Light theme</button>")
                 + "<span id=\"toast\"></span></div><div id=\"banner\">" + banner + "</div></div>"
                 + "<div id=\"head\">" + head + "</div>"
-                + (inv == null ? "" : FlowPage.render(inv))
+                + (inv == null ? "" : FlowPage.render(inv)
+                        + "<div id=\"seq\"><h2 class=\"seqh\">Sequence</h2>" + SequencePage.live(inv) + "</div>")
                 + "<div id=\"all\"><h2 class=\"fallh\">All steps</h2>"
                 + "<ol id=\"steps\">" + steps + "</ol><div id=\"stop\">" + stop + "</div>"
                 + "<div id=\"warn\">" + u.get("warn") + "</div><div id=\"jswarn\"></div>"
                 + "<div id=\"analysis\">" + u.get("analysis") + "</div><div id=\"note\">" + u.get("note") + "</div></div>"
                 + "<a id=\"jump\" href=\"#\"></a>"
                 + "<script>ad.follow=false;ad.id=" + js(inv == null ? "" : inv.id()) + ";"
-                + (inv == null ? "" : "flInit();") + "</script>"
+                + (inv == null ? "" : "flInit();adSqApply();") + "</script>"
                 + "</body></html>";
     }
 

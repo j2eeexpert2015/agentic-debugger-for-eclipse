@@ -53,6 +53,26 @@ public final class ClaudeIntegration {
         stageSkill();
     }
 
+    /**
+     * Bug of 29 Nov (Ayan's test Eclipse): Claude Code's entry is right, but the server jar it starts is older than this
+     * plugin's (the start-up refresh had been skipped in the test Eclipse), so a new Claude session still ran the old
+     * server. A check of the entry therefore also puts this plugin's jar and launcher in place where they differ.
+     * Returns null when they are current, else why they could not be replaced (on Windows: a running Claude Code session
+     * keeps the jar open). Never throws.
+     */
+    private String refreshRuntime() {
+        try {
+            stageJar();
+            writeLauncher();
+            return null;
+        } catch (Exception | LinkageError failed) {
+            String why = failed.getMessage() == null ? failed.getClass().getSimpleName() : failed.getMessage();
+            return "The MCP server jar Claude Code starts (" + jar() + ") is older than this plugin's and could not be"
+                    + " replaced (" + why + "). A Claude Code session may still be using it: exit claude, then click"
+                    + " Check again.";
+        }
+    }
+
     /** OPEN-71: writes the Windows launcher with Eclipse's current Java and our jar (unchanged file left alone). */
     private void writeLauncher() throws IOException {
         if (isWindows()) CopilotRegistration.writeLauncher(directory, locateJava(), jar(), true);
@@ -155,7 +175,10 @@ public final class ClaudeIntegration {
         Result r = invoke(cli, "mcp", "get", SERVER);
         if (r.exit() != 0) return "Not configured";
         return switch (classify(ClaudeRegistration.parse(r.text()))) {
-            case CURRENT -> "Configured (user scope)";
+            case CURRENT -> {
+                String stale = refreshRuntime();
+                yield stale == null ? "Configured (user scope)" : "Needs an update: " + stale;
+            }
             case OLDER -> "Needs an update: Claude Code can't start the debugger with its current entry";
             default -> "Existing eclipse-debugger registration is not recognized; no changes made";
         };
@@ -176,7 +199,12 @@ public final class ClaudeIntegration {
         try {
             Result r = invoke(cli, "mcp", "get", SERVER);
             if (r.exit() != 0) return new RegistrationCheck(PreferenceStates.Registration.NOT_SET_UP, null);
-            return new RegistrationCheck(classify(ClaudeRegistration.parse(r.text())), null);
+            PreferenceStates.Registration state = classify(ClaudeRegistration.parse(r.text()));
+            if (state == PreferenceStates.Registration.CURRENT) {
+                String stale = refreshRuntime();
+                if (stale != null) return new RegistrationCheck(PreferenceStates.Registration.FAILED, stale);
+            }
+            return new RegistrationCheck(state, null);
         } catch (Exception | LinkageError failure) {
             String why = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
             return new RegistrationCheck(PreferenceStates.Registration.FAILED, why.endsWith(".") ? why : why + ".");

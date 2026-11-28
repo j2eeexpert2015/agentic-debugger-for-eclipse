@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.learningfromexperience.agentdebug.report.format.ReportFormat;
 
 /**
- * JUnit 5 unit tests for {@link SequencePage} (SQ-U1 to SQ-U5, OPEN-65, OPEN-66): lanes, the kind of each move, thinking time,
+ * JUnit 5 unit tests for {@link SequencePage} (SQ-U1 to SQ-U6, OPEN-65, OPEN-66): lanes, the kind of each move, thinking time,
  * the root cause box, and the page parts. Steps are shaped like the MCP server writes them.
  *
  * @author Ayan Dutta
@@ -134,5 +134,20 @@ class SequencePageTest {
         assertTrue(html.contains("waiting for the next pause or the end"), "resumed: running until the next pause");
         assertFalse(SequencePage.live(inv(run, false, null)).contains("waiting for the next pause"), "not while paused");
         assertEquals(SequencePage.colour(0), SequencePage.colour(SequencePage.CLASS_COLOURS.length), "colours repeat");
+    }
+
+    @Test @DisplayName("SQ-U6 the HTML report has the Sequence view too, like Agent Activity: its button, its diagram and its script")
+    void sqU6() {
+        String html = ActivityPage.report(inv(RUN, true, null), 0, java.time.ZoneId.of("Asia/Kolkata"), "Agentic Debugger");
+        assertTrue(html.contains("id=\"vflow\"") && html.contains("id=\"vseq\"") && html.contains("id=\"vall\""),
+                "three views: Program flow, Sequence, All steps");
+        assertTrue(html.contains("<div id=\"seq\"><h2 class=\"seqh\">Sequence</h2><div class=\"sq\">"), "the Sequence part");
+        assertTrue(html.contains("adSq('s4')") && html.contains("data-b=\"e3\""), "clickable boxes and lines, a block each");
+        assertTrue(html.contains("function adSqApply") && html.contains("flInit();adSqApply();"), "its script, started");
+        assertTrue(html.indexOf("<main class=\"fl\">") < html.indexOf("<div id=\"seq\">")
+                && html.indexOf("<div id=\"seq\">") < html.indexOf("<div id=\"all\">"), "in the order of the buttons");
+        assertTrue(html.contains("querySelectorAll('.fdetail .fd')") && html.contains("body.js #seq .fd{display:block}"),
+                "the flow's steps counted without the Sequence blocks, and those blocks shown");
+        assertFalse(html.contains(" src=\""), "nothing loaded from outside");
     }
 }

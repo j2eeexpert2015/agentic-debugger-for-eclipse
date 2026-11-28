@@ -962,15 +962,15 @@ final class FlowPage {
             function flInit(){document.body.classList.add('js');
               var tw=document.querySelector('.ftw'),pin=document.getElementById('pin');if(tw&&pin)pin.appendChild(tw);
               window.addEventListener('resize',flPin);
-              try{var t=localStorage.getItem('adReportTheme');if(t)flTheme(t==='dark');}catch(x){}fl.n=document.querySelectorAll('.fd').length;
+              try{var t=localStorage.getItem('adReportTheme');if(t)flTheme(t==='dark');}catch(x){}fl.n=document.querySelectorAll('.fdetail .fd').length;
               if(fl.n>0)flShow(0);
               document.addEventListener('keydown',function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
-                if(document.body.classList.contains('fall'))return;
+                if(document.body.classList.contains('fall')||document.body.classList.contains('vseq'))return;
                 if(e.key==='ArrowRight'){flStop();flShow(fl.cur+1);e.preventDefault();}
                 else if(e.key==='ArrowLeft'){flStop();flShow(fl.cur-1);e.preventDefault();}
                 else if(e.key==='r'||e.key==='R')flReplay();});}
             function flShow(i){if(fl.n===0)return false;i=Math.max(0,Math.min(fl.n-1,i));fl.cur=i;
-              var ds=document.querySelectorAll('.fd'),ns=document.querySelectorAll('a.fnode'),
+              var ds=document.querySelectorAll('.fdetail .fd'),ns=document.querySelectorAll('a.fnode'),
                 as=document.querySelectorAll('.farrow'),dots=document.querySelectorAll('#fctl .fdots a');
               for(var k=0;k<ds.length;k++)ds[k].classList.toggle('cur',k===i);
               for(var k=0;k<ns.length;k++){ns[k].classList.toggle('cur',k===i);ns[k].classList.toggle('later',k>i);
@@ -994,9 +994,10 @@ final class FlowPage {
             function flReplay(){if(fl.timer){flStop();return false;}flShow(0);
               document.getElementById('freplay').textContent='\\u25A0 Stop';
               fl.timer=setInterval(function(){if(fl.cur>=fl.n-1){flStop();return;}flShow(fl.cur+1);},1600);return false;}
-            function flView(all){flStop();document.body.classList.toggle('fall',all);
-              document.getElementById('vflow').classList.toggle('on',!all);
-              document.getElementById('vall').classList.toggle('on',all);window.scrollTo(0,0);return false;}
+            function flView(v){if(v===true)v='all';if(v!=='all'&&v!=='seq')v='flow';flStop();
+              document.body.classList.toggle('fall',v==='all');document.body.classList.toggle('vseq',v==='seq');
+              ['flow','seq','all'].forEach(function(n){var b=document.getElementById('v'+n);if(b)b.classList.toggle('on',n===v);});
+              if(v==='seq'&&window.adSqApply)adSqApply();window.scrollTo(0,0);return false;}
             """;
 
     /**
@@ -1015,8 +1016,10 @@ final class FlowPage {
                 + "debugger or the HTTP exchange <span class=\"ftag agent\">FROM THE AGENT</span> the agent's own "
                 + "statement, not checked by the tool <span class=\"ftag bp\">BREAKPOINT HIT</span></div>");
         out.append("<div class=\"fviews\"><button id=\"vflow\" class=\"on\" onclick=\"return flView(false)\" title=\"Where "
-                + "the program went, one place at a time\">Program flow</button><button id=\"vall\" onclick=\"return "
-                + "flView(true)\" title=\"Every tool call in order, as in the Agent Activity view\">All steps</button></div>");
+                + "the program went, one place at a time\">Program flow</button><button id=\"vseq\" onclick=\"return "
+                + "flView('seq')\" title=\"The pauses by class, the moves between them and a timeline; click a box, a line "
+                + "or a class\">Sequence</button><button id=\"vall\" onclick=\"return flView(true)\" title=\"Every tool "
+                + "call in order, as in the Agent Activity view\">All steps</button></div>");
         out.append(tracker(a, nodes));
         if (nodes.isEmpty()) {
             out.append("<main class=\"fl\"><div class=\"fflow\"><div class=\"note\">No steps were recorded.</div></div>"

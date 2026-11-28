@@ -312,6 +312,28 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`open-77-server-refresh-1.zip` (29 Nov 02:55, includes everything since the CI branch): OPEN-77, Claude Code started an
+old MCP server in the test Eclipse. `AgentDebugStartup`: the Claude runtime refresh no longer skipped when
+`AGENTDEBUG_FIXTURE_SOURCE` is set. `ClaudeIntegration.registration()` / `status()`: for our current entry, the jar and
+launcher are put in place where they differ (`refreshRuntime`), else "Couldn't check" with the reason. Not compiled
+here; trial needed.
+
+Before it:
+
+`sample-reports-1.zip` (29 Nov 02:20): seven sample HTML reports from invented runs (3 core Java, 2 Spring Boot,
+2 JUnit) in `docs/samples/`, the scenarios to build in `docs/design/sample-report-scenarios.md`, the generator
+`report/src/test/java/.../activity/SampleReports.java`. Made with the report code of `report-sequence-1.zip`.
+
+Before it:
+
+`report-sequence-1.zip` (29 Nov 01:55, includes `no-view-moves-2.zip`): OPEN-76, the HTML report gets the Sequence
+view, like Agent Activity (Ayan: "both should be in sync"). `ActivityPage.report`: `SequencePage.CSS`, `.SCRIPT` and
+`<div id="seq">` with `SequencePage.live(inv)`, report CSS for the view; `FlowPage.render`: button Sequence between
+Program flow and All steps; `FlowPage.SCRIPT`: `flView('flow'|'seq'|true)`, keys only in the flow, flow sections
+counted as `.fdetail .fd` (the Sequence blocks reuse class `fd`). Test SQ-U6. Report and its tests ran here.
+
+Before it:
+
 `no-view-moves-1.zip` (29 Nov 01:10, includes `no-terminal-handling-1.zip`), on `ci/open-73-test-names-all-platforms`:
 the plugin no longer rearranges views (OPEN-75, Ayan 00:58 and 01:02). Agent Activity (docked): `ensureOwnArea` and
 its calls (`ActivityViewOpener.place`, `keepInView`, the perspective listener, `AgentStatusControl`) removed, and its

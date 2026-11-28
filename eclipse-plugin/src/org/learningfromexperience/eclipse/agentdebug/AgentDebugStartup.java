@@ -76,9 +76,10 @@ public class AgentDebugStartup implements IStartup {
                         "[Eclipse Agentic Debugger] Background initialization successful."
                 );
 
-                // Refresh an already-configured MCP runtime only when its contents have changed.
+                // Refresh an already-configured MCP runtime only when its contents have changed. Also in the test
+                // Eclipse (fixture set): skipping it there left Claude Code starting an older server (bug, 29 Nov).
                 String fixture = System.getenv("AGENTDEBUG_FIXTURE_SOURCE");
-                try { if (fixture == null) new ClaudeIntegration().refreshBundledRuntime(); }
+                try { new ClaudeIntegration().refreshBundledRuntime(); }
                 catch (Exception error) {
                     System.err.println("[Eclipse Agentic Debugger] MCP runtime refresh failed: " + error.getMessage());
                 }

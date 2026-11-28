@@ -1,0 +1,1063 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debugging CatalogApplication - debugging session report - 09:49:59</title><style>*{box-sizing:border-box}
+body{font:13px/1.45 'Segoe UI',system-ui,sans-serif;margin:0;padding:8px 10px 14px;background:#fff;
+color:#1f2937;overflow-wrap:anywhere}
+#head h1{font-size:15px;margin:0 0 4px;color:#0b2545}
+.req{margin:0 0 6px;font-size:13px;color:#0b1220;background:#eff6ff;border:1px solid #93c5fd;
+border-left:4px solid #1d4ed8;border-radius:8px;padding:7px 12px}
+.req summary{cursor:pointer;list-style:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+overflow:hidden}
+.req summary::-webkit-details-marker{display:none}
+.req .lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+color:#1d4ed8;margin-bottom:1px}
+.req .more{color:#1d4ed8;font-size:12px;white-space:nowrap}
+.req[open] summary{display:block}
+.req[open] .clip{display:none}
+.req .full{white-space:pre-wrap}
+.dby{background:#EEEDFE;border:1px solid #AFA9EC;border-radius:8px;padding:8px 12px 7px;margin:4px 0 8px;
+color:#3C3489}
+.dby-h{font-size:13px;font-weight:700;color:#26215C}
+.dby>summary{list-style:none;cursor:pointer;font-size:12px;display:flex;align-items:baseline;gap:5px}
+.dby .facts{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dby[open] .tog{flex:1}
+.dby>summary::-webkit-details-marker{display:none}
+.dby[open]>summary{margin-bottom:6px}
+.dby[open]>summary .facts{display:none}
+.dby .fa{color:#3C3489}
+.dby .fm{color:#185FA5;font-weight:600}
+.dby .fs{color:#0F6E56;font-weight:600}
+.dby .tog{color:#534AB7;font-size:11.5px;white-space:nowrap;text-decoration:underline dotted}
+.dby .tog::after{content:"more \25B8"}
+.dby[open] .tog::after{content:"less \25B4"}
+.dby:not([open]){padding:4px 12px}
+.dby .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.dby .chip{display:inline-flex;border-radius:6px;overflow:hidden;font-size:12px;border:1px solid var(--cb)}
+.dby .chip .k{background:var(--ck);color:#fff;padding:3px 8px}
+.dby .chip .v{background:var(--cv);color:var(--ct);padding:3px 9px}
+.dby .chip .v b{font-weight:700}
+.dby .chip .ver{opacity:.8}
+.dby .chip .v.none{font-style:italic;color:#5F5E5A;background:#F1EFE8}
+.dby .chip.agent{--cb:#534AB7;--ck:#534AB7;--cv:#3C3489;--ct:#fff}
+.dby .chip.model{--cb:#185FA5;--ck:#185FA5;--cv:#E6F1FB;--ct:#042C53}
+.dby .chip.skill{--cb:#0F6E56;--ck:#0F6E56;--cv:#E1F5EE;--ct:#04342C}
+.dby .chip.effort{--cb:#888780;--ck:#5F5E5A;--cv:#F1EFE8;--ct:#2C2C2A}
+.dby .said{color:#BA7517;font-weight:700}
+.dby-key{display:inline-block;background:#FAEEDA;border:1px solid #EF9F27;color:#633806;border-radius:6px;
+padding:1px 8px;font-size:11.5px;font-weight:600;margin-bottom:5px}
+.dby-more{border-top:1px solid #AFA9EC;padding-top:5px;font-size:11.5px;display:grid;gap:2px}
+.dby-more b{color:#26215C}
+.dby-more code{font:11.5px Consolas,'Cascadia Mono',monospace;background:#fff;border:1px solid #AFA9EC;
+border-radius:4px;padding:0 4px;color:#26215C}
+.dby-more .why{color:#534AB7}
+body.dark .dby{background:#26215C;border-color:#534AB7;color:#CECBF6}
+body.dark .dby-h,body.dark .dby-more b,body.dark .dby .fa{color:#EEEDFE}
+body.dark .dby .fm{color:#85B7EB}
+body.dark .dby .fs{color:#5DCAA5}
+body.dark .dby .tog{color:#AFA9EC}
+body.dark .dby .chip.agent{--cb:#7F77DD;--ck:#534AB7;--cv:#7F77DD;--ct:#fff}
+body.dark .dby .chip.model{--cb:#378ADD;--ck:#185FA5;--cv:#042C53;--ct:#B5D4F4}
+body.dark .dby .chip.skill{--cb:#1D9E75;--ck:#0F6E56;--cv:#04342C;--ct:#9FE1CB}
+body.dark .dby .chip.effort{--cb:#888780;--ck:#5F5E5A;--cv:#2C2C2A;--ct:#D3D1C7}
+body.dark .dby .chip .v.none{color:#B4B2A9;background:#2C2C2A}
+body.dark .dby .said{color:#EF9F27}
+body.dark .dby-key{background:#412402;border-color:#BA7517;color:#FAC775}
+body.dark .dby-more{border-top-color:#534AB7}
+body.dark .dby-more code{background:#3C3489;border-color:#534AB7;color:#EEEDFE}
+body.dark .dby-more .why{color:#AFA9EC}
+#pin{position:sticky;top:0;z-index:5;background:#fff;margin:-8px -10px 6px;padding:6px 10px 6px;
+box-shadow:0 2px 4px rgba(0,0,0,.06)}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 5px;font-size:12px;color:#374151}
+#jump{display:none;position:fixed;right:14px;bottom:12px;z-index:6;background:#1d4ed8;color:#fff;border-radius:14px;
+padding:4px 12px;font-size:12px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#bar label{display:flex;align-items:center;gap:4px;cursor:pointer;margin-right:4px}
+#bar button.stop{color:#b91c1c;border-color:#fca5a5}
+#bar button{font:inherit;font-size:11.5px;padding:2px 9px;border:1px solid #cbd5e1;border-radius:5px;
+background:#f8fafc;color:#1f2937;cursor:pointer}
+#bar button:hover{background:#e2e8f0}
+#toast{color:#166534;font-weight:600}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 10px;border-radius:7px;margin:0;
+font-weight:600}
+.banner .what{flex:1 1 14em;min-width:14em}
+.banner .timer{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.banner.running{background:#dbeafe;color:#1e40af;
+animation:ad-breathe 1.4s ease-in-out infinite,ad-glow 1.4s ease-in-out infinite}
+.banner.running .what{animation:ad-text 1.4s ease-in-out infinite}
+@keyframes ad-breathe{0%,100%{background:#dbeafe}50%{background:#bfdbfe}}
+.banner.running.thinking{background:#fff7ed;color:#c2410c;
+animation:ad-breathe-think 1.4s ease-in-out infinite,ad-glow-think 1.4s ease-in-out infinite}
+@keyframes ad-breathe-think{0%,100%{background:#fff7ed}50%{background:#fed7aa}}
+@keyframes ad-glow-think{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.4)}50%{box-shadow:0 0 0 4px rgba(249,115,22,.18)}}
+.banner.thinking .live::before,.banner.thinking .live::after{background:#f97316}
+.banner.running.debugging{background:#fef2f2;color:#b91c1c;
+animation:ad-breathe-debug 1.4s ease-in-out infinite,ad-glow-debug 1.4s ease-in-out infinite}
+@keyframes ad-breathe-debug{0%,100%{background:#fef2f2}50%{background:#fecaca}}
+@keyframes ad-glow-debug{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4)}50%{box-shadow:0 0 0 4px rgba(220,38,38,.18)}}
+.banner.debugging .live::before,.banner.debugging .live::after{background:#dc2626}
+.banner .phase{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+border:1.5px solid currentColor;border-radius:9px;padding:0 7px}
+.banner .where{flex:none;font:600 12px Consolas,'Cascadia Mono',monospace;white-space:nowrap;
+background:rgba(255,255,255,.65);border-radius:5px;padding:1px 7px}
+.banner .where .wl{font:600 11px 'Segoe UI',system-ui,sans-serif;opacity:.8;margin-right:4px}
+.banner .where a.src{color:inherit}
+@keyframes ad-text{0%,100%{opacity:1}50%{opacity:.55}}
+.live{position:relative;width:12px;height:12px;flex:none;align-self:center}
+.live::before,.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:#dc3545}
+.live::after{animation:ad-ripple 1.2s ease-out infinite}
+@keyframes ad-ripple{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.8);opacity:0}}
+.live::before{animation:ad-blink 1s ease-in-out infinite}
+.banner.done{background:#dcfce7;color:#166534}
+.banner.ended{background:#fde047;color:#713f12;box-shadow:0 0 0 2px #eab308}
+.banner.ended .dot{background:#a16207}
+.banner.waiting{background:#f3f4f6;color:#4b5563}
+.prog{font-size:11.5px;color:#4b5563;margin:2px 2px 0}
+.banner .prog{flex-basis:100%;margin:0 0 0 20px}
+.prog b{color:#1f2937}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.banner.running .dot{animation:ad-blink 1s ease-in-out infinite}
+@keyframes ad-blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes ad-glow{0%,100%{box-shadow:0 0 0 0 rgba(13,110,253,.35)}50%{box-shadow:0 0 0 4px rgba(13,110,253,.15)}}
+.warn{margin:6px 0 0;padding:6px 10px;border-radius:6px;background:#fff7ed;border-left:4px solid #f59e0b;
+color:#7c2d12;font-size:12.5px}
+#stop:not(:empty){margin:8px 0 0;padding:7px 10px;border-radius:7px;background:#fff7ed;border-left:5px solid #fd7e14}
+#stop h2{margin:0;color:#9a3412;display:inline}
+#stop details.stopbox>summary{list-style:none;cursor:pointer}
+#stop details.stopbox>summary::-webkit-details-marker{display:none}
+#stop details.stopbox>summary::after{content:"  \25B8";color:#9a3412}
+#stop details.stopbox[open]>summary::after{content:"  \25BE"}
+#stop details.stopbox[open]>summary{margin-bottom:3px}
+#stop .where{font-size:12px;color:#6b7280}
+#stop .frames{font-size:11.5px;color:#6b7280;margin:2px 0 4px}
+#stop .frames details.more{display:inline}
+#stop .frames details.more summary{display:inline;cursor:pointer;color:#6b7280;text-decoration:underline dotted}
+#stop .frames details.more[open] summary{display:none}
+table.vars{border-collapse:collapse;font-size:12px;width:100%}
+table.vars th{text-align:left;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e7eb;padding:2px 8px 2px 0}
+table.vars td{padding:2px 8px 2px 0;vertical-align:top;font-family:Consolas,'Cascadia Mono',monospace}
+table.vars tr.changed td{background:#fef08a}
+table.vars .was{color:#92400e;font-size:11px;font-family:'Segoe UI',sans-serif}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li.s{margin:3px 0;border-left:4px solid var(--k);border-radius:4px;background:#f9fafb}
+li.s .row{display:flex;align-items:baseline;gap:8px;padding:4px 8px}
+li.s details>summary{list-style:none;cursor:pointer}
+li.s details>summary::-webkit-details-marker{display:none}
+li.s details>summary .t::before{content:"\25B8  ";color:#9ca3af}
+li.s details[open]>summary .t::before{content:"\25BE  "}
+li.s .n{color:#9ca3af;font-size:11px;min-width:16px;text-align:right}
+li.s .st{flex:none;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);border-radius:9px;
+padding:0 7px;min-width:58px;text-align:center}
+li.s .t{flex:1}
+li.s .k{font-size:10.5px;color:var(--k);font-weight:600}
+li.s .ms{font-size:11px;color:#9ca3af;white-space:nowrap}
+li.s .body{padding:2px 10px 8px 34px}
+li.s pre{white-space:pre-wrap;margin:0;font:12px/1.4 Consolas,'Cascadia Mono',monospace;color:#1f2937}
+li.s .tech{margin-top:4px;color:#6b7280}
+li.s .tech summary{cursor:pointer;font-size:11.5px;color:#6b7280;list-style:revert}
+li.s .tech pre{color:#6b7280}
+li.s.run{background:#fef2f2;animation:ad-breathe-red 1.2s ease-in-out infinite}
+@keyframes ad-breathe-red{0%,100%{background:#fef2f2}50%{background:#fecaca}}
+li.s.run .st{animation:ad-blink 1s ease-in-out infinite}
+li.s.run .t{font-weight:600;color:#b91c1c}
+li.s.refused{background:#fff8e8}
+li.s.refused .t::after{content:" (refused, the agent retried)";color:#92400e;font-size:11px}
+h2{font-size:13px;margin:14px 0 6px;color:#0b2545}
+.analysis{background:#ecf7f0;border-left:5px solid #198754;border-radius:6px;padding:8px 12px}
+.note{color:#6b7280;font-size:12px;margin-top:8px}
+a.src{color:#1d4ed8;text-decoration:underline dotted;cursor:pointer}
+a.src:hover{text-decoration:underline}
+.ad-md code{color:#a3005b;background:rgba(0,0,0,.06);padding:0 .25rem;border-radius:.25rem}.ad-md code.ad-block{display:block;white-space:pre-wrap;color:inherit;padding:.5rem;margin:.25rem 0 .5rem}.ad-md p,.ad-md ul,.ad-md ol,.ad-md table{margin:0 0 .6rem}.ad-md .ad-h{margin:.6rem 0 .3rem;font-weight:600;color:#146c43}.ad-md table{border-collapse:collapse}.ad-md td,.ad-md th{border:1px solid #c8d1cc;padding:.15rem .6rem}.ad-md th{background:rgba(25,135,84,.12)}body.report{font-size:14px;color:#111827;background:#f1f5f9}
+body.report #pin{background:#f1f5f9}
+body.report #head h1{font-size:19px;color:#0b2545}
+body.report .req{font-size:13.5px;color:#1f2937}
+body.report .info{font-size:12.5px;color:#374151}
+body.report .banner{font-size:14px}
+body.report .prog{font-size:12.5px;color:#1f2937}
+body.report #bar .rep{color:#1f2937;font-size:12.5px}
+.flegend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:13px;color:#1f2937;margin:8px 0 0;align-items:center}
+.ftag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;letter-spacing:.3px;
+white-space:nowrap}
+.ftag.obs{background:transparent;color:#15803d;border:1px solid #bbf7d0;font-size:9.5px;font-weight:600;padding:0 6px}
+.ftag.agent{background:transparent;color:#6d28d9;border:1px solid #ddd6fe;font-size:9.5px;font-weight:600;padding:0 6px}
+details.stack{display:inline}
+details.stack summary{display:inline;cursor:pointer;color:#6b7280;text-decoration:underline dotted}
+details.stack[open]{display:block;margin-top:2px}
+.ftag.bp{background:#fee2e2;color:#7f1d1d;border:1.5px solid #ef4444}
+.ftag.never{background:#e5e7eb;color:#1f2937;border:1.5px solid #6b7280}
+.ftag.ref{background:#fef3c7;color:#78350f;border:1.5px solid #f59e0b}
+.fviews{display:flex;gap:6px;margin:10px 0 0}
+body:not(.js) .fviews{display:none}
+.fviews button{font:inherit;font-size:13px;font-weight:600;padding:4px 14px;border:1.5px solid #94a3b8;
+border-radius:7px;background:#fff;color:#111827;cursor:pointer}
+.fviews button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+main.fl{display:grid;grid-template-columns:minmax(320px,40%) 1fr;gap:16px;margin:10px 0 0;align-items:start}
+.fflow{display:flex;flex-direction:column}
+.fflow::before{content:"EXECUTION FLOW";font-size:12px;font-weight:700;letter-spacing:1px;color:#1e3a8a;
+margin:0 0 6px 2px}
+.fnode{display:block;background:#fff;border:1.5px solid #cbd5e1;border-left:6px solid var(--k);border-radius:9px;
+padding:8px 12px;color:#111827;text-decoration:none;position:relative;transition:background .2s,box-shadow .2s;
+box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.fnode:hover{border-color:#3b82f6;border-left-color:var(--k)}
+.fnode .nm{font:700 14px Consolas,'Cascadia Mono',monospace;color:#0f172a;display:block;overflow-wrap:normal}
+.fnode .sub{font-size:13px;color:#1f2937;display:block;margin-top:1px}
+.fnode .tags{float:right;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:0 0 2px 10px}
+.fnode::after{content:"";display:block;clear:both}
+.fnode .side{display:block;font-size:12px;color:#1f2937;margin-top:4px}
+.fnode .side span{background:#e0e7ff;color:#1e3a8a;border-radius:5px;padding:0 7px;margin-right:4px;
+display:inline-block;font-weight:600}
+.fnode.never,.fnode.unchecked{border-style:dashed;border-left-style:solid;background:#f8fafc}
+.fnode.agent{border-style:dashed;border-left-style:solid;background:#faf5ff}
+.fnode.nostop{background:#fffbeb}
+.farrow{height:16px;margin-left:24px;border-left:3px solid #94a3b8}
+.farrow.dash{border-left-style:dashed}
+body.js .fnode.later{background:#f8fafc;border-color:#e2e8f0;box-shadow:none}
+body.js .fnode.later .nm{color:#334155}
+body.js .fnode.cur{background:#eff6ff;border-color:#2563eb;border-left-color:var(--k);
+box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+body.js .farrow.lit{border-left-color:#2563eb}
+.fdetail{background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px 18px;
+box-shadow:0 1px 3px rgba(15,23,42,.08)}
+body.js .fdetail{position:sticky;top:calc(var(--pinh,100px) + 8px);max-height:calc(100vh - var(--pinh,100px) - 76px);
+overflow:auto}
+#pin .ftw .ftrack{margin-top:6px}
+#pin .ftw .ftrack .tl,#pin .ftw .ftrack .tv{padding:4px 10px}
+#pin .ftw .ftrack .tv .v{font-size:14.5px}
+#pin .ftw .fmis{margin-top:6px;padding:5px 12px}
+body.js.fall #pin .ftw{display:none}
+.fd{padding:2px 0 10px}
+body:not(.js) .fd+.fd{border-top:2px solid #cbd5e1;padding-top:10px}
+body.js .fd{display:none}
+body.js .fd.cur{display:block}
+.fd .fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#1f2937;font-size:13px;
+font-weight:600}
+.fd h2{font-size:18px;margin:4px 0 3px;color:#0b2545}
+.fd .fwhere{font:13px Consolas,'Cascadia Mono',monospace;color:#0e7490;margin-bottom:6px}
+.fd .fwhere details.more{display:inline}
+.fd .fwhere details.more summary{display:inline;cursor:pointer;text-decoration:underline dotted}
+.fd .fwhere details.more[open] summary{display:none}
+.fsec{margin-top:12px}
+.fsec h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#6d28d9;margin:0 0 5px}
+.fd table.vars{font-size:13.5px}
+.fd table.vars th{color:#1f2937;border-bottom:1.5px solid #cbd5e1;padding:3px 10px 3px 0}
+.fd table.vars td{color:#0f172a;padding:3px 10px 3px 0;border-bottom:1px solid #f1f5f9}
+.fd table.vars td:first-child{color:#1d4ed8;font-weight:600}
+.fd table.vars tr.changed td{background:#fef08a}
+.fd .note{color:#374151;font-size:12.5px}
+.fchip{display:inline-block;font:12.5px Consolas,'Cascadia Mono',monospace;background:#ede9fe;
+border:1.5px solid #a78bfa;color:#3b0764;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0}
+.fchip.ref{background:#fef3c7;border-color:#f59e0b;color:#78350f}
+.fexpr{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:7px;padding:5px 10px;margin:4px 0;
+font:13px Consolas,'Cascadia Mono',monospace;color:#0f172a}
+.fexpr .res{display:block;color:#15803d;font-weight:700}
+.fexpr.failed .res{color:#b45309}
+.ffold{font-size:13px;color:#1f2937;margin-top:5px}
+.ffold>summary{cursor:pointer;color:#1d4ed8;font-weight:600}
+.ffold .fcall{margin:6px 0 0 10px;border-left:3px solid #cbd5e1;padding-left:8px}
+.ffold .fcall .ct{font-weight:700;color:#0f172a}
+.ffold pre{white-space:pre-wrap;margin:2px 0;font:12.5px/1.45 Consolas,'Cascadia Mono',monospace;color:#0f172a}
+.ffold details.tech summary{cursor:pointer;color:#374151}
+.fagent{border-left:4px solid #7c3aed;background:#f5f3ff;padding:8px 12px;border-radius:0 8px 8px 0;color:#111827}
+.fobs{border-left:4px solid #22c55e;background:#f0fdf4;border-radius:0 8px 8px 0;padding:6px 12px;
+font:13px/1.5 Consolas,'Cascadia Mono',monospace;color:#0f172a;white-space:pre-wrap}
+.fnote{font-size:12.5px;color:#374151;margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:6px}
+.ftitle{font-size:16px;font-weight:700;color:#4c1d95;margin:4px 0 0}
+.fexpr .why{display:block;color:#5b21b6;font:12.5px 'Segoe UI',system-ui,sans-serif;margin-top:2px}
+.ftrack{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ftrack .tl{background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:7px 12px;font-size:12.5px;
+color:#374151;min-width:170px}
+.ftrack .tl b{display:block;color:#0f172a;font:700 15px Consolas,'Cascadia Mono',monospace}
+.ftrack .tl>span{display:block;margin-top:2px}
+.ftrack .tv{flex:1;min-width:150px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;
+padding:7px 12px;position:relative}
+.ftrack .tv .k{font-size:11.5px;color:#374151;text-transform:uppercase;letter-spacing:.6px}
+.ftrack .tv .v{font:700 16px Consolas,'Cascadia Mono',monospace;margin-top:2px}
+.ftrack .tv.ok .v{color:#15803d}
+.ftrack .tv.bad{background:#fef2f2;border-color:#ef4444}
+.ftrack .tv.bad .v{color:#b91c1c}
+.ftrack .tv .why{font-size:11.5px;color:#374151;margin-top:2px}
+.ftrack .tv .v0{display:none;font-size:14px;color:#64748b;margin-top:2px}
+.ftrack .first{position:absolute;top:6px;right:8px;font-size:10px;font-weight:700;color:#fff;background:#dc2626;
+border-radius:9px;padding:0 7px}
+body.js .ftrack .tv:not(.seen){background:#f8fafc;border-color:#e2e8f0}
+body.js .ftrack .tv:not(.seen) .v,body.js .ftrack .tv:not(.seen) .why,body.js .ftrack .tv:not(.seen) .first{display:none}
+body.js .ftrack .tv:not(.seen) .v0{display:block}
+.ftrack .tv.flash{animation:fl-flash .9s ease}
+@keyframes fl-flash{0%{box-shadow:0 0 0 0 rgba(245,158,11,.8)}100%{box-shadow:0 0 0 12px rgba(245,158,11,0)}}
+.fmis{margin:8px 0 0;padding:7px 12px;border-radius:9px;background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d;
+font-size:13.5px}
+body.js .fmis:not(.seen){display:none}
+.fnode.assumed{border-style:dashed;border-left-style:solid;background:#faf5ff}
+.finfer{border-left:4px solid #f59e0b;background:#fffbeb;padding:6px 12px;border-radius:0 8px 8px 0;color:#111827}
+.finfer ul,.fagent ul{margin:0;padding-left:18px}
+.fcheck{margin-top:6px;font-size:13px;color:#111827}
+.fcheck.differs{color:#92400e}
+.froot{border:1.5px solid #ef4444;background:#fef2f2;border-radius:10px;padding:8px 12px}
+.froot .fagent{margin-top:6px}
+.fsrc{margin:6px 0}
+.fsrc .fsrch{font-size:12.5px;color:#374151;margin-bottom:3px}
+.fsrc pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:6px 0;overflow:auto;
+font:12.5px/1.55 Consolas,'Cascadia Mono',monospace}
+.fsrc .sl{display:block;padding:0 10px;white-space:pre}
+.fsrc .sl.hl{background:#7f1d1d}
+.fsrc .ln{display:inline-block;min-width:34px;color:#94a3b8;user-select:none}
+#fctl{display:none}
+body.js #fctl{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;
+border-top:1.5px solid #cbd5e1;gap:8px;align-items:center;padding:8px 14px;box-shadow:0 -2px 6px rgba(15,23,42,.06)}
+body.js{padding-bottom:56px}
+#fctl button{font:inherit;font-size:13.5px;font-weight:600;padding:4px 15px;border:1.5px solid #94a3b8;
+border-radius:7px;background:#fff;color:#111827;cursor:pointer}
+#fctl button.p{background:#2563eb;color:#fff;border-color:#2563eb}
+#fctl .fn{font-size:13px;color:#111827;font-weight:600;white-space:nowrap;min-width:90px}
+#fctl .fprog{flex:1;height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden;min-width:40px}
+#fctl .fprog div{height:100%;width:0;background:#2563eb;transition:width .25s}
+#fctl .fdots{display:flex;gap:6px;flex-wrap:wrap}
+#fctl .fdots a{width:11px;height:11px;border-radius:50%;background:#94a3b8;display:inline-block}
+#fctl .fdots a.on{background:#2563eb;transform:scale(1.3)}
+#fctl .fdots a.bp{outline:2px solid #ef4444;outline-offset:1px}
+#fctl .fhint{font-size:12px;color:#374151;white-space:nowrap}
+body.js.fall main.fl,body.js.fall #fctl,body.js.fall .flegend,body.js.fall .ftrack,body.js.fall .fmis{display:none}
+body.js:not(.fall) #all{display:none}
+#all>h2.fallh{margin-top:16px}
+body.js #all>h2.fallh{display:none}
+body.js:not(.fall) #bar .xa{display:none}
+            body.dark{--bg:#0b1020;--panel:#121933;--panel2:#182042;--line:#2a3566;--text:#e7ebff;--muted:#9aa5d1;
+            --blue:#5aa2ff;--green:#3ddc97;--amber:#ffc857;--red:#ff5c7a;--violet:#b58cff;--cyan:#4fe3e3;
+            background:radial-gradient(1200px 600px at 20% -10%,#17214a 0%,#0b1020 60%) fixed,#0b1020;color:var(--text);
+            font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:10px 22px 14px}
+            body.dark #pin{background:#0b1020;box-shadow:0 2px 10px rgba(0,0,0,.35);margin:-10px -22px 8px;
+            padding:8px 22px}
+            body.dark #bar .rep{color:var(--muted);font-size:13px}
+            body.dark button,body.dark .fviews button,body.dark #fctl button{background:var(--panel2);
+            color:var(--text);border:1px solid var(--line);border-radius:10px;font-weight:600;transition:all .2s}
+            body.dark #bar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+            border-radius:8px;padding:3px 11px;font-size:12.5px}
+            body.dark button:hover,body.dark #bar button:hover{border-color:var(--blue);background:#1f2c63}
+            body.report:not(.js) #ftheme{display:none}
+            body.dark .fviews button{padding:7px 16px;font-size:14px}
+            body.dark .fviews button.on,body.dark #fctl button.p{background:var(--blue);color:#07122b;
+            border-color:var(--blue)}
+            body.dark .banner.done{background:rgba(61,220,151,.13);color:var(--green);border:1px solid rgba(61,220,151,.4)}
+            body.dark .banner.ended{background:rgba(250,204,21,.24);color:#fde047;border:1.5px solid #facc15}
+            body.dark .banner.ended .dot{background:#facc15}
+            body.dark .banner.running{background:rgba(90,162,255,.14);color:var(--blue);
+            animation:fl-breathe-blue 1.4s ease-in-out infinite;border:1px solid rgba(90,162,255,.45)}
+            @keyframes fl-breathe-blue{0%,100%{background:rgba(90,162,255,.10)}50%{background:rgba(90,162,255,.26)}}
+            body.dark .banner.running.thinking{color:#fdba74;border-color:rgba(251,146,60,.55);
+            animation:fl-breathe-orange 1.4s ease-in-out infinite}
+            @keyframes fl-breathe-orange{0%,100%{background:rgba(251,146,60,.10)}50%{background:rgba(251,146,60,.28)}}
+            body.dark .banner.thinking .live::before,body.dark .banner.thinking .live::after{background:#fb923c}
+            body.dark .banner.running.debugging{color:var(--red);border-color:rgba(255,92,122,.55);
+            animation:fl-breathe-red 1.4s ease-in-out infinite}
+            @keyframes fl-breathe-red{0%,100%{background:rgba(255,92,122,.10)}50%{background:rgba(255,92,122,.28)}}
+            body.dark .banner.debugging .live::before,body.dark .banner.debugging .live::after{background:var(--red)}
+            body.dark .banner .where{background:rgba(7,18,43,.55);color:var(--text)}
+            body.dark .banner .where a.src{color:inherit}
+            body.dark .prog,body.dark .prog b{color:var(--muted)}
+            body.dark .prog b{color:var(--text)}
+            body.dark #head h1{font-size:22px;color:var(--text);letter-spacing:.2px;margin:4px 0 4px}
+            body.dark .req{color:var(--text);font-size:14px;background:var(--panel2);border-color:var(--line);
+            border-left-color:var(--blue)}
+            body.dark .req .lbl,body.dark .req .more{color:var(--blue)}
+            body.dark .req .full{background:transparent;color:var(--text)}
+            body.dark .info{color:var(--muted);font-size:13px}
+            body.dark .flegend{color:var(--text);font-size:12.5px}
+            body.dark .ftag{border-radius:999px;padding:2px 9px;font-weight:600;font-size:11.5px}
+            body.dark .ftag.obs{background:transparent;color:var(--green);border:1px solid rgba(61,220,151,.3);font-size:9.5px;padding:0 6px;opacity:.85}
+            body.dark .ftag.agent{background:transparent;color:var(--violet);border:1px solid rgba(181,140,255,.3);font-size:9.5px;padding:0 6px;opacity:.85}
+            body.dark .ftag.bp{background:rgba(255,92,122,.14);color:var(--red);border:1px solid rgba(255,92,122,.5)}
+            body.dark .ftag.never{background:rgba(154,165,209,.12);color:var(--muted);border:1px solid rgba(154,165,209,.45)}
+            body.dark .ftag.ref{background:rgba(255,200,87,.13);color:var(--amber);border:1px solid rgba(255,200,87,.45)}
+            body.dark main.fl{grid-template-columns:minmax(380px,1.05fr) minmax(380px,1fr);gap:18px}
+            body.dark .fflow,body.dark .fdetail{background:var(--panel);border:1px solid var(--line);
+            border-radius:14px;padding:16px;box-shadow:none}
+            body.dark .fflow::before{content:"Execution flow";font-size:13px;text-transform:uppercase;
+            letter-spacing:1.2px;color:var(--muted);margin:0 0 10px}
+            body.dark .fnode{background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;color:var(--text);
+            padding:9px 12px;box-shadow:none;transition:all .45s ease}
+            body.dark .fnode.hit{border-color:rgba(255,92,122,.55)}
+            body.dark .fnode .nm{color:var(--text);font:650 14px ui-monospace,Consolas,monospace}
+            body.dark .fnode .sub{color:var(--muted);font-size:12px}
+            body.dark .fnode .side span{background:rgba(90,162,255,.13);color:#bcd6ff;font-weight:500}
+            body.dark .fnode.never,body.dark .fnode.unchecked,body.dark .fnode.agent{border-style:dashed;background:var(--panel2)}
+            body.dark .fnode.nostop{border-color:rgba(255,200,87,.5)}
+            body.dark .fnode:hover{border-color:var(--blue)}
+            body.js.dark .fnode{opacity:.55}
+            body.js.dark .fnode.visited{opacity:.85}
+            body.js.dark .fnode.later{background:var(--panel2);border-color:var(--line)}
+            body.js.dark .fnode.later .nm{color:var(--text)}
+            body.js.dark .fnode.cur{opacity:1;transform:scale(1.025);border-color:var(--blue);background:#1c2a5c;
+            box-shadow:0 0 0 3px rgba(90,162,255,.22),0 8px 28px rgba(90,162,255,.25)}
+            body.js.dark .fnode.cur.hit{border-color:var(--red);
+            box-shadow:0 0 0 3px rgba(255,92,122,.25),0 8px 28px rgba(255,92,122,.28)}
+            body.dark .farrow{height:22px;margin:0;border:0;display:flex;justify-content:center;position:relative}
+            body.dark .farrow::before{content:"";width:2px;background:var(--line);height:100%;transition:background .4s}
+            body.dark .farrow::after{content:"";position:absolute;bottom:0;border:5px solid transparent;
+            border-top:7px solid var(--line);transition:border-top-color .4s}
+            body.dark .farrow.lit::before{background:var(--blue)}
+            body.dark .farrow.lit::after{border-top-color:var(--blue)}
+            body.dark .farrow.dash::before{background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px)}
+            body.dark .farrow.dash.lit::before{background:repeating-linear-gradient(var(--violet) 0 4px,transparent 4px 8px)}
+            body.dark .fd .fhead{color:var(--muted);font-weight:400;font-size:13px}
+            body.dark .fd h2{font-size:19px;font-weight:700;color:var(--text);margin:6px 0 2px}
+            body.dark .fd .fwhere{color:var(--cyan);font:13px ui-monospace,Consolas,monospace;margin-bottom:10px}
+            body.dark .fsec h3{color:var(--violet);font-size:12px;letter-spacing:1px}
+            body.dark .fd table.vars{font-size:13.5px}
+            body.dark .fd table.vars th{color:var(--muted);border-bottom:1px solid var(--line)}
+            body.dark .fd table.vars td{color:var(--text);border-bottom:1px solid var(--line);
+            font-family:ui-monospace,Consolas,monospace;padding:4px 8px 4px 0}
+            body.dark .fd table.vars td:first-child{color:var(--blue);font-weight:500}
+            body.dark .fd table.vars tr.changed td{background:rgba(255,200,87,.14)}
+            body.dark table.vars .was{color:var(--amber)}
+            body.dark .fd .note,body.dark .fnote{color:var(--muted);border-top-color:var(--line)}
+            body.dark .fchip{background:rgba(181,140,255,.14);border:1px solid rgba(181,140,255,.45);color:#d9c6ff;
+            border-radius:7px;padding:2px 9px;font-size:12.5px}
+            body.dark .fchip.ref{background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.45);color:var(--amber)}
+            body.dark .fexpr{background:#0d1330;border:1px solid var(--line);color:var(--text);border-radius:8px;
+            padding:7px 10px}
+            body.dark .fexpr .res{color:var(--green);font-weight:500;margin-top:3px}
+            body.dark .fexpr.failed .res{color:var(--amber)}
+            body.dark .fobs{border-left:3px solid var(--green);background:rgba(61,220,151,.07);color:var(--text);
+            border-radius:0 9px 9px 0}
+            body.dark .fagent{border-left:3px solid var(--violet);background:rgba(181,140,255,.08);color:var(--text);
+            border-radius:0 9px 9px 0}
+            body.dark .ffold{color:var(--text)}
+            body.dark .ffold>summary{color:var(--blue)}
+            body.dark .ffold .fcall{border-left-color:var(--line)}
+            body.dark .ffold .fcall .ct{color:var(--text)}
+            body.dark .ffold pre,body.dark li.s pre{color:var(--text)}
+            body.dark .ffold details.tech summary,body.dark li.s .tech summary,
+            body.dark li.s .tech pre{color:var(--muted)}
+            body.dark .ad-md .ad-h{color:var(--green)}
+            body.dark .ad-md code{color:#ffb3c6;background:#0d1330}
+            body.dark .ad-md td,body.dark .ad-md th{border-color:var(--line)}
+            body.dark .ad-md th{background:rgba(61,220,151,.1)}
+            body.js.dark #fctl{background:linear-gradient(0deg,#0b1020 70%,rgba(11,16,32,.85));border-top:1px solid var(--line);
+            padding:10px 22px;box-shadow:none}
+            body.dark #fctl button{padding:8px 17px;font-size:14px}
+            body.dark #fctl .fn,body.dark #fctl .fhint{color:var(--muted)}
+            body.dark #fctl .fprog{height:8px;background:var(--panel2);border:1px solid var(--line)}
+            body.dark #fctl .fprog div{background:linear-gradient(90deg,var(--blue),var(--violet))}
+            body.dark #fctl .fdots a{background:var(--line)}
+            body.dark #fctl .fdots a.on{background:var(--blue)}
+            body.dark #fctl .fdots a.bp{outline-color:var(--red)}
+            body.dark h2{color:var(--text)}
+            body.dark li.s{background:var(--panel);color:var(--text)}
+            body.dark li.s .n,body.dark li.s .ms{color:var(--muted)}
+            body.dark li.s.refused{background:rgba(255,200,87,.07)}
+            body.dark #stop:not(:empty){background:var(--panel);border-left-color:var(--amber)}
+            body.dark #stop h2{color:var(--amber)}
+            body.dark #stop .where,body.dark #stop .frames{color:var(--muted)}
+            body.dark table.vars th{color:var(--muted);border-bottom-color:var(--line)}
+            body.dark .analysis{background:rgba(61,220,151,.07);border-left-color:var(--green);color:var(--text)}
+            body.dark .warn{background:rgba(255,200,87,.1);color:var(--amber);border-left-color:var(--amber)}
+            body.dark .note{color:var(--muted)}
+            .fd.fade{animation:fl-fade .45s ease}
+            @keyframes fl-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+                        body.dark #bar,body.dark #bar label{color:var(--text)}
+            body.dark .ftitle{color:var(--violet)}
+            body.dark .fexpr .why{color:var(--violet)}
+            body.dark .ftrack .tl,body.dark .ftrack .tv{background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+            body.dark .ftrack .tl b{color:var(--text)}
+            body.dark .ftrack .tv .k,body.dark .ftrack .tv .why{color:var(--muted)}
+            body.dark .ftrack .tv.ok .v{color:var(--green)}
+            body.dark .ftrack .tv.bad{background:rgba(255,92,122,.1);border-color:rgba(255,92,122,.55)}
+            body.dark .ftrack .tv.bad .v{color:var(--red)}
+            body.dark .ftrack .tv .v0{color:var(--muted)}
+            body.js.dark .ftrack .tv:not(.seen){background:var(--panel2);border-color:var(--line)}
+            body.dark .fmis{background:rgba(255,92,122,.1);border:1px solid rgba(255,92,122,.4);color:#ffc2cd}
+            body.dark .fnode.assumed{border-style:dashed;background:var(--panel2)}
+            body.dark .finfer{border-left:3px solid var(--amber);background:rgba(255,200,87,.07);color:var(--text);
+            border-radius:0 9px 9px 0}
+            body.dark .fcheck{color:var(--text)}
+            body.dark .fcheck.differs{color:var(--amber)}
+            body.dark .froot{border:1.5px solid var(--red);background:rgba(255,92,122,.09);border-radius:11px}
+            body.dark .fsrc .fsrch{color:var(--muted)}
+            body.dark .fsrc pre{background:#0d1330;border:1px solid var(--line)}
+            body.dark:not(.report){padding:8px 10px 14px}
+            body.dark:not(.report) #pin{margin:-8px -10px 6px;padding:6px 10px}
+            body.dark:not(.report) a.src{color:var(--blue)}
+            body.dark #jump{background:var(--blue);color:#07122b}
+            body.dark #vbar button.on{background:var(--blue);color:#07122b;border-color:var(--blue)}
+            body.dark details.fl1[open]>summary.fnode{background:#1c2a5c;border-color:var(--blue);border-left-color:var(--k);
+            opacity:1}
+            body.dark details.fl1 .fdl{background:var(--panel);border-color:var(--blue)}
+            body.dark .fnode .frun{color:var(--red)}
+            body.dark .fnode.busy{animation:fl-breathe-dark 1.2s ease-in-out infinite}
+            @keyframes fl-breathe-dark{0%,100%{background:#2a1a3a}50%{background:#3d1d36}}
+            body.dark .flive{background:none;border:0;padding:0}
+            body.dark li.s.run{animation:none;background:rgba(255,92,122,.14)}
+            body.dark li.s.run .t{color:var(--red)}
+            body.dark #toast{color:var(--green)}
+            body.dark .banner.running .what{color:var(--blue)}
+            body.dark .banner.running.thinking .what{color:#fdba74}
+            body.dark .banner.running.debugging .what{color:var(--red)}
+body:not(.vseq) #seq{display:none}
+body.vseq #flow,body.vseq #steps,body.vseq #stop{display:none!important}
+body.vseq #analysis{display:block!important}
+.sq{display:grid;grid-template-columns:minmax(380px,2.2fr) minmax(240px,1fr) minmax(220px,.95fr);gap:12px;align-items:start;margin-top:10px}
+@media (max-width:820px){.sq{grid-template-columns:1fr}}
+.sqp{border:1px solid #cbd5e1;border-radius:10px;min-width:0;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.sqh{padding:8px 12px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sqh b{font-size:11.5px;color:#0b1220;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+.sqh small{font-size:11px;color:#1e293b}
+.sqempty{padding:14px;color:#0b1220}
+.sqwait{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;margin:12px;padding:16px 12px;
+border:2px dashed #d97706;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12.5px;
+animation:sq-wait 1.4s ease-in-out infinite}
+.sqwait b{font-size:14px}
+@keyframes sq-wait{50%{box-shadow:0 0 0 3px rgba(245,158,11,.4),0 0 18px rgba(245,158,11,.55)}}
+.sqsvg{display:block;width:100%;height:auto;margin:0 auto}
+.sqlane{cursor:pointer}.sqlane rect{fill:var(--ct);stroke:var(--cc);stroke-width:1.6}
+.sqlane text{font-size:13px;font-weight:800;fill:var(--cd)}
+.sqlane.cur rect{stroke-width:2.8;filter:url(#sqglow);animation:sq-lane 1.3s ease-in-out infinite}
+.sqlane.sel rect{stroke:#5b21b6;stroke-width:2.8}
+@keyframes sq-lane{50%{stroke-width:4;opacity:.8}}
+.sqguide{stroke:#cbd5e1;stroke-dasharray:2 5}
+.sqwaited rect{fill:none;stroke:#d97706;stroke-dasharray:4 3}.sqwaited text{font-size:10.5px;font-weight:700;fill:#92400e}
+.sqwaitg rect{fill:#fef3c7;stroke:#d97706;stroke-width:2;stroke-dasharray:7 5;animation:sq-dash 1s linear infinite}
+.sqwaitg text{font-size:12px;font-weight:700;fill:#92400e}.sqwaitg{animation:sq-pulse 1.4s ease-in-out infinite}
+.sqedge{cursor:pointer}.sqedge .ln{fill:none;stroke:#0891b2;stroke-width:2.2}.sqedge .hit{fill:none;stroke:transparent;stroke-width:14}
+.sqedge.step .ln{stroke:#16a34a;stroke-dasharray:6 4}.sqedge.entry .ln{stroke:#e11d48;stroke-dasharray:3 3}
+.sqedge.ret .ln{stroke:#7c3aed;stroke-dasharray:2 4}
+.sqedge.active .ln{stroke:#06b6d4;stroke-width:2.8;stroke-dasharray:7 5;animation:sq-dash .7s linear infinite;filter:url(#sqglow)}
+.sqedge.sel .ln{stroke:#5b21b6;stroke-width:3.2}
+@keyframes sq-dash{to{stroke-dashoffset:-24}}
+.sqedge .lb{font-size:10.5px;font-weight:600;fill:#0e7490}.sqedge.step .lb{fill:#15803d}.sqedge.ret .lb{fill:#6d28d9}
+.sqedge.entry .lb{fill:#be123c}.sqedge .th{font-size:10px;fill:#9a3412;font-style:italic}
+.sqmk{fill:#0891b2}.sqmks{fill:#16a34a}.sqmke{fill:#e11d48}.sqmkr{fill:#7c3aed}
+.sqbox{cursor:pointer}.sqbox rect{fill:#fff;stroke:var(--cc);stroke-width:2}
+.sqbox text{font-size:12px;font-weight:600;fill:#0b1220}.sqbox .n{font-size:10.5px;font-weight:800;fill:var(--cc)}
+.sqbox .l{font-size:10.5px;font-weight:500;fill:#1e293b}.sqbox .c{font-size:10.5px;fill:#92400e;font-weight:700}
+.sqbox.cur rect{stroke-width:2.8;filter:url(#sqglow)}.sqbox.cur{animation:sq-pulse 1.3s ease-in-out infinite}
+.sqbox.root rect{stroke:#991b1b;stroke-width:2.4;fill:#fee2e2}.sqbox.root .n{fill:#991b1b}
+.sqbox.sel rect{stroke:#5b21b6!important;stroke-width:2.8}
+@keyframes sq-pulse{50%{opacity:.82}}
+.sqleg{display:flex;flex-wrap:wrap;gap:6px 8px;padding:8px 12px;border-top:1px solid #e2e8f0;font-size:11px;font-weight:600}
+.sqleg span{display:inline-flex;align-items:center;background:#eef2f7;border-radius:999px;padding:1px 10px}
+.sqleg i{display:inline-block;width:24px;border-top:3px solid #0891b2;margin-right:6px}
+.sqleg .le{color:#be123c}.sqleg .le i{border-top:3px dashed #e11d48}
+.sqleg .lc{color:#0e7490}
+.sqleg .ls{color:#15803d}.sqleg .ls i{border-top:3px dashed #16a34a}
+.sqleg .lr{color:#6d28d9}.sqleg .lr i{border-top:3px dotted #7c3aed}
+.sqleg .th{color:#9a3412;font-style:italic}
+.sqblocks{padding:10px 12px}.sqb{display:none}.sqb.on{display:block}
+.sqb>h3{font-size:14px;margin:2px 0 6px;color:#0b1220;overflow-wrap:anywhere}
+.sqb>h3{border-left:4px solid var(--cc,transparent);padding-left:var(--pl,0)}
+.sqb[style]{--pl:8px}
+.sqb td.chg{color:#92400e;font-weight:700}
+.sqtl{max-height:560px;overflow:auto;padding:6px 8px}
+.sqev{display:flex;gap:8px;padding:6px 8px;margin:2px 0;cursor:pointer;align-items:baseline;border-radius:8px;color:#0b1220;font-size:12.5px}
+.sqev:hover{background:#eef2f7}
+.sqev .t{color:#1e293b;font:11px Consolas,'Cascadia Mono',monospace;flex:none;width:34px}
+.sqev .k{flex:none;width:8px;height:8px;border-radius:50%;background:#64748b;align-self:center}
+.sqev.bad .k{background:#d97706}.sqev.end .k{background:#15803d}
+.sqev.stop{border:2px solid var(--cc);background:var(--ct);margin:5px 0;font-weight:600}.sqev.stop .k{background:var(--cc)}
+.sqev.wait{border:2px dashed #d97706;background:#fef3c7;margin:5px 0}.sqev.wait .k{background:#d97706}
+.sqev.think{cursor:default;font-style:italic;color:#9a3412;padding:1px 8px 1px 50px;font-size:11.5px;margin:0}
+.sqev.think:hover{background:none}
+.sqev.now{box-shadow:0 0 0 2px #06b6d4 inset,0 0 14px rgba(6,182,212,.4);animation:sq-row 1.6s ease-in-out infinite}
+.sqev.now:not(.stop):not(.wait){background:#ecfeff}
+.sqev.stop.now{box-shadow:0 0 0 2px var(--cc),0 0 16px var(--cc);animation:none}
+.sqev.wait.now{box-shadow:none;animation:sq-wait 1.4s ease-in-out infinite}
+.sqev.now .k{animation:sq-pulse .9s ease-in-out infinite}
+.sqev.sel{box-shadow:0 0 0 2px #5b21b6 inset}
+@keyframes sq-row{50%{box-shadow:0 0 0 2px #06b6d4 inset,0 0 22px rgba(6,182,212,.6)}}
+.ftag.inf{background:transparent;color:#92400e;border:1px solid #fcd34d;font-size:9.5px;font-weight:600;padding:0 6px}
+.ftag.root{background:#991b1b;color:#fff;border:1px solid #991b1b}
+body.dark .sqp{background:#141c2a;border-color:#2c3a50}body.dark .sqh{border-color:#223047}
+body.dark .sqh b,body.dark .sqempty,body.dark .sqb>h3,body.dark .sqev{color:#f1f5fb}
+body.dark .sqh small,body.dark .sqev .t{color:#c3cfdf}
+body.dark .sqwait{background:rgba(245,158,11,.14);color:#fcd34d;border-color:#f59e0b}
+body.dark .sqlane rect{fill:var(--ck)}body.dark .sqlane text,body.dark .sqbox text{fill:#f1f5fb}
+body.dark .sqguide{stroke:#33435a}
+body.dark .sqwaited rect{stroke:#f59e0b}body.dark .sqwaited text{fill:#fcd34d}
+body.dark .sqwaitg rect{fill:rgba(245,158,11,.14);stroke:#f59e0b}body.dark .sqwaitg text{fill:#fcd34d}
+body.dark .sqedge .ln{stroke:#22d3ee}body.dark .sqedge.step .ln{stroke:#4ade80}
+body.dark .sqedge.ret .ln{stroke:#c4a1ff}body.dark .sqedge.entry .ln{stroke:#fb7185}
+body.dark .sqedge .lb{fill:#67e8f9}body.dark .sqedge.step .lb{fill:#86efac}body.dark .sqedge.ret .lb{fill:#d8b4fe}
+body.dark .sqedge.entry .lb{fill:#fda4af}body.dark .sqbox .l{fill:#c3cfdf}
+body.dark .sqedge .th,body.dark .sqleg .th{fill:#fdba74;color:#fdba74}
+body.dark .sqmk{fill:#22d3ee}body.dark .sqmks{fill:#4ade80}body.dark .sqmke{fill:#fb7185}body.dark .sqmkr{fill:#c4a1ff}
+body.dark .sqbox rect{fill:#141c2a}body.dark .sqbox .c{fill:#fbbf24}
+body.dark .sqbox.root rect{fill:rgba(255,107,129,.18);stroke:#ff6b81}
+body.dark .sqleg{border-color:#223047}body.dark .sqleg span{background:#1b2638}
+body.dark .sqleg .le{color:#fda4af}body.dark .sqleg .lc{color:#67e8f9}body.dark .sqleg .ls{color:#86efac}
+body.dark .sqleg .lr{color:#d8b4fe}
+body.dark .sqev:hover{background:#1b2638}
+body.dark .sqev.stop{background:var(--ck)}
+body.dark .sqev.wait{background:rgba(245,158,11,.14);border-color:#f59e0b}
+body.dark .sqev.think{color:#fdba74}body.dark .sqev.think:hover{background:none}
+body.dark .sqev.now:not(.stop):not(.wait){background:rgba(34,211,238,.12)}
+#bar .rep{flex:1;color:#6b7280;font-size:11.5px}
+body.report a.src{color:inherit;text-decoration:none;cursor:text;pointer-events:none}
+body.report #jump{display:none!important}
+body.js.vseq main.fl,body.js.vseq #fctl,body.js.vseq .flegend,body.js.vseq .ftrack,body.js.vseq .fmis,
+body.js.vseq #pin .ftw{display:none}
+body.js.vseq{padding-bottom:14px}
+body.report:not(.js) #seq{display:block}
+body.js #seq>h2.seqh{display:none}
+body.js #seq .fd{display:block}
+</style><script>var ad={id:null,start:0,end:0,last:0,wait:0,running:false,timer:null,follow:true,paused:false,all:true,state:{}};
+function adPad(n){return n<10?'0'+n:''+n;}
+function adClock(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);
+  return m>0?m+' min '+adPad(s%60)+' s':s+' s';}
+function adTick(){var now=Date.now();var t=document.getElementById('timer');
+  if(t&&ad.start)t.textContent=adClock((ad.end>0?ad.end:now)-ad.start);
+  var w=[];
+  if(ad.end<=0&&ad.wait>0&&now-ad.wait>30*1000)w.push('Still waiting for the program to pause ('
+    +adClock(now-ad.wait)+'): the line with the breakpoint may not be reached by this run. The agent decides what to do next.');
+  if(ad.end<=0&&!ad.running&&ad.last>0&&now-ad.last>120*1000)w.push('No activity from the agent for '
+    +adClock(now-ad.last)+'. It may still be thinking, or it may have stopped or lost its connection.');
+  var box=document.getElementById('jswarn');var html='';
+  for(var i=0;i<w.length;i++)html+='<div class="warn">'+w[i]+'</div>';
+  if(box.innerHTML!==html)box.innerHTML=html;}
+// Open or closed: the user's own click on that step wins; otherwise the server's default for it (data-d,
+// the stop panel), otherwise Expand All / Collapse All (steps are expanded by default).
+function adApply(){var ds=document.querySelectorAll('details[data-i]');
+  for(var i=0;i<ds.length;i++){var d=ds[i],k=d.getAttribute('data-i'),def=d.getAttribute('data-d');
+    var want=(k in ad.state)?ad.state[k]:(def!==null?def==='1':ad.all);if(d.open!==want)d.open=want;}}
+function adSteps(on){ad.all=on;var st={};for(var k in ad.state)if(k==='stop'||k.charAt(0)==='f')st[k]=ad.state[k];
+  ad.state=st;adApply();return false;}
+document.addEventListener('click',function(e){var s=e.target.closest?e.target.closest('summary'):null;if(!s)return;
+  var d=s.parentElement;if(!d||!d.getAttribute)return;var k=d.getAttribute('data-i');if(k===null)return;
+  ad.state[k]=!d.open;});
+function adAtBottom(){return window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-30;}
+function adFollow(){if(!ad.follow||ad.paused)return;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    ad.scrolling=true;window.scrollTo(0,document.documentElement.scrollHeight);
+    setTimeout(function(){ad.scrolling=false;},50);});});}
+// Only the user's own scrolling pauses Follow (28 Nov: a page that changed height while being updated sent
+// scroll events too, Follow paused by itself and the newest step stayed out of sight).
+['wheel','keydown','touchmove','mousedown'].forEach(function(t){
+  window.addEventListener(t,function(){ad.user=Date.now();},{passive:true});});
+window.addEventListener('scroll',function(){if(ad.scrolling)return;
+  if(!ad.user||Date.now()-ad.user>1500){if(!ad.paused)return;}
+  ad.paused=!adAtBottom();document.getElementById('jump').style.display=ad.paused&&ad.follow?'block':'none';});
+function adJump(){ad.paused=false;document.getElementById('jump').style.display='none';adFollow();return false;}
+function adUpdate(u){
+  var newId=u.id!==ad.id;
+  if(newId){document.getElementById('head').innerHTML=u.head;ad.id=u.id;ad.state={};ad.all=true;ad.paused=false;}
+  else{var h=document.querySelector('#head h1');if(h&&h.innerHTML!==u.title)h.innerHTML=u.title;}
+  ['tools','banner','warn','stop','steps','flow','seq','analysis','note'].forEach(function(k){
+    var e=document.getElementById(k);if(e)e.innerHTML=u[k]===undefined?'':u[k];});
+  adApply();if(newId)ad.sq=null;adSqApply();
+  ad.start=u.start;ad.end=u.end;ad.last=u.last;ad.wait=u.wait;ad.running=u.running;
+  adTick();
+  if(ad.timer){clearInterval(ad.timer);ad.timer=null;}
+  if(ad.start>0&&ad.end<=0)ad.timer=setInterval(adTick,1000);
+  // Follow: the page reads in time order, so the newest step, the current stop and at the end the
+  // analysis are at the bottom; scrolled there once the browser has laid the new content out.
+  adFollow();
+  return true;}
+// Flow (default) or Steps: what the page shows; kept while the page lives.
+// Flow (default), Sequence (OPEN-65) or Steps: what the page shows; kept while the page lives.
+function adView(v){if(v===true)v='steps';if(v===false)v='flow';
+  document.body.classList.toggle('vsteps',v==='steps');document.body.classList.toggle('vseq',v==='seq');
+  ['flow','seq','steps'].forEach(function(n){var b=document.getElementById('v'+n);if(b)b.classList.toggle('on',n===v);});
+  if(v==='seq')adSqApply();adFollow();return false;}
+function adTheme(){var d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);
+  var b=document.getElementById('theme');if(b)b.textContent=d?'Light':'Dark';
+  if(typeof window.adAction==='function'){try{window.adAction('theme',d?'dark':'light','');}catch(x){}}
+  return false;}
+function adCall(name,a,b){
+  if(typeof window.adAction!=='function')return adToast('Not available in this view');
+  try{adToast(window.adAction(name,a===undefined?'':String(a),b===undefined?'':String(b))||'');}
+  catch(x){adToast('Failed: '+x);}
+  return false;}
+function adGo(e,cls,line){if(e){e.preventDefault();e.stopPropagation();}return adCall('open',cls,line);}
+function adToast(text){var t=document.getElementById('toast');if(!t)return false;t.textContent=text;
+  if(text)setTimeout(function(){if(t.textContent===text)t.textContent='';},2500);return false;}
+var fl={cur:0,n:0,timer:null};
+// Theme: dark (default) or light; the reader's choice is kept in this browser when it allows it.
+function flTheme(dark){if(dark===undefined)dark=!document.body.classList.contains('dark');
+  document.body.classList.toggle('dark',dark);var b=document.getElementById('ftheme');
+  if(b)b.textContent=dark?'Light theme':'Dark theme';
+  try{localStorage.setItem('adReportTheme',dark?'dark':'light');}catch(x){}return false;}
+// The pinned bar's height, so the detail pane and scrolling keep clear of it (it grows with the tracker).
+function flPin(){var p=document.getElementById('pin');if(p)document.body.style.setProperty('--pinh',p.offsetHeight+'px');}
+function flInit(){document.body.classList.add('js');
+  var tw=document.querySelector('.ftw'),pin=document.getElementById('pin');if(tw&&pin)pin.appendChild(tw);
+  window.addEventListener('resize',flPin);
+  try{var t=localStorage.getItem('adReportTheme');if(t)flTheme(t==='dark');}catch(x){}fl.n=document.querySelectorAll('.fdetail .fd').length;
+  if(fl.n>0)flShow(0);
+  document.addEventListener('keydown',function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(document.body.classList.contains('fall')||document.body.classList.contains('vseq'))return;
+    if(e.key==='ArrowRight'){flStop();flShow(fl.cur+1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'){flStop();flShow(fl.cur-1);e.preventDefault();}
+    else if(e.key==='r'||e.key==='R')flReplay();});}
+function flShow(i){if(fl.n===0)return false;i=Math.max(0,Math.min(fl.n-1,i));fl.cur=i;
+  var ds=document.querySelectorAll('.fdetail .fd'),ns=document.querySelectorAll('a.fnode'),
+    as=document.querySelectorAll('.farrow'),dots=document.querySelectorAll('#fctl .fdots a');
+  for(var k=0;k<ds.length;k++)ds[k].classList.toggle('cur',k===i);
+  for(var k=0;k<ns.length;k++){ns[k].classList.toggle('cur',k===i);ns[k].classList.toggle('later',k>i);
+    ns[k].classList.toggle('visited',k<i);}
+  if(ds[i]){ds[i].classList.remove('fade');void ds[i].offsetWidth;ds[i].classList.add('fade');}
+  for(var k=0;k<as.length;k++)as[k].classList.toggle('lit',k<i);
+  for(var k=0;k<dots.length;k++)dots[k].classList.toggle('on',k===i);
+  var tv=document.querySelectorAll('.ftrack .tv[data-n],.fmis[data-n]');
+  for(var k=0;k<tv.length;k++){var was=tv[k].classList.contains('seen'),now=+tv[k].getAttribute('data-n')<=i;
+    tv[k].classList.toggle('seen',now);
+    if(now&&!was){tv[k].classList.remove('flash');void tv[k].offsetWidth;tv[k].classList.add('flash');}}
+  document.getElementById('fnum').textContent='Step '+(i+1)+' of '+fl.n;flPin();
+  document.getElementById('fbar').style.width=(fl.n>1?100*i/(fl.n-1):100)+'%';
+  var d=document.querySelector('.fdetail');if(d)d.scrollTop=0;
+  if(ns[i]&&ns[i].scrollIntoView){var r=ns[i].getBoundingClientRect();
+    var top=(document.getElementById('pin')||{offsetHeight:90}).offsetHeight;
+    if(r.top<top||r.bottom>window.innerHeight-60)ns[i].scrollIntoView({block:'center',behavior:'smooth'});}
+  return false;}
+function flStop(){if(fl.timer){clearInterval(fl.timer);fl.timer=null;}
+  var b=document.getElementById('freplay');if(b)b.textContent='\u27F2 Replay';}
+function flReplay(){if(fl.timer){flStop();return false;}flShow(0);
+  document.getElementById('freplay').textContent='\u25A0 Stop';
+  fl.timer=setInterval(function(){if(fl.cur>=fl.n-1){flStop();return;}flShow(fl.cur+1);},1600);return false;}
+function flView(v){if(v===true)v='all';if(v!=='all'&&v!=='seq')v='flow';flStop();
+  document.body.classList.toggle('fall',v==='all');document.body.classList.toggle('vseq',v==='seq');
+  ['flow','seq','all'].forEach(function(n){var b=document.getElementById('v'+n);if(b)b.classList.toggle('on',n===v);});
+  if(v==='seq'&&window.adSqApply)adSqApply();window.scrollTo(0,0);return false;}
+function adSq(k){ad.sq=k;adSqApply();var s=document.querySelector('.sqd-sel');
+  if(s&&window.innerWidth<820)s.scrollIntoView({block:'start',behavior:'smooth'});return false;}
+function adSqApply(){var root=document.getElementById('seq');if(!root)return;
+  var k=ad.sq,blocks=root.querySelectorAll('.sqb');
+  if(!k||!root.querySelector('.sqb[data-b="'+k+'"]')){var cur=root.querySelector('.sqbox.cur,.sqev.now');
+    var boxes=root.querySelectorAll('.sqbox');k=cur?cur.getAttribute('data-k'):boxes.length?boxes[boxes.length-1].getAttribute('data-k'):null;
+    var rows=root.querySelectorAll('.sqev[data-k]');if(!k&&rows.length)k=rows[rows.length-1].getAttribute('data-k');}
+  blocks.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-b')===k);});
+  var on=root.querySelector('.sqb.on');var t=document.getElementById('sqselt');if(t)t.textContent=on?on.getAttribute('data-t'):'Selected';
+  root.querySelectorAll('[data-k]').forEach(function(e){e.classList.toggle('sel',!!ad.sq&&e.getAttribute('data-k')===ad.sq);});
+  var tl=root.querySelector('.sqtl');if(tl&&!ad.sq&&ad.follow&&!ad.paused)tl.scrollTop=tl.scrollHeight;}
+</script></head><body class="report dark"><div id="pin"><div id="bar"><span class="rep">Debugging session report &#183; Agentic Debugger for Eclipse &#183; SAMPLE (invented run, for planning)</span><button class="xa" onclick="return adSteps(true)" title="Open the details of every step">Expand All</button><button class="xa" onclick="return adSteps(false)" title="Close the details of every step">Collapse All</button><button id="ftheme" onclick="return flTheme()" title="Switch between the dark and the light look">Light theme</button><span id="toast"></span></div><div id="banner"><div class="banner done"><span class="dot"></span><span class="what">Finished</span><span class="timer">took <span id="timer">37.0 s</span></span><div class="prog">Program: <b>ended</b></div></div></div></div><div id="head"><h1>Debugging CatalogApplication</h1><details class="req"><summary><span class="lbl">Request (the prompt)</span><span class="clip">The catalog says the Tea category has 30 items, but Green 12 + Black 15 + Oolong 7 plus 3 of its own is 37. Debug CatalogApplication with the eclipse-debugger tools and find where&#8230; <span class="more">(click to show all)</span></span></summary><div class="full">The catalog says the Tea category has 30 items, but Green 12 + Black 15 + Oolong 7 plus 3 of its own is 37. Debug CatalogApplication with the eclipse-debugger tools and find where the count goes wrong.</div></details><details class="dby" open><summary><span class="dby-h">Agent details</span><span class="facts"> <b class="fa">Claude Code</b> · <span class="fm">claude-sonnet-5-5</span> · <span class="fs">eclipse-debugger 0.1.8</span></span><span class="tog"></span></summary><div class="chips"><span class="chip agent"><span class="k">Agent</span><span class="v"><b>Claude Code</b> <span class="ver">2.1.332</span></span></span><span class="chip model"><span class="k">Model</span><span class="v"><b>claude-sonnet-5-5</b> <span class="said" title="Reported by the agent itself">◆</span></span></span><span class="chip skill"><span class="k">Skill</span><span class="v"><b>eclipse-debugger</b> <span class="ver">0.1.8</span> <span class="said" title="Reported by the agent itself">◆</span></span></span><span class="chip effort"><span class="k">Effort</span><span class="v"><b>medium</b> <span class="said" title="Reported by the agent itself">◆</span></span></span></div><div class="dby-key">◆ Reported by the agent itself; Eclipse cannot verify it</div><div class="dby-more"><div><b>After it finishes:</b> the agent&#39;s own breakpoints are removed and the debug session it started is stopped. Your breakpoints and sessions are left alone.</div><div><b>Started:</b> 29 Nov, 09:49:59</div><div><b>Investigation ID:</b> <code title="smp-tree">smp-tree</code> <span class="why">identifies this investigation; the agent passes it with its tool calls</span></div></div></details></div><div class="ftitle">Category totals miss the last child at every level <span class="ftag agent">FROM THE AGENT</span></div><div class="flegend"><span class="ftag obs">OBSERVED</span> recorded by the tools from the debugger or the HTTP exchange <span class="ftag agent">FROM THE AGENT</span> the agent's own statement, not checked by the tool <span class="ftag bp">BREAKPOINT HIT</span></div><div class="fviews"><button id="vflow" class="on" onclick="return flView(false)" title="Where the program went, one place at a time">Program flow</button><button id="vseq" onclick="return flView('seq')" title="The pauses by class, the moves between them and a timeline; click a box, a line or a class">Sequence</button><button id="vall" onclick="return flView(true)" title="Every tool call in order, as in the Agent Activity view">All steps</button></div><div class="ftw"><div class="ftrack"><div class="tl">Value followed<b>total</b><span>expected 37 <span class="ftag agent">FROM THE AGENT</span></span></div><div class="tv bad" data-n="1"><span class="first">FIRST WRONG</span><div class="k">CategoryTree.count:27</div><div class="v">total = 3</div><div class="v0">not yet seen</div><div class="why">variables at the stop <span class="ftag obs">OBSERVED</span></div></div><div class="tv bad" data-n="2"><div class="k">CategoryTree.count:28</div><div class="v">total = 15</div><div class="v0">not yet seen</div><div class="why">variables at the stop <span class="ftag obs">OBSERVED</span></div></div><div class="tv bad" data-n="3"><div class="k">CategoryTree.count:28</div><div class="v">total = 30</div><div class="v0">not yet seen</div><div class="why">variables at the stop <span class="ftag obs">OBSERVED</span></div></div><div class="tv bad" data-n="4"><div class="k">CategoryTree.count:31</div><div class="v">total = 30</div><div class="v0">not yet seen</div><div class="why">variables at the stop <span class="ftag obs">OBSERVED</span></div></div><div class="tv bad" data-n="5"><div class="k">CategoryTree.count:29</div><div class="v">total = 35</div><div class="v0">not yet seen</div><div class="why">variables at the stop <span class="ftag obs">OBSERVED</span></div></div></div><div class="fmis" data-n="1">Mismatch at CategoryTree.count:27: <b>total = 3</b>, expected 37 (the expected value is the agent's).</div></div><main class="fl"><div class="fflow"><a class="fnode prep" style="--k:#6f42c1" href="#fd0" onclick="if(window.flShow){flStop();return flShow(0);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">Preparation</span><span class="sub">Breakpoint: CategoryTree 27<br>Started: CatalogApplication (debug mode)</span></a><div class="farrow"></div><a class="fnode stop hit" style="--k:#fd7e14" href="#fd1" onclick="if(window.flShow){flStop();return flShow(1);}"><span class="tags"><span class="ftag bp">BREAKPOINT HIT</span><span class="ftag obs">OBSERVED</span></span><span class="nm">CategoryTree.count:27</span><span class="sub">called from CategoryTree.count:29</span><span class="side"><span>3 variables</span><span>expanded node.children</span><span>stepped over</span></span></a><div class="farrow"></div><a class="fnode stop" style="--k:#fd7e14" href="#fd2" onclick="if(window.flShow){flStop();return flShow(2);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">CategoryTree.count:28</span><span class="sub">same method, line 27 &#8594; 28</span><span class="side"><span>3 variables</span><span>2 changed</span><span>stepped over</span></span></a><div class="farrow"></div><a class="fnode stop" style="--k:#fd7e14" href="#fd3" onclick="if(window.flShow){flStop();return flShow(3);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">CategoryTree.count:28</span><span class="sub">called from CategoryTree.count:29</span><span class="side"><span>3 variables</span><span>2 changed</span><span>1 expression</span><span>stepped over</span></span></a><div class="farrow"></div><a class="fnode stop" style="--k:#fd7e14" href="#fd4" onclick="if(window.flShow){flStop();return flShow(4);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">CategoryTree.count:31</span><span class="sub">same method, line 28 &#8594; 31</span><span class="side"><span>2 variables</span><span>stepped out</span></span></a><div class="farrow"></div><a class="fnode stop" style="--k:#fd7e14" href="#fd5" onclick="if(window.flShow){flStop();return flShow(5);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">CategoryTree.count:29</span><span class="sub">same method, line 31 &#8594; 29</span><span class="side"><span>3 variables</span><span>2 changed</span><span>resumed</span></span></a><div class="farrow"></div><a class="fnode nostop" style="--k:#f59e0b" href="#fd6" onclick="if(window.flShow){flStop();return flShow(6);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">Program ended without pausing</span><span class="sub">the program did not pause at any breakpoint here</span></a><div class="farrow"></div><a class="fnode clean" style="--k:#198754" href="#fd7" onclick="if(window.flShow){flStop();return flShow(7);}"><span class="tags"><span class="ftag obs">OBSERVED</span></span><span class="nm">Cleaned up</span><span class="sub">JVM ended: true</span></a><div class="farrow dash"></div><a class="fnode agent" style="--k:#7c3aed" href="#fd8" onclick="if(window.flShow){flStop();return flShow(8);}"><span class="tags"><span class="ftag agent">FROM THE AGENT</span></span><span class="nm">From the agent</span><span class="sub">Category totals miss the last child at every level</span></a></div><div class="fdetail"><section class="fd" id="fd0" data-n="0"><div class="fhead"><span>Step 1 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Preparation</h2><div class="fsec"><h3>What was prepared</h3><div class="fobs">Set conditional breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a> (when node.name().equals(&quot;Tea&quot;))
+Started application in debug mode: CatalogApplication
+</div></div><div class="fsec"><h3>Calls</h3><span class="fchip" title="Succeeded">set_conditional_breakpoint</span><span class="fchip" title="Succeeded">start_java_application</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">1. Set conditional breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a> (when node.name().equals(&quot;Tea&quot;))</div><pre>New breakpoint owned by the agent; it pauses only when node.name().equals(&quot;Tea&quot;).</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: set_conditional_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+condition: node.name().equals(&quot;Tea&quot;)
+purpose: Pause only in the Tea branch, which is short by 7.
+Result: created=true, owner=agent</pre></details></div><div class="fcall"><div class="ct">2. Started application in debug mode: CatalogApplication</div><pre>Started a new JVM in debug mode with the existing launch configuration.</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: start_java_application
+mainType: CatalogApplication
+Result: launchName=CatalogApplication</pre></details></div></details></div></section><section class="fd" id="fd1" data-n="1"><div class="fhead"><span>Step 2 of 9</span><span><span class="ftag bp">BREAKPOINT HIT</span><span class="ftag obs">OBSERVED</span></span></div><h2>Pause 1 of 5: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a></h2><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr><td>total</td><td>int</td><td>3</td></tr><tr><td>i</td><td>int</td><td>0</td></tr></table></div><div class="fsec"><details class="ffold"><summary>Fields of <b>node.children</b> (expanded once, 3 fields)</summary><table class="vars"><tr><th>Field</th><th>Type</th><th>Value</th></tr><tr><td>[0]</td><td>Category</td><td>Category[Green, items=12]</td></tr><tr><td>[1]</td><td>Category</td><td>Category[Black, items=15]</td></tr><tr><td>[2]</td><td>Category</td><td>Category[Oolong, items=7]</td></tr></table></details></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Pause only in the Tea branch, which is short by 7.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Tea has 3 own items and 3 children: Green 12, Black 15, Oolong 7.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">expand_frame_variable node.children</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">3. Paused at breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count, line 27</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             3
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">4. Expanded variable: node.children</div><pre>Variable           Type            Value
+---------------    ------------    -----
+[0]                Category        Category[Green, items=12]
+[1]                Category        Category[Black, items=15]
+[2]                Category        Category[Oolong, items=7]</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: expand_frame_variable
+path: node.children</pre></details></div><div class="fcall"><div class="ct">5. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Watch the loop over the children.
+Result: accepted=true</pre></details></div></details></div></section><section class="fd" id="fd2" data-n="2"><div class="fhead"><span>Step 3 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Pause 2 of 5: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a></h2><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 27 to line 28 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr class="changed"><td>total</td><td>int</td><td>15 <span class="was">(was 3)</span></td></tr><tr class="changed"><td>i</td><td>int</td><td>1 <span class="was">(was 0)</span></td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Watch the loop over the children.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">The loop condition is i &lt; size - 1: Oolong is never counted.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">6. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             15
+i                  int             1</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">7. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Next child.
+Result: accepted=true</pre></details></div></details></div></section><section class="fd" id="fd3" data-n="3"><div class="fhead"><span>Step 4 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Pause 3 of 5: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a></h2><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr class="changed"><td>total</td><td>int</td><td>30 <span class="was">(was 15)</span></td></tr><tr class="changed"><td>i</td><td>int</td><td>2 <span class="was">(was 1)</span></td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Expressions evaluated</h3><div class="fexpr">i &lt; node.children().size() - 1<span class="res">→ false</span><span class="why">why: The loop stops before the last child (Oolong).</span></div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Next child.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">The loop condition is i &lt; size - 1: Oolong is never counted.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">evaluate_expression</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">8. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30
+i                  int             2</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">9. Evaluated expression: i &lt; node.children().size() - 1</div><pre>false</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: evaluate_expression
+expression: i &lt; node.children().size() - 1
+purpose: The loop stops before the last child (Oolong).
+Result: value=false</pre></details></div><div class="fcall"><div class="ct">10. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Leave the loop.
+Result: accepted=true</pre></details></div></details></div></section><section class="fd" id="fd4" data-n="4"><div class="fhead"><span>Step 5 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Pause 4 of 5: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a></h2><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 28 to line 31 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr><td>total</td><td>int</td><td>30</td></tr></table></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Leave the loop.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Tea returns 30 instead of 37.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">control_debug_session STEP_RETURN</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">11. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count, line 31</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">12. Stepped out of the method</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_RETURN
+purpose: Back in the parent&#39;s call with Tea&#39;s total.
+Result: accepted=true</pre></details></div></details></div></section><section class="fd" id="fd5" data-n="5"><div class="fhead"><span>Step 6 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Pause 5 of 5: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a></h2><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 31 to line 29 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr class="changed"><td>node</td><td>Category</td><td>Category[Drinks, items=5, children=2] <span class="was">(was Category[Tea, items=3, children=3])</span></td></tr><tr class="changed"><td>total</td><td>int</td><td>35 <span class="was">(was 30)</span></td></tr><tr><td>i</td><td>int</td><td>0</td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Back in the parent&#39;s call with Tea&#39;s total.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">remove_breakpoint</span><span class="fchip" title="Succeeded">control_debug_session RESUME</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">13. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count, line 29</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Drinks, items=5, children=2]
+total              int             35
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">14. Removed breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a></div><details class="tech"><summary>Additional Details</summary><pre>Tool: remove_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+Result: removed=true</pre></details></div><div class="fcall"><div class="ct">15. Resumed execution</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: RESUME
+purpose: Let it print the totals.
+Result: accepted=true</pre></details></div></details></div></section><section class="fd" id="fd6" data-n="6"><div class="fhead"><span>Step 7 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Program ended without pausing</h2><div class="fsec"><h3>Recorded</h3><div class="fobs">No stop: TERMINATED</div></div><div class="fsec"><h3>Calls</h3><span class="fchip" title="Succeeded">wait_for_stop</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">16. Program ended without pausing</div><pre>No stop: TERMINATED</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication</pre></details></div></details></div></section><section class="fd" id="fd7" data-n="7"><div class="fhead"><span>Step 8 of 9</span><span><span class="ftag obs">OBSERVED</span></span></div><h2>Cleaned up</h2><div class="fsec"><h3>Recorded</h3><div class="fobs">Action: CLEANUP
+JVM ended: true</div></div><div class="fsec"><h3>Calls</h3><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">17. Finished investigation and cleaned up</div><pre>Action: CLEANUP
+JVM ended: true</pre></div></details></div></section><section class="fd" id="fd8" data-n="8"><div class="fhead"><span>Step 9 of 9</span><span><span class="ftag agent">FROM THE AGENT</span></span></div><h2>From the agent: Category totals miss the last child at every level</h2><div class="fsec"><h3>Value followed</h3><table class="vars"><tr><th>Value</th><th>Expected</th><th>Seen</th></tr><tr><td>total</td><td>37</td><td>30</td></tr></table><div class="fcheck ok"><span class="ftag obs">OBSERVED</span> Recorded: total = 3 at CategoryTree.count:27; total = 15 at CategoryTree.count:28; total = 30 at CategoryTree.count:28; total = 30 at CategoryTree.count:31; total = 35 at CategoryTree.count:29</div></div><div class="fsec"><h3>Root cause</h3><div class="froot"><div class="fwhere">CategoryTree.java, line 28</div><div class="fsrc"><div class="fsrch"><span class="ftag obs">OBSERVED</span> src/main/java/org/lfe/catalog/CategoryTree.java, read from the project by the tool</div><pre><span class="sl"><span class="ln">25</span>    int count(Category node) {</span><span class="sl"><span class="ln">26</span>        int total = node.items();</span><span class="sl"><span class="ln">27</span>        for (int i = 0; i &lt; node.children().size() - 1; i++) {</span><span class="sl hl"><span class="ln">28</span>            total += count(node.children().get(i));</span><span class="sl"><span class="ln">29</span>        }</span><span class="sl"><span class="ln">30</span>        return total;</span><span class="sl"><span class="ln">31</span>    }</span></pre></div><div class="fagent">Off-by-one in the loop bound: size() - 1 skips the last child, at every level of the recursion.</div></div></div><div class="fsec"><h3>Suggested fix (not applied)</h3><div class="fagent">Loop to i &lt; node.children().size(), or use a for-each loop.</div></div><div class="fsec"><h3>The agent's analysis</h3><div class="fagent"><div class="ad-md"><div class="ad-h">Root cause</div><p><code><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.java:28</a></code> loops to <code>size() - 1</code>, so the last child of every category is skipped by the recursion.</p></div></div></div><div class="fnote">This is what the agent wrote at the finish. Only the parts marked OBSERVED were checked against the recording or read by the tool.</div></section></div></main><div id="fctl"><button onclick="flStop();return flShow(fl.cur-1)" title="Previous place (←)">← Previous</button><button class="p" onclick="flStop();return flShow(fl.cur+1)" title="Next place (→)">Next →</button><button id="freplay" onclick="return flReplay()" title="Go through the flow from the start (R)">&#x27F2; Replay</button><span class="fn" id="fnum"></span><div class="fprog"><div id="fbar"></div></div><span class="fdots"><a href="#fd0" title="Preparation" onclick="flStop();return flShow(0)"></a><a href="#fd1" class="bp" title="CategoryTree.count:27" onclick="flStop();return flShow(1)"></a><a href="#fd2" title="CategoryTree.count:28" onclick="flStop();return flShow(2)"></a><a href="#fd3" title="CategoryTree.count:28" onclick="flStop();return flShow(3)"></a><a href="#fd4" title="CategoryTree.count:31" onclick="flStop();return flShow(4)"></a><a href="#fd5" title="CategoryTree.count:29" onclick="flStop();return flShow(5)"></a><a href="#fd6" title="Program ended without pausing" onclick="flStop();return flShow(6)"></a><a href="#fd7" title="Cleaned up" onclick="flStop();return flShow(7)"></a><a href="#fd8" title="From the agent" onclick="flStop();return flShow(8)"></a></span><span class="fhint">click a node · keys ← → R</span></div><div id="seq"><h2 class="seqh">Sequence</h2><div class="sq"><div class="sqp sqd-flow"><div class="sqh"><b>Where the program paused</b><small>classes across · time down</small></div><svg class="sqsvg" style="max-width:420px" viewBox="0 0 420 482" role="img" aria-label="Pauses by class"><defs><filter id="sqglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#06b6d4" flood-opacity=".75"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="sqa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" class="sqmk"/></marker><marker id="sqas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" class="sqmks"/></marker><marker id="sqae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" class="sqmke"/></marker><marker id="sqar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" class="sqmkr"/></marker></defs><g class="sqlane" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="c0" onclick="return adSq('c0')"><rect x="14" y="6" width="392" height="30" rx="7"/><text x="210" y="25" text-anchor="middle">CategoryTree</text></g><path class="sqguide" d="M210 36V478"/><g class="sqedge entry" data-k="e0" onclick="return adSq('e0')"><path class="ln" d="M210 46V66" marker-end="url(#sqae)"/><path class="hit" d="M210 46V66"/><text class="lb" x="218" y="60">first pause</text></g><g class="sqedge step" data-k="e1" onclick="return adSq('e1')"><path class="ln" d="M210 100V146" marker-end="url(#sqas)"/><path class="hit" d="M210 100V146"/><text class="lb" x="218" y="124">line 27 &#8594; 28</text><text class="th" x="218" y="136">thinking 9.0 s</text></g><g class="sqedge step" data-k="e2" onclick="return adSq('e2')"><path class="ln" d="M210 180V226" marker-end="url(#sqas)"/><path class="hit" d="M210 180V226"/><text class="lb" x="218" y="204">line 28 &#8594; 28</text><text class="th" x="218" y="216">thinking 3.0 s</text></g><g class="sqedge step" data-k="e3" onclick="return adSq('e3')"><path class="ln" d="M210 260V306" marker-end="url(#sqas)"/><path class="hit" d="M210 260V306"/><text class="lb" x="218" y="284">line 28 &#8594; 31</text><text class="th" x="218" y="296">thinking 7.0 s</text></g><g class="sqedge step" data-k="e4" onclick="return adSq('e4')"><path class="ln" d="M210 340V386" marker-end="url(#sqas)"/><path class="hit" d="M210 340V386"/><text class="lb" x="218" y="364">line 31 &#8594; 29</text><text class="th" x="218" y="376">thinking 3.0 s</text></g><g class="sqbox" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s0" onclick="return adSq('s0')"><rect x="135" y="66" width="150" height="32" rx="6"/><text class="n" x="141" y="79">01</text><text class="l" x="279" y="79" text-anchor="end">line 27</text><text x="141" y="92">count()</text></g><g class="sqbox root" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s1" onclick="return adSq('s1')"><rect x="135" y="146" width="150" height="42" rx="6"/><text class="n" x="141" y="159">02  ROOT CAUSE</text><text class="l" x="279" y="159" text-anchor="end">line 28</text><text x="141" y="172">count()</text><text class="c" x="141" y="184">new: total = 15, i = 1</text></g><g class="sqbox" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s2" onclick="return adSq('s2')"><rect x="135" y="226" width="150" height="42" rx="6"/><text class="n" x="141" y="239">03</text><text class="l" x="279" y="239" text-anchor="end">line 28</text><text x="141" y="252">count()</text><text class="c" x="141" y="264">new: total = 30, i = 2</text></g><g class="sqbox" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s3" onclick="return adSq('s3')"><rect x="135" y="306" width="150" height="32" rx="6"/><text class="n" x="141" y="319">04</text><text class="l" x="279" y="319" text-anchor="end">line 31</text><text x="141" y="332">count()</text></g><g class="sqbox" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s4" onclick="return adSq('s4')"><rect x="135" y="386" width="150" height="42" rx="6"/><text class="n" x="141" y="399">05</text><text class="l" x="279" y="399" text-anchor="end">line 29</text><text x="141" y="412">count()</text><text class="c" x="141" y="424">new: node = Category[Drin&#8230;</text></g></svg><div class="sqleg"><span class="le"><i></i>first pause</span><span class="lc"><i></i>call (caller in the stack)</span><span class="ls"><i></i>step, same method</span><span class="lr"><i></i>back in the caller (inferred)</span><span class="th">thinking N s = the agent's time between calls</span></div></div><div class="sqp sqd-sel"><div class="sqh"><b id="sqselt">Selected</b><small>click a box, a line or a class</small></div><div class="sqblocks"><div class="sqb" data-b="s0" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-t="Pause 1 of 5"><h3>CategoryTree.count:27</h3><div class="fd"><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr><td>total</td><td>int</td><td>3</td></tr><tr><td>i</td><td>int</td><td>0</td></tr></table></div><div class="fsec"><details class="ffold"><summary>Fields of <b>node.children</b> (expanded once, 3 fields)</summary><table class="vars"><tr><th>Field</th><th>Type</th><th>Value</th></tr><tr><td>[0]</td><td>Category</td><td>Category[Green, items=12]</td></tr><tr><td>[1]</td><td>Category</td><td>Category[Black, items=15]</td></tr><tr><td>[2]</td><td>Category</td><td>Category[Oolong, items=7]</td></tr></table></details></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Pause only in the Tea branch, which is short by 7.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Tea has 3 own items and 3 children: Green 12, Black 15, Oolong 7.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">expand_frame_variable node.children</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">3. Paused at breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count, line 27</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             3
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">4. Expanded variable: node.children</div><pre>Variable           Type            Value
+---------------    ------------    -----
+[0]                Category        Category[Green, items=12]
+[1]                Category        Category[Black, items=15]
+[2]                Category        Category[Oolong, items=7]</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: expand_frame_variable
+path: node.children</pre></details></div><div class="fcall"><div class="ct">5. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Watch the loop over the children.
+Result: accepted=true</pre></details></div></details></div></div></div><div class="sqb" data-b="s1" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-t="Pause 2 of 5"><h3>CategoryTree.count:28 <span class="ftag root">ROOT CAUSE</span> <span class="ftag agent">FROM THE AGENT</span></h3><div class="fd"><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 27 to line 28 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr class="changed"><td>total</td><td>int</td><td>15 <span class="was">(was 3)</span></td></tr><tr class="changed"><td>i</td><td>int</td><td>1 <span class="was">(was 0)</span></td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Watch the loop over the children.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">The loop condition is i &lt; size - 1: Oolong is never counted.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">6. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             15
+i                  int             1</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">7. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Next child.
+Result: accepted=true</pre></details></div></details></div></div></div><div class="sqb" data-b="s2" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-t="Pause 3 of 5"><h3>CategoryTree.count:28</h3><div class="fd"><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr class="changed"><td>total</td><td>int</td><td>30 <span class="was">(was 15)</span></td></tr><tr class="changed"><td>i</td><td>int</td><td>2 <span class="was">(was 1)</span></td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Expressions evaluated</h3><div class="fexpr">i &lt; node.children().size() - 1<span class="res">→ false</span><span class="why">why: The loop stops before the last child (Oolong).</span></div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Next child.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">The loop condition is i &lt; size - 1: Oolong is never counted.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">evaluate_expression</span><span class="fchip" title="Succeeded">control_debug_session STEP_OVER</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">8. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30
+i                  int             2</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">9. Evaluated expression: i &lt; node.children().size() - 1</div><pre>false</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: evaluate_expression
+expression: i &lt; node.children().size() - 1
+purpose: The loop stops before the last child (Oolong).
+Result: value=false</pre></details></div><div class="fcall"><div class="ct">10. Stepped over the current line</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Leave the loop.
+Result: accepted=true</pre></details></div></details></div></div></div><div class="sqb" data-b="s3" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-t="Pause 4 of 5"><h3>CategoryTree.count:31</h3><div class="fd"><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 28 to line 31 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr><td>node</td><td>Category</td><td>Category[Tea, items=3, children=3]</td></tr><tr><td>total</td><td>int</td><td>30</td></tr></table></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Leave the loop.</div></div><div class="fsec"><h3>What the agent learned here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Tea returns 30 instead of 37.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">control_debug_session STEP_RETURN</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">11. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count, line 31</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">12. Stepped out of the method</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_RETURN
+purpose: Back in the parent&#39;s call with Tea&#39;s total.
+Result: accepted=true</pre></details></div></details></div></div></div><div class="sqb" data-b="s4" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-t="Pause 5 of 5"><h3>CategoryTree.count:29</h3><div class="fd"><div class="fwhere">called from <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a> <details class="stack"><summary>Call stack and thread</summary><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a><br>thread main (index 0)</details></div><div class="fsec"><h3>Moved</h3><div class="fobs">From line 31 to line 29 in the same method</div></div><div class="fsec"><h3>Variables at this pause</h3><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr class="changed"><td>node</td><td>Category</td><td>Category[Drinks, items=5, children=2] <span class="was">(was Category[Tea, items=3, children=3])</span></td></tr><tr class="changed"><td>total</td><td>int</td><td>35 <span class="was">(was 30)</span></td></tr><tr><td>i</td><td>int</td><td>0</td></tr></table><div class="note">Highlighted: changed since the previous pause.</div></div><div class="fsec"><h3>Why the agent paused here <span class="ftag agent">FROM THE AGENT</span></h3><div class="fagent">Back in the parent&#39;s call with Tea&#39;s total.</div></div><div class="fsec"><h3>Calls at this pause</h3><span class="fchip" title="Succeeded">wait_for_stop</span><span class="fchip" title="Succeeded">remove_breakpoint</span><span class="fchip" title="Succeeded">control_debug_session RESUME</span><details class="ffold"><summary>Show the calls with their arguments and results</summary><div class="fcall"><div class="ct">13. Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count, line 29</a></div><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Drinks, items=5, children=2]
+total              int             35
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div><div class="fcall"><div class="ct">14. Removed breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a></div><details class="tech"><summary>Additional Details</summary><pre>Tool: remove_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+Result: removed=true</pre></details></div><div class="fcall"><div class="ct">15. Resumed execution</div><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: RESUME
+purpose: Let it print the totals.
+Result: accepted=true</pre></details></div></details></div></div></div><div class="sqb" data-b="e0" data-t="Move to pause 1"><h3>the start &#8594; CategoryTree.count:27</h3><div class="fsec"><h3>The first pause <span class="ftag obs">OBSERVED</span></h3><div class="fobs">The program reached its first breakpoint here.</div></div><div class="fsec"><h3>Before it</h3><div class="fobs">The agent was thinking 2.0 s in total.</div></div><div class="fsec"><h3>Steps in between <span class="ftag obs">OBSERVED</span></h3><div class="fobs">Set conditional breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a> (when node.name().equals(&quot;Tea&quot;))
+Started application in debug mode: CatalogApplication
+</div></div></div><div class="sqb" data-b="e1" data-t="Move to pause 2"><h3>CategoryTree.count:27 &#8594; CategoryTree.count:28</h3><div class="fsec"><h3>A step in the same method <span class="ftag obs">OBSERVED</span></h3><div class="fobs">The program paused on another line of the same method as the previous pause.</div></div><div class="fsec"><h3>Command the agent sent</h3><div class="fobs">Stepped over the current line</div></div><div class="fsec"><h3>Before it</h3><div class="fobs">The agent was thinking 9.0 s in total.</div></div><div class="fsec"><h3>Steps in between <span class="ftag obs">OBSERVED</span></h3><div class="fobs">Expanded variable: node.children
+Stepped over the current line
+</div></div></div><div class="sqb" data-b="e2" data-t="Move to pause 3"><h3>CategoryTree.count:28 &#8594; CategoryTree.count:28</h3><div class="fsec"><h3>A step in the same method <span class="ftag obs">OBSERVED</span></h3><div class="fobs">The program paused on another line of the same method as the previous pause.</div></div><div class="fsec"><h3>Command the agent sent</h3><div class="fobs">Stepped over the current line</div></div><div class="fsec"><h3>Before it</h3><div class="fobs">The agent was thinking 3.0 s in total.</div></div><div class="fsec"><h3>Steps in between <span class="ftag obs">OBSERVED</span></h3><div class="fobs">Stepped over the current line
+</div></div></div><div class="sqb" data-b="e3" data-t="Move to pause 4"><h3>CategoryTree.count:28 &#8594; CategoryTree.count:31</h3><div class="fsec"><h3>A step in the same method <span class="ftag obs">OBSERVED</span></h3><div class="fobs">The program paused on another line of the same method as the previous pause.</div></div><div class="fsec"><h3>Command the agent sent</h3><div class="fobs">Stepped over the current line</div></div><div class="fsec"><h3>Before it</h3><div class="fobs">The agent was thinking 7.0 s in total.</div></div><div class="fsec"><h3>Steps in between <span class="ftag obs">OBSERVED</span></h3><div class="fobs">Evaluated expression: i &lt; node.children().size() - 1
+Stepped over the current line
+</div></div></div><div class="sqb" data-b="e4" data-t="Move to pause 5"><h3>CategoryTree.count:31 &#8594; CategoryTree.count:29</h3><div class="fsec"><h3>A step in the same method <span class="ftag obs">OBSERVED</span></h3><div class="fobs">The program paused on another line of the same method as the previous pause.</div></div><div class="fsec"><h3>Command the agent sent</h3><div class="fobs">Stepped out of the method</div></div><div class="fsec"><h3>Before it</h3><div class="fobs">The agent was thinking 3.0 s in total.</div></div><div class="fsec"><h3>Steps in between <span class="ftag obs">OBSERVED</span></h3><div class="fobs">Stepped out of the method
+</div></div></div><div class="sqb" data-b="c0" data-t="CategoryTree"><h3>CategoryTree</h3><table class="vars"><tr><th>#</th><th>Method</th><th>Line</th><th>New values</th></tr><tr onclick="return adSq('s0')" style="cursor:pointer"><td>1</td><td>count()</td><td>27</td><td class="chg"></td></tr><tr onclick="return adSq('s1')" style="cursor:pointer"><td>2</td><td>count()</td><td>28</td><td class="chg">new: total = 15, i = 1</td></tr><tr onclick="return adSq('s2')" style="cursor:pointer"><td>3</td><td>count()</td><td>28</td><td class="chg">new: total = 30, i = 2</td></tr><tr onclick="return adSq('s3')" style="cursor:pointer"><td>4</td><td>count()</td><td>31</td><td class="chg"></td></tr><tr onclick="return adSq('s4')" style="cursor:pointer"><td>5</td><td>count()</td><td>29</td><td class="chg">new: node = Category[Drinks, items=5, children=2], total = 35, i = 0</td></tr></table></div><div class="sqb" data-b="t0" data-t="Step 1"><h3>Set conditional breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a> (when node.name().equals(&quot;Tea&quot;))</h3><div class="fsec"><div class="fobs">New breakpoint owned by the agent; it pauses only when node.name().equals(&quot;Tea&quot;).</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: set_conditional_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+condition: node.name().equals(&quot;Tea&quot;)
+purpose: Pause only in the Tea branch, which is short by 7.
+Result: created=true, owner=agent</div></details></div><div class="sqb" data-b="t1" data-t="Step 2"><h3>Started application in debug mode: CatalogApplication</h3><div class="fsec"><div class="fobs">Started a new JVM in debug mode with the existing launch configuration.</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: start_java_application
+mainType: CatalogApplication
+Result: launchName=CatalogApplication</div></details></div><div class="sqb" data-b="t2" data-t="Step 3"><h3>Paused at breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count, line 27</a></h3><div class="fsec"><div class="fobs">Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             3
+i                  int             0</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</div></details></div><div class="sqb" data-b="t3" data-t="Step 4"><h3>Expanded variable: node.children</h3><div class="fsec"><div class="fobs">Variable           Type            Value
+---------------    ------------    -----
+[0]                Category        Category[Green, items=12]
+[1]                Category        Category[Black, items=15]
+[2]                Category        Category[Oolong, items=7]</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: expand_frame_variable
+path: node.children</div></details></div><div class="sqb" data-b="t4" data-t="Step 5"><h3>Stepped over the current line</h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Watch the loop over the children.
+Result: accepted=true</div></details></div><div class="sqb" data-b="t5" data-t="Step 6"><h3>Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></h3><div class="fsec"><div class="fobs">Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             15
+i                  int             1</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</div></details></div><div class="sqb" data-b="t6" data-t="Step 7"><h3>Stepped over the current line</h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Next child.
+Result: accepted=true</div></details></div><div class="sqb" data-b="t7" data-t="Step 8"><h3>Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></h3><div class="fsec"><div class="fobs">Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30
+i                  int             2</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</div></details></div><div class="sqb" data-b="t8" data-t="Step 9"><h3>Evaluated expression: i &lt; node.children().size() - 1</h3><div class="fsec"><div class="fobs">false</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: evaluate_expression
+expression: i &lt; node.children().size() - 1
+purpose: The loop stops before the last child (Oolong).
+Result: value=false</div></details></div><div class="sqb" data-b="t9" data-t="Step 10"><h3>Stepped over the current line</h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Leave the loop.
+Result: accepted=true</div></details></div><div class="sqb" data-b="t10" data-t="Step 11"><h3>Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count, line 31</a></h3><div class="fsec"><div class="fobs">Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</div></details></div><div class="sqb" data-b="t11" data-t="Step 12"><h3>Stepped out of the method</h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_RETURN
+purpose: Back in the parent&#39;s call with Tea&#39;s total.
+Result: accepted=true</div></details></div><div class="sqb" data-b="t12" data-t="Step 13"><h3>Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count, line 29</a></h3><div class="fsec"><div class="fobs">Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Drinks, items=5, children=2]
+total              int             35
+i                  int             0</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</div></details></div><div class="sqb" data-b="t13" data-t="Step 14"><h3>Removed breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a></h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: remove_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+Result: removed=true</div></details></div><div class="sqb" data-b="t14" data-t="Step 15"><h3>Resumed execution</h3><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: control_debug_session
+launchName: CatalogApplication
+action: RESUME
+purpose: Let it print the totals.
+Result: accepted=true</div></details></div><div class="sqb" data-b="t15" data-t="Step 16"><h3>Program ended without pausing</h3><div class="fsec"><div class="fobs">No stop: TERMINATED</div></div><details class="ffold"><summary>Additional Details</summary><div class="fobs">Tool: wait_for_stop
+launchName: CatalogApplication</div></details></div><div class="sqb" data-b="t16" data-t="Step 17"><h3>Finished investigation and cleaned up</h3><div class="fsec"><div class="fobs">Action: CLEANUP
+JVM ended: true</div></div></div></div></div><div class="sqp sqd-tl"><div class="sqh"><b>Timeline</b><small>newest at the bottom</small></div><div class="sqtl"><div class="sqev x" data-k="t0" onclick="return adSq('t0')"><span class="t">0:01</span><span class="k"></span><span>Set conditional breakpoint: CategoryTree, line 27 (when node.name().equals(&quot;Tea&quot;))</span></div><div class="sqev x" data-k="t1" onclick="return adSq('t1')"><span class="t">0:03</span><span class="k"></span><span>Started application in debug mode: CatalogApplication</span></div><div class="sqev stop" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s0" onclick="return adSq('s0')"><span class="t">0:05</span><span class="k"></span><span>Paused at breakpoint: CategoryTree.count, line 27</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 5.0 s</span></div><div class="sqev x" data-k="t3" onclick="return adSq('t3')"><span class="t">0:11</span><span class="k"></span><span>Expanded variable: node.children</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 3.0 s</span></div><div class="sqev x" data-k="t4" onclick="return adSq('t4')"><span class="t">0:15</span><span class="k"></span><span>Stepped over the current line</span></div><div class="sqev stop" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s1" onclick="return adSq('s1')"><span class="t">0:15</span><span class="k"></span><span>Paused after step: CategoryTree.count, line 28</span></div><div class="sqev x" data-k="t6" onclick="return adSq('t6')"><span class="t">0:18</span><span class="k"></span><span>Stepped over the current line</span></div><div class="sqev stop" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s2" onclick="return adSq('s2')"><span class="t">0:18</span><span class="k"></span><span>Paused after step: CategoryTree.count, line 28</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 3.0 s</span></div><div class="sqev x" data-k="t8" onclick="return adSq('t8')"><span class="t">0:22</span><span class="k"></span><span>Evaluated expression: i &lt; node.children().size() - 1</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 4.0 s</span></div><div class="sqev x" data-k="t9" onclick="return adSq('t9')"><span class="t">0:27</span><span class="k"></span><span>Stepped over the current line</span></div><div class="sqev stop" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s3" onclick="return adSq('s3')"><span class="t">0:27</span><span class="k"></span><span>Paused after step: CategoryTree.count, line 31</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 3.0 s</span></div><div class="sqev x" data-k="t11" onclick="return adSq('t11')"><span class="t">0:30</span><span class="k"></span><span>Stepped out of the method</span></div><div class="sqev stop" style="--cc:#2563eb;--ct:#dbeafe;--cd:#1e3a8a;--ck:#2563eb33" data-k="s4" onclick="return adSq('s4')"><span class="t">0:30</span><span class="k"></span><span>Paused after step: CategoryTree.count, line 29</span></div><div class="sqev think"><span class="t"></span><span>&#8943; Agent thinking · 4.0 s</span></div><div class="sqev x" data-k="t13" onclick="return adSq('t13')"><span class="t">0:34</span><span class="k"></span><span>Removed breakpoint: CategoryTree, line 27</span></div><div class="sqev x" data-k="t14" onclick="return adSq('t14')"><span class="t">0:35</span><span class="k"></span><span>Resumed execution</span></div><div class="sqev x" data-k="t15" onclick="return adSq('t15')"><span class="t">0:35</span><span class="k"></span><span>Program ended without pausing</span></div><div class="sqev end" data-k="t16" onclick="return adSq('t16')"><span class="t">0:37</span><span class="k"></span><span>Finished investigation and cleaned up</span></div></div></div></div></div><div id="all"><h2 class="fallh">All steps</h2><ol id="steps"><li class="s" style="--k:#6f42c1;--c:#198754"><details open data-i="1"><summary class="row"><span class="n">1</span><span class="st">OK</span><span class="t">Set conditional breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a> (when node.name().equals(&quot;Tea&quot;))</span><span class="k">BREAKPOINT</span><span class="ms">100 ms</span></summary><div class="body"><pre>New breakpoint owned by the agent; it pauses only when node.name().equals(&quot;Tea&quot;).</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: set_conditional_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+condition: node.name().equals(&quot;Tea&quot;)
+purpose: Pause only in the Tea branch, which is short by 7.
+Result: created=true, owner=agent</pre></details></div></details></li><li class="s" style="--k:#0d6efd;--c:#198754"><details open data-i="2"><summary class="row"><span class="n">2</span><span class="st">OK</span><span class="t">Started application in debug mode: CatalogApplication</span><span class="k">LAUNCH</span><span class="ms">1.5 s</span></summary><div class="body"><pre>Started a new JVM in debug mode with the existing launch configuration.</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: start_java_application
+mainType: CatalogApplication
+Result: launchName=CatalogApplication</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="3"><summary class="row"><span class="n">3</span><span class="st">OK</span><span class="t">Paused at breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count, line 27</a></span><span class="k">STOP</span><span class="ms">1.1 s</span></summary><div class="body"><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree.count:27</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             3
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div></details></li><li class="s" style="--k:#20a07a;--c:#198754"><details open data-i="4"><summary class="row"><span class="n">4</span><span class="st">OK</span><span class="t">Expanded variable: node.children</span><span class="k">INSPECT</span><span class="ms">200 ms</span></summary><div class="body"><pre>Variable           Type            Value
+---------------    ------------    -----
+[0]                Category        Category[Green, items=12]
+[1]                Category        Category[Black, items=15]
+[2]                Category        Category[Oolong, items=7]</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: expand_frame_variable
+path: node.children</pre></details></div></details></li><li class="s" style="--k:#0aa2c0;--c:#198754"><details open data-i="5"><summary class="row"><span class="n">5</span><span class="st">OK</span><span class="t">Stepped over the current line</span><span class="k">STEP</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Watch the loop over the children.
+Result: accepted=true</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="6"><summary class="row"><span class="n">6</span><span class="st">OK</span><span class="t">Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></span><span class="k">STOP</span><span class="ms">100 ms</span></summary><div class="body"><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             15
+i                  int             1</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div></details></li><li class="s" style="--k:#0aa2c0;--c:#198754"><details open data-i="7"><summary class="row"><span class="n">7</span><span class="st">OK</span><span class="t">Stepped over the current line</span><span class="k">STEP</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Next child.
+Result: accepted=true</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="8"><summary class="row"><span class="n">8</span><span class="st">OK</span><span class="t">Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count, line 28</a></span><span class="k">STOP</span><span class="ms">100 ms</span></summary><div class="body"><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.count:28</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30
+i                  int             2</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div></details></li><li class="s" style="--k:#20a07a;--c:#198754"><details open data-i="9"><summary class="row"><span class="n">9</span><span class="st">OK</span><span class="t">Evaluated expression: i &lt; node.children().size() - 1</span><span class="k">INSPECT</span><span class="ms">300 ms</span></summary><div class="body"><pre>false</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: evaluate_expression
+expression: i &lt; node.children().size() - 1
+purpose: The loop stops before the last child (Oolong).
+Result: value=false</pre></details></div></details></li><li class="s" style="--k:#0aa2c0;--c:#198754"><details open data-i="10"><summary class="row"><span class="n">10</span><span class="st">OK</span><span class="t">Stepped over the current line</span><span class="k">STEP</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_OVER
+purpose: Leave the loop.
+Result: accepted=true</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="11"><summary class="row"><span class="n">11</span><span class="st">OK</span><span class="t">Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count, line 31</a></span><span class="k">STOP</span><span class="ms">100 ms</span></summary><div class="body"><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',31)">CategoryTree.count:31</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Tea, items=3, children=3]
+total              int             30</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div></details></li><li class="s" style="--k:#0aa2c0;--c:#198754"><details open data-i="12"><summary class="row"><span class="n">12</span><span class="st">OK</span><span class="t">Stepped out of the method</span><span class="k">STEP</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: STEP_RETURN
+purpose: Back in the parent&#39;s call with Tea&#39;s total.
+Result: accepted=true</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="13"><summary class="row"><span class="n">13</span><span class="st">OK</span><span class="t">Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count, line 29</a></span><span class="k">STOP</span><span class="ms">100 ms</span></summary><div class="body"><pre>Thread: main (index 0)
+Frames: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a>  &lt;  <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a>
+
+Variable           Type            Value
+---------------    ------------    -----
+node               Category        Category[Drinks, items=5, children=2]
+total              int             35
+i                  int             0</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication
+timeoutSeconds: 30</pre></details></div></details></li><li class="s" style="--k:#6f42c1;--c:#198754"><details open data-i="14"><summary class="row"><span class="n">14</span><span class="st">OK</span><span class="t">Removed breakpoint: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',27)">CategoryTree, line 27</a></span><span class="k">BREAKPOINT</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: remove_breakpoint
+typeName: org.lfe.catalog.CategoryTree
+lineNumber: 27
+Result: removed=true</pre></details></div></details></li><li class="s" style="--k:#0aa2c0;--c:#198754"><details open data-i="15"><summary class="row"><span class="n">15</span><span class="st">OK</span><span class="t">Resumed execution</span><span class="k">STEP</span><span class="ms">50 ms</span></summary><div class="body"><details class="tech"><summary>Additional Details</summary><pre>Tool: control_debug_session
+launchName: CatalogApplication
+action: RESUME
+purpose: Let it print the totals.
+Result: accepted=true</pre></details></div></details></li><li class="s" style="--k:#fd7e14;--c:#198754"><details open data-i="16"><summary class="row"><span class="n">16</span><span class="st">OK</span><span class="t">Program ended without pausing</span><span class="k">STOP</span><span class="ms">500 ms</span></summary><div class="body"><pre>No stop: TERMINATED</pre><details class="tech"><summary>Additional Details</summary><pre>Tool: wait_for_stop
+launchName: CatalogApplication</pre></details></div></details></li><li class="s" style="--k:#198754;--c:#198754"><details open data-i="17"><summary class="row"><span class="n">17</span><span class="st">OK</span><span class="t">Finished investigation and cleaned up</span><span class="k">CLEANUP</span><span class="ms">200 ms</span></summary><div class="body"><pre>Action: CLEANUP
+JVM ended: true</pre></div></details></li></ol><div id="stop"><details class="stopbox" data-i="stop" data-d="1" open><summary><h2>Last pause: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a></h2></summary><div class="where">Paused after step: <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count, line 29</a></div><div class="frames"><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',29)">CategoryTree.count:29</a> &lt; <a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CatalogApplication',14)">CatalogApplication.main:14</a></div><table class="vars"><tr><th>Variable</th><th>Type</th><th>Value</th></tr><tr class="changed"><td>node</td><td>Category</td><td>Category[Drinks, items=5, children=2] <span class="was">(was Category[Tea, items=3, children=3])</span></td></tr><tr class="changed"><td>total</td><td>int</td><td>35 <span class="was">(was 30)</span></td></tr><tr><td>i</td><td>int</td><td>0</td></tr></table></details></div><div id="warn"></div><div id="jswarn"></div><div id="analysis"><h2>From the agent</h2><div class="analysis"><div class="ad-md"><div class="ad-h">Root cause</div><p><code><a class="src" href="#" title="Open in the editor" onclick="return adGo(event,'CategoryTree',28)">CategoryTree.java:28</a></code> loops to <code>size() - 1</code>, so the last child of every category is skipped by the recursion.</p></div></div></div><div id="note"></div></div><a id="jump" href="#"></a><script>ad.follow=false;ad.id='smp-tree';flInit();adSqApply();</script></body></html>
