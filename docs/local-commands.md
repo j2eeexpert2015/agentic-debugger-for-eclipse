@@ -113,6 +113,17 @@ findstr /c:"skill v" "%USERPROFILE%\.claude\skills\eclipse-debugger\SKILL.md"
 
 ## 5. Another Eclipse (not the test Eclipse)
 
+**5. Install or update with one command (29 Nov):** close that Eclipse first (File → Exit), then:
+
+```
+cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && java dev-e2e/DevE2E.java install-into C:/path/to/eclipse
+```
+
+It installs the last build (`eclipse-update-site\target\repository`, from `mvn clean package`) into the Eclipse in
+that folder: an update when the plugin is already there, a fresh install otherwise. It needs no `e2e.properties` and
+does not start Eclipse. A running Eclipse in that folder is reported, never closed. With a new build first:
+`call mvn clean package -DskipTests && java dev-e2e/DevE2E.java install-into C:/path/to/eclipse`.
+
 **5a. Install the built zip by hand:** Help → Install New Software → Add… → **Archive…** and pick
 `C:\All_GitHub_Desktop\agentic-debugger-for-eclipse\eclipse-update-site\target\agentic-debugger-update-site-1.0.0-SNAPSHOT.zip`.
 Typing a plain path into Location gives "Scheme not supported"; typed, it must be

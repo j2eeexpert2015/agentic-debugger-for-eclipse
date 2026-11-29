@@ -29,6 +29,32 @@ public class DevE2E {
 
     private static final String PROPERTIES = "dev-e2e/e2e.properties";
 
+    /**
+     * For 'install-into' (Ayan, 29 Nov): any Eclipse given on the command line, not the test Eclipse; no
+     * dev-e2e/e2e.properties needed, no workspace, no bridge port, nothing started.
+     */
+    private DevE2E(Path source, Path eclipseDir) throws Exception {
+        this.mode = "install-into";
+        Path root = source.toAbsolutePath().normalize();
+        if (!Files.isRegularFile(root.resolve("pom.xml")) || !Files.isRegularFile(root.resolve("dev-e2e/DevE2E.java")))
+            throw new SetupProblem("Run this from the repository root, the folder that contains pom.xml and dev-e2e."
+                + "\n  Current folder: " + root);
+        this.bundle = root.toRealPath();
+        this.repo = bundle;
+        Path dir = absolute(expand(eclipseDir.toString()));
+        if (!Files.isDirectory(dir))
+            throw new SetupProblem("Eclipse folder does not exist: " + dir
+                + "\n  Give the folder that contains eclipse" + (windows() ? ".exe" : "") + " and eclipse.ini.");
+        if (!Files.isRegularFile(launcherOf(dir)))
+            throw new SetupProblem("No " + launcherOf(dir) + " in " + dir
+                + "\n  Give the installation folder itself (the one with eclipse" + (windows() ? ".exe" : "") + " and eclipse.ini).");
+        if (windows() && !Files.isRegularFile(dir.resolve("eclipsec.exe")))
+            throw new SetupProblem("No eclipsec.exe in " + dir + " (needed to install the plugin). Use a full Eclipse installation.");
+        this.eclipse = dir;
+        this.workspace = null;
+        this.port = -1;
+    }
+
     private DevE2E(Path source, String mode) throws Exception {
         this.mode = mode;
         List<String> problems = new ArrayList<>();
@@ -292,6 +318,14 @@ public class DevE2E {
         } else {
             System.out.println("== Reuse existing Maven build; no rebuild ==");
         }
+        installLastBuild();
+    }
+
+    /**
+     * Installs the last build (eclipse-update-site/target/repository) into this.eclipse: an update when the plugin is
+     * already there (the old version is replaced), a fresh install otherwise. Eclipse must be closed.
+     */
+    private void installLastBuild() throws Exception {
         Path site = repo.resolve("eclipse-update-site/target/repository");
         check(Files.isDirectory(site), "Missing built update site " + site);
         Path featureDir = site.resolve("features");
@@ -310,6 +344,24 @@ public class DevE2E {
         args.add("-installIU");args.add(IU+"/"+version);
         System.out.println("== Install Eclipse feature " + version + " ==");
         runProcess(args, repo, Map.of(), 300);
+    }
+
+    /** 'install-into': the last build into the Eclipse given, which must be closed; Eclipse is not started. */
+    private void installInto() throws Exception {
+        check(Files.isRegularFile(directorExe()), "Eclipse p2 director executable missing: " + directorExe());
+        String expected = eclipseExe().toAbsolutePath().normalize().toString();
+        boolean running = ProcessHandle.allProcesses().anyMatch(p -> {
+            String c = p.info().command().orElse("");
+            try { return !c.isBlank() && Path.of(c).toAbsolutePath().normalize().toString().equalsIgnoreCase(expected); }
+            catch (Exception e) { return false; }
+        });
+        if (running) throw new SetupProblem("The Eclipse at " + eclipse + " is running. Close it (File > Exit), then run"
+            + " this again; this tool never closes or kills an Eclipse.");
+        System.out.println("Repository: " + repo);
+        System.out.println("Eclipse:    " + eclipse);
+        installLastBuild();
+        System.out.println("Done. Start that Eclipse as usual; Help > About Eclipse IDE > Installation Details shows the"
+            + " new version. If Claude Code runs in it, start claude again so it uses the new MCP server.");
     }
     private static List<String> concat(List<String> a,List<String>b) {ArrayList<String> c=new ArrayList<>(a);c.addAll(b);return c;}
     private static String tokenFilename(int port) {return "bridge-"+port+".token";}
@@ -463,6 +515,8 @@ public class DevE2E {
             System.out.println("  all            build, install the plugin into the test Eclipse (close it first) and start it");
             System.out.println("  deploy         install the last build into the test Eclipse (close it first) and start it");
             System.out.println("  start          start the test Eclipse with the plugin already installed (or check the running one)");
+            System.out.println("  install-into ECLIPSE_FOLDER   install the last build into any Eclipse (an update if the plugin is");
+            System.out.println("                 already there); that Eclipse must be closed; not started; e2e.properties not needed");
             System.out.println("  report-replay [EVENTS.jsonl]  rebuild the newest Claude trial report from its recorded events");
             System.out.println("                 and run the REPORT CHECK (no Claude, no Eclipse; needs 'mvn clean package' first)");
             System.out.println("The tests are JUnit classes, run with Maven once the test Eclipse runs, for example:");
@@ -476,13 +530,20 @@ public class DevE2E {
                     args.length > 1 && !args[1].startsWith("--") ? Path.of(args[1]) : null);
             return;
         }
+        if (args[0].equals("install-into")) {
+            if (args.length < 2 || args[1].startsWith("--"))
+                throw new SetupProblem("Give the Eclipse folder, for example:"
+                    + "\n  java dev-e2e/DevE2E.java install-into C:/eclipse/jee-2025-12/eclipse");
+            new DevE2E(Path.of(System.getProperty("user.dir")), Path.of(args[1])).installInto();
+            return;
+        }
         if (Set.of("test","list").contains(args[0]))
             throw new SetupProblem("'" + args[0] + "' was replaced on 25 Nov 2026: the integration tests are JUnit classes now."
                 + "\n  Start the test Eclipse (java dev-e2e/DevE2E.java start), then for example:"
                 + "\n    mvn -pl testing verify -Pintegration-tests -Dfixture.post.approved=true"
                 + "\n  Every suite, test class and option: docs/integration-tests.md");
         if (!Set.of("config","build","all","deploy","start").contains(args[0]))
-            throw new SetupProblem("Unknown mode: " + args[0] + ". Modes: config, build, all, deploy, start, report-replay"
+            throw new SetupProblem("Unknown mode: " + args[0] + ". Modes: config, build, all, deploy, start, install-into, report-replay"
                 + " ('java dev-e2e/DevE2E.java help' explains them).");
         if (args.length > 1)
             throw new IllegalArgumentException("Unexpected option: " + args[1] + " (test options belong to the Maven command;"
