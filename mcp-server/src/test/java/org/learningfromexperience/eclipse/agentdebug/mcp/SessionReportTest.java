@@ -309,7 +309,7 @@ class SessionReportTest {
         var finished = (ReportEvent.InvestigationFinished) events.events.get(events.events.size() - 1);
         assertEquals("percent / 100 is integer division, so rate is 0.", finished.conclusion());
         String name = finished.reportFile().getFileName().toString();
-        assertTrue(name.matches("OrdersApplication_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.html"), name);
+        assertEquals("OrdersApplication-v1.html", name, "the first report of the application in this folder (OPEN-78)");
         // AGENTDEBUG_REPORT_DIR (here: folder) wins over the project's location.
         assertEquals(folder.toAbsolutePath().normalize(), finished.reportFile().getParent());
         assertTrue(log.toString(StandardCharsets.UTF_8).contains("Debugging session report: " + finished.reportFile()),

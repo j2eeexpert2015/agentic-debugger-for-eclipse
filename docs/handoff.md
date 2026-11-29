@@ -312,7 +312,7 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
-`report-versions-1.zip` (29 Nov 12:45, includes everything since the CI branch): OPEN-78, report files named
+`report-versions-2.zip` (29 Nov 14:15, includes everything since the CI branch; -1 missed the MCP server test SR-U11): OPEN-78, report files named
 `<application>-v<n>.html` (`ReportFiles`; tests RM-U9 to RM-U11, HW-U2; report tests ran here). The update site did not
 get preview.4 although runs #4 and #5 were green (OPEN-79, to find: the composite still lists preview.1 to 3).
 
