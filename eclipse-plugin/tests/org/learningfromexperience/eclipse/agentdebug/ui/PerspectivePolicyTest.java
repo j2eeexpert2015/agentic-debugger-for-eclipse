@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * JUnit 5 unit tests for {@link PerspectivePolicy} (PP-U1 to PP-U7, OPEN-35 and OPEN-36). No Eclipse needed: run by
+ * JUnit 5 unit tests for {@link PerspectivePolicy} (PP-U1 to PP-U9, OPEN-35 and OPEN-36). No Eclipse needed: run by
  * {@code mvn clean package}.
  *
  * @author Ayan Dutta
@@ -48,13 +48,13 @@ class PerspectivePolicyTest {
         assertFalse(PerspectivePolicy.jdkType(null));
     }
 
-    @Test @DisplayName("PP-U5 Agent Activity has its own window unless turned off; it first opens at the right edge, from near the bottom to above the middle")
+    @Test @DisplayName("PP-U5 Agent Activity has its own window unless turned off; it first opens at the bottom left, from near the bottom to above the middle")
     void ppU5() {
         assertTrue(PerspectivePolicy.floatingActivityView(null), "never set: floating");
         assertTrue(PerspectivePolicy.floatingActivityView("true"));
         assertFalse(PerspectivePolicy.floatingActivityView("false"), "turned off: docked view next to the Console");
-        // 1366 x 768 window: 478 wide (35%), 445 high (58%: from near the bottom to a little above the middle), at the right edge.
-        assertEquals(java.util.Arrays.toString(new int[] {100 + 1366 - 478 - 8, 50 + 768 - 445 - 40, 478, 445}),
+        // 1366 x 768 window: 478 wide (35%), 445 high (58%: from near the bottom to a little above the middle), at the left edge.
+        assertEquals(java.util.Arrays.toString(new int[] {100 + 8, 50 + 768 - 445 - 40, 478, 445}),
                 java.util.Arrays.toString(PerspectivePolicy.floatingBounds(100, 50, 1366, 768)));
         int[] big = PerspectivePolicy.floatingBounds(0, 0, 2560, 1400);
         assertEquals(640, big[2], "not wider than 640");
@@ -108,5 +108,12 @@ class PerspectivePolicyTest {
         assertFalse(PerspectivePolicy.carriedView("com.microsoft.copilot.eclipse.ui.jobs.JobsView"), "Copilot's Jobs view stays");
         assertFalse(PerspectivePolicy.carriedView("org.eclipse.ui.console.ConsoleView"));
         assertFalse(PerspectivePolicy.carriedView(null));
+    }
+
+    @Test @DisplayName("PP-U9 Agent Activity opens by itself at the start unless the user turned it off")
+    void ppU9() {
+        assertTrue(PerspectivePolicy.openActivityOnStart(null), "never set: on");
+        assertTrue(PerspectivePolicy.openActivityOnStart("true"));
+        assertFalse(PerspectivePolicy.openActivityOnStart("false"), "turned off: opened from the status bar only");
     }
 }

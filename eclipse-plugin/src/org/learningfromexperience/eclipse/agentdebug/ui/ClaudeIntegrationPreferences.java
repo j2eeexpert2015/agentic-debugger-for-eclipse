@@ -67,6 +67,15 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
             if (!window.getSelection()) ActivityWindow.close();   // the docked view takes over
             save(settings, PerspectivePolicy.FLOATING_ACTIVITY_VIEW, window.getSelection());
         });
+        Button onStart = PrefUi.check(debugs, "Open Agent Activity when an investigation starts",
+                "On (default): it appears by itself as soon as the agent starts, without taking the keyboard; the window"
+                        + " is prepared when Eclipse starts, so it shows at once. Off: open it from the agent status in the"
+                        + " status bar.",
+                PerspectivePolicy.openActivityOnStart(settings.get(PerspectivePolicy.OPEN_ACTIVITY_ON_START, null)));
+        onStart.addListener(SWT.Selection, event -> {
+            save(settings, PerspectivePolicy.OPEN_ACTIVITY_ON_START, onStart.getSelection());
+            if (onStart.getSelection()) ActivityViewOpener.prepareIfKeptReady();
+        });
 
         // OPEN-58/OPEN-60: whether Eclipse asks before the agent runs code in the program; off by default.
         Composite code = PrefUi.group(root, "Code the agent runs", null);

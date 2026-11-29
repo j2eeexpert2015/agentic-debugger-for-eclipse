@@ -20,6 +20,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.IWorkbenchPage;
+import org.learningfromexperience.agentdebug.report.activity.ActivityApp;
 import org.learningfromexperience.agentdebug.report.activity.ActivityPage;
 import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
 
@@ -28,8 +29,9 @@ import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
  * places that show it: the Agent Activity window ({@link ActivityWindow}, default) and the Agent Activity view
  * ({@link AgentActivityView}, for users who want it docked).
  *
- * <p><b>Rendering.</b> An SWT {@link Browser} (on Windows: Edge/WebView2) loads {@link ActivityPage#shell()} once;
- * each change is applied by one script call ({@link ActivityPage#update}), so the page does not reload: the scroll
+ * <p><b>Rendering.</b> An SWT {@link Browser} (on Windows: Edge/WebView2) loads {@link ActivityApp#shell} once (since
+ * 29 Nov 2026 the page of the HTML report too: Timeline, agent diagram with its call log, Runtime sequence);
+ * each change is applied by one script call ({@link ActivityApp#update}), so the page does not reload: the scroll
  * position and an expanded request stay, and the timer and the blinking run inside the page. Links never navigate
  * away. When no browser can be created ({@link SWTError}, for example WebView2 missing), a read-only text field with the
  * same content is used, and the owner is told (view description or window title).
@@ -92,7 +94,7 @@ final class ActivityPanel {
                     return action(arguments);
                 }
             };
-            browser.setText(ActivityPage.shell(dark()));
+            browser.setText(ActivityApp.shell(dark()));
         } catch (SWTError noBrowser) {
             browser = null;
             text = new Text(parent, SWT.MULTI | SWT.READ_ONLY | SWT.WRAP | SWT.V_SCROLL);
@@ -138,12 +140,12 @@ final class ActivityPanel {
             return;
         }
         if (!pageReady()) return;                     // the next poll tries again
-        if (browser.execute(ActivityPage.update(current, store.droppedEvents(), zone))) {
+        if (browser.execute(ActivityApp.update(current, store.droppedEvents(), zone))) {
             shown = revision;
         } else {
             // The script could not run: the page is not (or no longer) there. Load it again; a poll fills it.
             loaded = false;
-            browser.setText(ActivityPage.shell(dark()));
+            browser.setText(ActivityApp.shell(dark()));
         }
     }
 

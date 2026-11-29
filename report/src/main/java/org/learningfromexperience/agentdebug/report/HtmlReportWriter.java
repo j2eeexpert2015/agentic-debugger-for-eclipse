@@ -15,6 +15,7 @@ import java.util.Set;
 
 import org.learningfromexperience.agentdebug.report.format.Json;
 
+import org.learningfromexperience.agentdebug.report.activity.ActivityApp;
 import org.learningfromexperience.agentdebug.report.activity.ActivityPage;
 import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
 
@@ -24,8 +25,8 @@ import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
  *
  * <p><b>Built like the view.</b> Every event goes, in the {@link ActivityEvents} format, into an {@link ActivityStore}
  * of this writer's own, exactly as the view's store in Eclipse receives it; at the end of an investigation
- * {@link ActivityPage#report} renders that investigation. So report and view show the same steps, colours, current
- * stop and analysis, in time order.
+ * {@link ActivityApp#report} renders that investigation (since 29 Nov 2026: the same script draws the view and the
+ * report). So report and view show the same Timeline, agent diagram, call log, Runtime sequence and conclusion.
  *
  * <p><b>Files.</b> At {@code investigationFinished} the report goes to the file the MCP server chose
  * ({@link ReportEvent.InvestigationFinished#reportFile()}, so it can tell the agent the path). An investigation still
@@ -133,7 +134,7 @@ public final class HtmlReportWriter implements DebugReportListener {
                 start(inv), zone, taken);
         taken.add(file);
         if (file.getParent() != null) Files.createDirectories(file.getParent());
-        Files.writeString(file, ActivityPage.report(inv, store.droppedEvents(), zone, projectName), StandardCharsets.UTF_8);
+        Files.writeString(file, ActivityApp.report(inv, store.droppedEvents(), zone, projectName), StandardCharsets.UTF_8);
         written.add(file);
         if (keepEvents && events.containsKey(id)) Files.write(eventsFile(file), events.get(id), StandardCharsets.UTF_8);
     }

@@ -306,11 +306,64 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | Setup check (OPEN-61) | `integration/SetupCheck.java` (pure, SC-U1..U6), `ui/SetupCheckRunner.java` (snapshot, quiet check 30 s after start from `AgentDebugStartup`), "Check setup" on `ClaudeIntegrationPreferences`, status note in `AgentStatusControl` |
 | Consent before code runs (OPEN-58) | `eclipse-plugin/.../debug/EvaluationConsent.java` (policy, tests EC-U1..U6), `ui/EvaluationConsentDialog.java`, used in `EclipseAgentOperations` (`evaluateExpression`, `setConditionalBreakpoint`, `TEST_SET_CONSENT`); `mcp-server/.../ToolSafety.java` (annotations, TS-U1..U4); `DebugMcpServer.INSTRUCTIONS` |
 | Execution-control refusals (OPEN-12) | `EclipseAgentOperations.control`, `thread`, `launch`/`endedLaunch`; tests in `ExecutionControlTests` |
-| Agent Activity banner | `report/src/main/java/.../report/activity/ActivityPage.java` (`phase()`, `where()`), `FlowPage.java` (dark CSS), `eclipse-plugin/.../ui/AgentStatusControl.java` |
+| Agent Activity and report page (OPEN-81) | `report/.../activity/ActivityApp.java`, `activity-app.js`, `activity-app.css`; test `ActivityAppTest`; `eclipse-plugin/.../ui/ActivityPanel.java` |
+| Agent Activity banner (old page, fallback) | `report/src/main/java/.../report/activity/ActivityPage.java` (`phase()`, `where()`), `FlowPage.java` (dark CSS), `eclipse-plugin/.../ui/AgentStatusControl.java` |
 | Quiet server | `mcp-server/.../DebugMcpServer.java`, `SessionReport.java` (`ENV_VERBOSE`, `verbose(env)`) |
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-app-12.zip` (30 Nov 00:25, replaces -10 and -11, includes everything since the CI branch): the Agent Activity tabs in
+the top-right stacks are removed again (`plugin.xml`). New preference "Open Agent Activity when an investigation starts"
+(on by default, Ayan 00:09; `PerspectivePolicy.OPEN_ACTIVITY_ON_START`, test PP-U9): the own window opens by itself at the start
+(release check D1 updated) without taking the keyboard (`ActivityViewOpener.show`); while it is on, the window is prepared hidden at Eclipse start
+and closing only hides it (`ActivityWindow.prepare`, `keptReady`), so no Edge browser is created when the agent starts.
+First place bottom left instead of the right edge (`floatingBounds`, PP-U5). Plugin code not compiled here (no Eclipse
+jars); PerspectivePolicyTest 9/9 ran here. Trial needed.
+
+`activity-app-10.zip` (29 Nov 23:58, replaces -9): empty view reads "WAITING · No active investigation" (was a sentence
+naming Claude Code); after Clear "READY · Ready for the next investigation".
+
+`activity-app-9.zip` (29 Nov 23:50, replaces -8): in the Agent Activity view (not the report file), after the finish,
+"Open report" and "Clear" in the status row at the top. Clear empties the view ("Ready for the next investigation")
+until the agent starts a new one, which then shows live; "Show the last one again" undoes it. Fix: before the agent's
+first wait call the Preparation block did not show in the live view.
+
+`activity-app-8.zip` (29 Nov 23:45, replaces -7), Ayan's trial in Eclipse: status text in the diagram boxes wraps
+inside the box ("Suspended · OrderCalculator.calculate:6" ran out of it); a suspended Target VM is highlighted and blinks.
+Agent Activity opened on a finished investigation starts at the top (it jumped to the end of the Conclusion), and stays at
+the top when maximized until the user scrolls; watching a run finish shows the Conclusion from its start.
+
+`activity-app-7.zip` (29 Nov 23:25, replaces -6): "REPORTED BY THE AGENT (Claude Code)" on its own line as a filled box
+with white text; Version / Model / Skill on one line under it (compact in the narrow view, wrapping only below about 500 px).
+
+`activity-app-6.zip` (29 Nov 23:15, replaces -5), Ayan's first look in Eclipse: in the narrow docked view the agent
+diagram was squeezed beside the call log (the two-column rule applied at every width); now diagram on top at full width,
+call log below (300 px, scrolls). Timeline block titles wrap instead of being cut. The replay filter reads "Replay all
+calls" / "Replay debugger events only" (it chooses what replay steps through; the call log always lists everything).
+
+`activity-app-4.zip` (29 Nov 23:00, replaces -3): Agent Activity as the last tab of the top-right stack: with Outline (Java perspective, changed
+from Problems 22:51) and with Variables/Breakpoints (Debug perspective), `plugin.xml` perspectiveExtensions, `visible="true"`, never activated by
+the plugin; applies to a new or reset perspective. Fix: "Exit replay" drew an empty moment (`window.__liveT` was never
+set); now back to the latest state. Replay works the same in the Eclipse view after the finish (checked here on the
+live page).
+
+`activity-app-3.zip` (29 Nov 22:50, replaces -2), Ayan's review of the report: prompt as a wrapping box of limited width
+(5 lines, "show all" for longer); "REPORTED BY THE AGENT (Claude Code)" first, then coloured boxes Version / Model / Skill
+(Effort only when reported), the repeated "Debugging session report · product · application" removed; replay controls
+in the status row at the top; Runtime sequence is its own section, folding separately from Agent and debugger;
+Conclusion folds with an arrow (open by default). Only `activity-app.js` and `activity-app.css` changed.
+
+`activity-app-2.zip` (29 Nov 22:30, replaces -1): after Ayan's OrderBatchApplication report: root cause marked on the pause
+nearest the agent's root-cause line in the same class ("ROOT CAUSE · LINE 5" on the pause at line 6); "first pause reported
+2.1 s after the launch" instead of the wait call's 30 ms; the agent's `code` shown as code; no empty "effort"; no raw
+"Action: CLEANUP" line. Only `activity-app.js` and `activity-app.css` changed.
+
+`activity-app-1.zip` (29 Nov, includes everything since the CI branch, so also `install-into-1`): OPEN-81, Agent Activity and the HTML
+report are one page (layout C4) drawn by one script from one JSON model: `report/.../activity/ActivityApp.java`, resources
+`activity-app.js` and `activity-app.css`; used by `ActivityPanel` (shell + `adUpdate`), `HtmlReportWriter` and `ReportReplay`.
+Design: [design/activity-layout.md](design/activity-layout.md). Report tests 59/59 here (AA-U1 to AA-U4 new); plugin not compiled
+here; trial needed in Eclipse (Edge rendering, actions, theme) and of a report written by the MCP server.
 
 `install-into-1.zip` (29 Nov 14:30, includes everything since the CI branch): OPEN-80, `java dev-e2e/DevE2E.java
 install-into <eclipse folder>` installs or updates the last build in any closed Eclipse (local-commands.md §5).

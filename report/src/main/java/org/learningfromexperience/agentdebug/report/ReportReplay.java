@@ -8,7 +8,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.learningfromexperience.agentdebug.report.activity.ActivityPage;
+import org.learningfromexperience.agentdebug.report.activity.ActivityApp;
 import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
 
 /**
@@ -52,7 +52,7 @@ public final class ReportReplay {
         }
         List<ActivityStore.Investigation> all = store.investigations();
         if (all.isEmpty()) throw new IllegalArgumentException("No investigation in the events");
-        return ActivityPage.report(all.get(all.size() - 1), store.droppedEvents(), zone, "Agentic Debugger for Eclipse");
+        return ActivityApp.report(all.get(all.size() - 1), store.droppedEvents(), zone, "Agentic Debugger for Eclipse");
     }
 
     /**

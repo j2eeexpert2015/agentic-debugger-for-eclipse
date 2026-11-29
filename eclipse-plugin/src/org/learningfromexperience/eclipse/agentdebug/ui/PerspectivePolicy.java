@@ -47,6 +47,13 @@ public final class PerspectivePolicy {
     /** Preference key: the look of the Agent Activity page, "dark" or "light" (default); set by its Dark / Light button. */
     public static final String ACTIVITY_THEME = "activityTheme";
 
+    /**
+     * Preference key: open Agent Activity by itself when an agent investigation starts (Ayan, 30 Nov 00:05); on unless
+     * the user turns it off (Ayan 30 Nov 00:09). When on, the own window is prepared hidden at Eclipse start, so it
+     * shows at once.
+     */
+    public static final String OPEN_ACTIVITY_ON_START = "activityOpenOnStart";
+
     /** Preference key: where the user last put the Agent Activity window, as "x,y,width,height". */
     public static final String ACTIVITY_WINDOW_BOUNDS = "activityWindowBounds";
 
@@ -64,6 +71,11 @@ public final class PerspectivePolicy {
      * dragged anywhere (even to a second screen).
      */
     public static boolean floatingActivityView(String saved) {
+        return saved == null || Boolean.parseBoolean(saved);
+    }
+
+    /** Whether Agent Activity opens by itself when an investigation starts: yes unless the user turned it off. */
+    public static boolean openActivityOnStart(String saved) {
         return saved == null || Boolean.parseBoolean(saved);
     }
 
@@ -106,7 +118,8 @@ public final class PerspectivePolicy {
     }
 
     /**
-     * Where and how big the Agent Activity window first opens: at the right edge of the Eclipse window, reaching from
+     * Where and how big the Agent Activity window first opens: at the left edge of the Eclipse window (bottom left, near
+     * the agent status it is opened from; Ayan 30 Nov 00:05, until then the right edge), reaching from
      * near the bottom up to a little above the middle (58% of the window's height), about 35% of its width (460 to 640
      * pixels; about 480 on a 1366 pixel screen), always inside the window. Afterwards it opens where the user last put it.
      * Returns {x, y, width, height}.
@@ -116,7 +129,7 @@ public final class PerspectivePolicy {
         width = Math.max(200, Math.min(width, windowWidth - 20));
         int height = Math.max(FLOATING_MIN_HEIGHT, windowHeight * 58 / 100);
         height = Math.max(200, Math.min(height, windowHeight - 60));
-        int x = windowX + Math.max(0, windowWidth - width - 8);
+        int x = windowX + Math.min(8, Math.max(0, windowWidth - width));
         int y = windowY + Math.max(0, windowHeight - height - 40);
         return new int[] {x, y, width, height};
     }
