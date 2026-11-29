@@ -313,6 +313,13 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`ci-auto-release-1.zip` (30 Nov 03:10, includes everything since the CI branch): OPEN-83, the simple CI/CD agreed 30 Nov:
+"Windows tests" on every push to a work branch (required check "All Windows tests passed", docs-only skipped),
+auto-merge, `release.yml` releases every merge into main (pre-release, tag `v<version>-build.<N>`) and rebuilds the
+update site; Linux/macOS only by hand. Order: merge `ci/open-73…` into main first, then this zip on `work/ci-auto-release`,
+then the settings (docs/ci.md "One-time setup"). Local round 30 Nov 02:15-02:29 green (unit 70/39/131/23, UI 5,
+debugger 27, install 27).
+
 `activity-app-18.zip` (30 Nov 02:50, replaces -17; code as -17): OPEN-82 recorded (STATUS.md row,
 [design/verify-conclusion.md](design/verify-conclusion.md), design README row): verify the agent's conclusion and later
 the fix with the debugger; scenarios plain Java (OrderBatchApplication) and Spring Boot (quote service); mockups only.

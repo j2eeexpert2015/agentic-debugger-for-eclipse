@@ -25,14 +25,12 @@ what is tested, the kind of test and which Eclipse it needs (`-without-eclipse`,
 
 | Moment | What runs | Where | Required |
 |---|---|---|---|
-| **Push to a work branch** (not docs-only) | Short check on Windows: all unit tests, UI tests | GitHub | No |
-| **Pull request into `main`**, and `main` | "CI and release", Windows: unit tests, UI tests, debugger tests (`FullSuite`), install tests, Eclipse 2026-09, release candidate | GitHub | **Yes** |
-| **Push to a `ci/…` branch** | All four kinds on all three systems (pipeline work; the button exists only once the workflow is on `main`) | GitHub | No |
-| **Run workflow** button, any branch, chosen systems | Unit, UI, debugger and install tests on Windows, Linux and/or macOS | GitHub | No |
-| **Every Sunday** | The same on `main`, all three systems | GitHub | No |
+| **Push to a work branch** (30 Nov; docs-only: skipped) | "Windows tests": unit tests, UI tests, debugger tests (`FullSuite`), install tests, Eclipse 2026-09 | GitHub | **Yes** (its last job, "All Windows tests passed", is the required check of the pull request) |
+| **Merge into `main`** | "Release": build and unit tests, then the release and the update site, by themselves | GitHub | — |
+| **Run workflow** button, any branch, chosen systems | Unit, UI, debugger and install tests on Windows, Linux and/or macOS; **only by hand** (Ayan 30 Nov) | GitHub | No |
 | **Locally, must** | Whatever needs an account or eyes: the Claude agent trial when what the agent reads changed (skill, tool descriptions, server instructions); Copilot run and manual checks of a changed Copilot area or screen | Local | Before the pull request |
-| **Locally, recommended** | The `-Drun` name of the area changed (unit tests of that module; debugger tests of that class, since branch pushes do not run them) | Local | No |
-| **Before publishing a release** | Manual checks of everything changed since the last release; one Claude trial; one Copilot run | Local | Yes (Ayan) |
+| **Locally, recommended** | The `-Drun` name of the area changed (unit tests of that module; debugger tests of that class), for quicker feedback than the hour on GitHub | Local | No |
+| **Before merging a change that is visible to users** | Manual checks of what changed; one Claude trial when the skill or tool descriptions changed; one Copilot run for Copilot areas (every merge is released, 30 Nov) | Local | Yes (Ayan) |
 
 Linux and macOS are not required for a merge. Since 28 Nov 22:25 all four automated kinds pass on all three systems
 (run #6); a release can say **tested on Windows, Linux and macOS** for the commit of a green all-systems run. No separate Linux/macOS branches: the button tests exactly the code chosen, nothing to keep in sync.

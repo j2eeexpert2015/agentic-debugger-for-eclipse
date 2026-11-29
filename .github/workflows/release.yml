@@ -1,0 +1,123 @@
+# Release (30 Nov 2026, docs/ci.md "What runs when"): every merge into main is released, with no manual step.
+# The pull request was already tested by "Windows tests" (its required check), so this run only builds main once more
+# with the unit tests, then:
+#   1. names the update-site zip with its Eclipse version (1.0.0.<qualifier>) and writes its SHA-256,
+#   2. tags the commit v<version>-build.<run number> and publishes a GitHub Release with the zip,
+#   3. rebuilds the Eclipse update site on GitHub Pages (update-site-pages.yml, called here: a release made by a
+#      workflow does not start other workflows by itself).
+# Eclipse users get it with Help -> Check for Updates. Merges that change only docs or .md files are not released.
+# Releases are marked pre-release until the owner calls 1.0.0 stable: then set PRERELEASE to 'false' below.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One release at a time, never cancelled half-way.
+  group: release
+  cancel-in-progress: false
+
+env:
+  PRERELEASE: 'true'
+
+jobs:
+  release:
+    name: Build, tag and publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and unit tests
+        run: mvn -B -ntp clean verify -Drun=all-unit-tests-without-eclipse
+
+      - name: Name the zip with its Eclipse version, write its SHA-256
+        id: zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, os, re, shutil, zipfile
+          from pathlib import Path
+          sources = list(Path('eclipse-update-site/target').glob('agentic-debugger-update-site-*.zip'))
+          if len(sources) != 1:
+              raise SystemExit(f'Expected one update-site zip, found {len(sources)}')
+          prefix = 'org.learningfromexperience.eclipse.agentdebug'
+          with zipfile.ZipFile(sources[0]) as archive:
+              pattern = re.compile(r'^features/' + re.escape(prefix) + r'\.feature_(\d+\.\d+\.\d+\.[A-Za-z0-9_-]+)\.jar$')
+              versions = [m.group(1) for m in map(pattern.fullmatch, archive.namelist()) if m]
+          if len(versions) != 1:
+              raise SystemExit(f'Expected one debugger feature in the zip, found {len(versions)}')
+          version = versions[0]
+          out = Path('release-out'); out.mkdir()
+          target = out / f'agentic-debugger-update-site-{version}.zip'
+          shutil.copy2(sources[0], target)
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          (out / 'SHA256SUMS.txt').write_text(f'{digest}  {target.name}\n', encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+              o.write(f'version={version}\nbase={version.rsplit(".", 1)[0]}\nzip={target.name}\nsha={digest}\n')
+          print(f'{target.name}  {digest}')
+          PY
+
+      - name: Tag and publish the GitHub Release
+        id: publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.zip.outputs.version }}
+          BASE: ${{ steps.zip.outputs.base }}
+          ZIP: ${{ steps.zip.outputs.zip }}
+          SHA: ${{ steps.zip.outputs.sha }}
+          RUN: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          tag="v${BASE}-build.${RUN}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag exists already (a re-run): nothing to do"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          cat > notes.md <<EOF
+          Agentic Debugger for Eclipse IDE, version \`${VERSION}\`.
+
+          **Install or update:** Eclipse → Help → Install New Software → Add… → Location
+          \`https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/\` → Agentic Debugger for Eclipse IDE → restart.
+          Installed already: Help → Check for Updates. Or Add… → Archive… → the zip below.
+
+          - Source commit: \`${GITHUB_SHA}\`
+          - Tested before the merge by "Windows tests" (unit, UI, debugger, install, Eclipse 2026-09); this run: build and unit tests (${RUN_URL})
+          - SHA-256 of \`${ZIP}\`: \`${SHA}\`
+          - The plugin is not signed (OPEN-45).
+          EOF
+          sed -i 's/^          //' notes.md
+          pre=(); [[ "$PRERELEASE" == true ]] && pre=(--prerelease)
+          gh release create "$tag" "release-out/$ZIP" release-out/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Agentic Debugger for Eclipse IDE $tag" --notes-file notes.md "${pre[@]}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "### Released $tag" >> "$GITHUB_STEP_SUMMARY"
+          echo "Zip: \`$ZIP\` (pre-release: $PRERELEASE)" >> "$GITHUB_STEP_SUMMARY"
+
+  update-site:
+    name: Update site (GitHub Pages)
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/update-site-pages.yml

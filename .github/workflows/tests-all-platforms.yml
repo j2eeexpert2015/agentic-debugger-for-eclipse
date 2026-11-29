@@ -1,19 +1,11 @@
-# Tests on Windows, Linux and macOS (28 Nov 2026, docs/test-plan.md, docs/ci.md "What runs when").
-#   Push to a work branch (not docs-only):  Windows, unit tests + UI tests: the short check, for early feedback.
-#   Push to a ci/... branch:                all three systems, all four kinds (work on the pipelines themselves; the
-#                                           Run workflow button exists only once this file is on main).
-#   Run workflow (Actions tab, any branch): pick the systems; unit, UI, debugger and install tests.
-#   Every Sunday 02:00 IST on main:         all three systems, all four kinds.
-# Never required for merging; the gate is "CI and release" (release-readiness.yml, Windows) on pull requests into main.
-# Each job stands alone (fail-fast off): a failure shows what to fix and stops nothing else.
+# Tests on Windows, Linux and macOS (docs/ci.md). Only by hand since 30 Nov 2026 (Ayan): Actions -> "Tests on Windows,
+# Linux and macOS" -> Run workflow, pick the branch and the systems; unit, UI, debugger and install tests, each job
+# alone (fail-fast off). Never required for merging; the required check is "Windows tests" (release-readiness.yml).
 # The same commands as on Ayan's machine: mvn verify -Drun=<name> (root pom.xml, docs/local-commands.md);
 # dev-e2e/TestSteps.java for the CI-only steps (download Eclipse, settings, result tables, logs).
 name: Tests on Windows, Linux and macOS
 
 on:
-  push:
-    branches-ignore: [main]
-    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
     inputs:
       systems:
@@ -21,8 +13,6 @@ on:
         type: choice
         options: [all, linux, macos, windows]
         default: all
-  schedule:
-    - cron: '30 20 * * 6'   # Saturday 20:30 UTC = Sunday 02:00 IST, on main
 
 permissions:
   contents: read

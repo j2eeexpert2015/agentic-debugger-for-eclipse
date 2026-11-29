@@ -12,14 +12,14 @@
 
 ## B. Run existing sequential CI and retain evidence
 
-Open **GitHub → Actions → CI and release** for the *exact* approved commit. Record the run URL and verify:
+Open **GitHub → Actions → Windows tests** for the last commit of the merged pull request (since 30 Nov every merge into `main` is released by "Release"; docs/ci.md). Record the run URL and verify:
 
 - [ ] **Stage 1:** Windows JDK 21 and 25 builds and unit tests passed with actual Surefire reports.
 - [ ] **Stage 2:** Eclipse 2025-12 `FullSuite`: **43 completed, 0 failures, 0 errors, 0 skips** (baseline counts; update if the product's test suite changes).
 - [ ] **Stage 3:** Install from the generated ZIP, uninstall, verify removed feature root, reinstall from that same ZIP, then **21 completed regression tests, 0 failures/errors/skips**.
 - [ ] **Stage 4:** Eclipse 2026-09 compatibility: the *same* tested ZIP installs and 21 regression tests pass. **Do not mark this complete from a queued or skipped job.** If support is intentionally limited to an earlier Eclipse release, make that decision explicit and revise the declared compatibility gate before release.
 - [ ] **Stage 5:** `release-candidate-validated` is produced after the preceding steps succeed; the ZIP, `SHA256SUMS.txt`, and `RELEASE_CANDIDATE.md` are present.
-- [ ] **Draft release job:** no release was created on ordinary branch pushes; it must remain manual and draft-only.
+- [ ] **Release:** after the merge, Actions → Release is green and the release exists on the Releases page, marked pre-release until 1.0.0 is stable.
 
 The complete evidence belongs to one successful workflow execution for one exact source revision. **Do not combine passing results from different commits to certify a release.**
 
@@ -41,14 +41,18 @@ The complete evidence belongs to one successful workflow execution for one exact
 - [ ] Confirm publisher/trust warnings, installation instructions, and privacy/security descriptions match the actual release behavior.
 - [ ] Check upgrading from a previous public release **if upgrade support is claimed**. Current automated tests prove same-version uninstall/reinstall, not an old-to-new upgrade.
 
-## E. Draft and publish deliberately
+## E. After the automatic release (30 Nov 2026)
 
-- [ ] On `main`, invoke **Run workflow** with `create_draft=true` and a *new* matching tag (a preview, `v1.0.0-preview.N`; `v1.0.0` only for the final release). This must rerun all validation gates against the approved source commit. It cannot be used from the Actions UI before the workflow is on the default branch.
-- [ ] Confirm the draft was created, is **unpublished**, has the correct target commit and tag, and includes the tested update-site ZIP, checksum and release notes.
-- [ ] Inspect the draft's assets and verify the checksum again. Review installation text and known limitations; mark it as a prerelease if appropriate.
-- [ ] Only after explicit owner approval, publish the draft through GitHub Releases. Do not enable auto-publishing on ordinary pushes.
-- [ ] On the published release page, confirm the ZIP is under **Assets**, downloads successfully, and matches the recorded checksum. Confirm links from README and [installation guide](install-from-github-releases.md) work.
-- [ ] Publishing starts **Update site (GitHub Pages)**: when it is green, in a clean Eclipse add `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` (Help → Install New Software) and check that the new version is offered and installs; in an Eclipse with the previous release, Help → Check for Updates offers it.
+Every merge into `main` is released by "Release" (docs/ci.md): tag `v<version>-build.<N>`, the update-site zip and its
+SHA-256, pre-release until 1.0.0 is called stable, then the update site. Before merging a change visible to users, do
+part D locally on the branch's build. After the release:
+
+- [ ] On the release page, the ZIP is under **Assets**, downloads, and matches `SHA256SUMS.txt`.
+- [ ] Actions → Release → "Update site (GitHub Pages)" is green; in a clean Eclipse add
+  `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` (Help → Install New Software) and check that the new
+  version is offered and installs; in an Eclipse with the previous release, Help → Check for Updates offers it.
+- [ ] A bad release: set it back to draft (or delete it), then Actions → "Update site (GitHub Pages)" → Run workflow; fix
+  with a revert pull request (docs/ci.md "Undo a bad change").
 
 ## Release acceptance record
 

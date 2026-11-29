@@ -1,40 +1,56 @@
-# CI and release (28 Nov: merged from ci/github-actions into main, docs/ci.md).
-# Every pull request into main and every push to main: five serial validation stages on Windows, no release writes.
-# Work branches are tested by tests-all-platforms.yml (Windows, Linux, macOS) on every push (28 Nov, docs/test-plan.md).
-# Release: Actions -> "CI and release" -> Run workflow on main, tick create_draft, enter the tag (a preview: v1.0.0-preview.1). After all
-# stages pass it creates a DRAFT release with the tested zip; the owner publishes it on the Releases page, which
-# then updates the Eclipse update site on GitHub Pages (update-site-pages.yml). Never auto-publishes.
-name: CI and release
+# Windows tests (30 Nov 2026, docs/ci.md "What runs when"): every push to a work branch (any branch but main) runs the
+# full Windows round, the same as the owner's local round: build and unit tests, UI tests, debugger tests (FullSuite),
+# install tests, Eclipse 2026-09 compatibility. The last job, "All Windows tests passed", is the one required check of
+# the main ruleset: a pull request merges (auto-merge) only when it is green. A push that changes only docs or .md files
+# skips the stages and passes at once. Releases are made by release.yml when a pull request is merged into main.
+# Linux and macOS run only by hand (tests-all-platforms.yml).
+name: Windows tests
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches-ignore: [main]
   workflow_dispatch:
-    inputs:
-      create_draft:
-        description: 'Release: create a DRAFT GitHub Release after all tests pass (main only)'
-        type: boolean
-        required: true
-        default: false
-      release_tag:
-        description: 'Release tag: a preview, e.g. v1.0.0-preview.1 (later v1.0.0-rc.1; v1.0.0 only for the final release). Must not exist yet.'
-        type: string
-        required: false
-        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  # A newer push replaces a running check of the same branch; a release run is never cancelled by a push.
-  group: release-readiness-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  # A newer push to the same branch replaces the running round.
+  group: windows-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  changes:
+    name: 'Code or docs only?'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git fetch -q origin main
+          changed="$(git diff --name-only origin/main...HEAD || true)"
+          echo "Changed against main:"; echo "${changed:-(none)}"
+          code=false
+          while IFS= read -r f; do
+            [[ -z "$f" ]] && continue
+            [[ "$f" == docs/* || "$f" == *.md ]] || code=true
+          done <<< "$changed"
+          [[ -z "$changed" ]] && code=true   # nothing to compare (new branch at main's commit): test anyway
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [[ "$code" == false ]] && echo "Only docs or .md files changed: the test stages are skipped." >> "$GITHUB_STEP_SUMMARY" || true
+
   unit:
     name: 'Stage 1: Build and unit tests (JDK 21/25, serial)'
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/ci.yml
 
   ui:
@@ -93,7 +109,7 @@ jobs:
     uses: ./.github/workflows/compatibility-windows.yml
 
   candidate:
-    name: 'Stage 5: Verified release-candidate bundle (not published)'
+    name: 'Stage 5: Tested update-site zip with version and checksum'
     needs: [compatibility, ui]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -207,103 +223,26 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-
-  create-draft:
-    # This job does not run on any push or pull request. It can only run after
-    # an explicit workflow_dispatch on main with create_draft=true, and only
-    # after the five validation stages succeed on the same source commit.
-    name: 'Stage 6: Create GitHub Release DRAFT (manual/main only)'
-    needs: candidate
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && inputs.create_draft == true }}
+  passed:
+    # The one required check of the main ruleset (docs/ci.md). Green when every stage passed, or when they were skipped
+    # because only docs changed; red when any stage failed or was cancelled.
+    name: 'All Windows tests passed'
+    needs: [changes, unit, ui, integration, packaged, compatibility, candidate]
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
+    timeout-minutes: 5
     steps:
-      - name: Download the exact ZIP validated in Stage 3 and packaged in Stage 4
-        uses: actions/download-artifact@v5
-        with:
-          name: release-candidate-validated
-          path: release-draft-input
-
-      - name: Validate release tag, checksum, and source commit
-        shell: bash
+      - name: Result of every stage
         env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          set -euo pipefail
-          cd release-draft-input
           python3 - <<'PY'
-          import hashlib
-          import os
-          from pathlib import Path
-          import re
-
-          tag = os.environ.get('RELEASE_TAG', '').strip()
-          if not re.fullmatch(r'v\d+\.\d+\.\d+(-(preview|rc)\.\d+)?', tag):
-              raise SystemExit('Invalid release tag; expected e.g. v1.0.0-preview.1, v1.0.0-rc.1 or v1.0.0')
-          archives = list(Path('.').glob('agentic-debugger-update-site-*.zip'))
-          if len(archives) != 1:
-              raise SystemExit(f'Expected exactly one tested ZIP; got {len(archives)}')
-          archive = archives[0]
-          match = re.fullmatch(r'agentic-debugger-update-site-(\d+\.\d+\.\d+)\.([A-Za-z0-9_-]+)\.zip', archive.name)
-          if not match:
-              raise SystemExit('Unexpected ZIP version name')
-          if tag.split('-')[0] != 'v' + match.group(1):
-              raise SystemExit(f'Release tag {tag} does not match Eclipse feature version {match.group(1)}')
-          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-          recorded = Path('SHA256SUMS.txt').read_text(encoding='utf-8').strip()
-          if recorded != f'{digest}  {archive.name}':
-              raise SystemExit('ZIP SHA-256 does not match checksum file')
-          notes = Path('RELEASE_CANDIDATE.md').read_text(encoding='utf-8')
-          if os.environ['GITHUB_SHA'] not in notes:
-              raise SystemExit('Release candidate does not document this exact source commit')
-          # Human approval is still needed to publish the GitHub draft.
-          Path('DRAFT_RELEASE_NOTES.md').write_text(
-              f'# Agentic Debugger for Eclipse IDE — {tag}\n\n'
-              'Draft: complete docs/release-verification-checklist.md (part D), then publish.\n\n'
-              f'- Source commit: `{os.environ["GITHUB_SHA"]}`\n'
-              f'- Installable ZIP: `{archive.name}`\n'
-              f'- SHA-256: `{digest}`\n'
-              '- CI evidence: Windows JDK 21/25 builds, 43 integration tests, '
-              'installation/uninstallation/reinstallation, 21 post-reinstall tests, '
-              'and 21 Eclipse 2026-09 compatibility tests.\n'
-              '- Validated platform: Windows, Eclipse 2025-12 and 2026-09.\n\n'
-              '## Installation\n'
-              'Eclipse → Help → Install New Software → Add… → Location: '
-              'https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/ (updated when this release is published).\n'
-              'Or Add… → Archive… → select the update-site ZIP below. Install Agentic Debugger for Eclipse IDE and restart.\n\n'
-              '## Release candidate information\n\n' + notes,
-              encoding='utf-8')
-          print(f'Validated for draft: {archive.name}, SHA-256 {digest}')
+          import json, os, sys
+          needs = json.loads(os.environ['NEEDS'])
+          lines = [f'- {name}: {job["result"]}' for name, job in needs.items()]
+          bad = [name for name, job in needs.items() if job['result'] not in ('success', 'skipped')]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('### Windows tests\n\n' + '\n'.join(lines) + '\n')
+          print('\n'.join(lines))
+          sys.exit(1 if bad else 0)
           PY
-
-      - name: Create unpublished GitHub Release draft (never auto-publish)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          set -euo pipefail
-          cd release-draft-input
-          shopt -s nullglob
-          archives=(agentic-debugger-update-site-*.zip)
-          [[ ${#archives[@]} -eq 1 ]] || { echo 'Expected exactly one ZIP'; exit 1; }
-          sha256sum -c SHA256SUMS.txt
-          # Refuse overwriting an existing tag or GitHub Release.
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Tag already exists: $RELEASE_TAG"; exit 1
-          fi
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists: $RELEASE_TAG"; exit 1
-          fi
-          # Preview and RC tags are pre-releases; a plain vX.Y.Z is a normal release.
-          prerelease=()
-          [[ "$RELEASE_TAG" == *-* ]] && prerelease=(--prerelease)
-          gh release create "$RELEASE_TAG" "${archives[0]}" SHA256SUMS.txt RELEASE_CANDIDATE.md \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Agentic Debugger for Eclipse IDE $RELEASE_TAG" \
-            --notes-file DRAFT_RELEASE_NOTES.md \
-            --draft "${prerelease[@]}"
-          echo 'Draft created; not publicly published. Publishing requires manual owner action.'

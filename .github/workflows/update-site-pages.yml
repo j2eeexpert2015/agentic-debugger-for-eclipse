@@ -1,13 +1,15 @@
 # Eclipse update site on GitHub Pages (OPEN-56, 28 Nov).
-# Runs when a release is published on the Releases page (and by hand). Collects the update-site zip of every
-# published release, unpacks each into releases/<tag>/ and writes a composite p2 repository at the root, so one fixed
-# URL serves every version:
+# Called by release.yml after every release (30 Nov: a release made by a workflow does not start other workflows, so
+# the release job calls this one directly); also runs when a release is published by hand, and by hand (Run workflow).
+# Collects the update-site zip of the newest published releases (at most KEEP, pre-releases included), unpacks each
+# into releases/<tag>/ and writes a composite p2 repository at the root, so one fixed URL serves them:
 #   https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/
 # Eclipse: Help -> Install New Software -> Add... -> that URL; Help -> Check for Updates finds newer releases.
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 name: Update site (GitHub Pages)
 
 on:
+  workflow_call:
   release:
     types: [published]
   workflow_dispatch:
@@ -17,14 +19,18 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: update-site-pages
-  cancel-in-progress: false
+env:
+  # How many of the newest releases the update site offers. Eclipse reads every child, so the site stays small;
+  # Check for Updates needs only the newest. Older ones stay downloadable on the Releases page.
+  KEEP: '5'
 
 jobs:
   build:
     name: Build the composite update site
     runs-on: ubuntu-latest
+    concurrency:
+      group: update-site-pages
+      cancel-in-progress: false
     timeout-minutes: 15
     steps:
       - name: Collect the update site of every published release
@@ -35,7 +41,7 @@ jobs:
           set -euo pipefail
           mkdir -p site/releases download
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --exclude-drafts \
-            --json tagName --jq '.[].tagName' > tags.txt
+            --json tagName --jq '.[].tagName' > all-tags.txt
           while read -r tag; do
             [[ -z "$tag" ]] && continue
             if gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
@@ -56,7 +62,8 @@ jobs:
             else
               echo "$tag: no update-site zip attached, skipped"
             fi
-          done < tags.txt
+            [[ -f included.txt && $(wc -l < included.txt) -ge $KEEP ]] && break
+          done < all-tags.txt
           [[ -s included.txt ]] || { echo '::error::No published release has an update-site zip'; exit 1; }
 
       - name: Write the composite repository and a landing page
