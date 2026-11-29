@@ -126,7 +126,7 @@ class HtmlReportWriterTest {
         w.close();
 
         List<String> names = w.writtenReports().stream().map(p -> p.getFileName().toString()).toList();
-        assertEquals(List.of("OrdersApplication_2026-11-25_10-30-00.html", "Investigation_2026-11-25_10-30-20.html"), names);
+        assertEquals(List.of("OrdersApplication-v1.html", "Investigation-v1.html"), names);   // names since 29 Nov
         String html = Files.readString(w.writtenReports().get(0), StandardCharsets.UTF_8);
         assertTrue(html.contains("banner ended") && html.contains("Ended without the agent finishing it"), "how it ended");
         assertFalse(html.contains("class=\"live\""), "nothing is shown as still running");

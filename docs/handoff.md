@@ -312,6 +312,10 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`report-versions-1.zip` (29 Nov 12:45, includes everything since the CI branch): OPEN-78, report files named
+`<application>-v<n>.html` (`ReportFiles`; tests RM-U9 to RM-U11, HW-U2; report tests ran here). The update site did not
+get preview.4 although runs #4 and #5 were green (OPEN-79, to find: the composite still lists preview.1 to 3).
+
 `open-77-server-refresh-2.zip` (29 Nov 03:20): adds Previous / Next / Replay to the Sequence view (report and Agent
 Activity; `SequencePage` live() controls, SCRIPT `sqKeys`, `sqGo`, `sqReplay`, `sqNum`, CSS `.sqctl`; test SQ-U4).
 Checked here in a browser on the loyalty sample: Next and → move through 10 places (5 pauses, 5 moves).
