@@ -42,6 +42,10 @@ final class ActivityWindow {
     private static final String PLUGIN_ID = "org.learningfromexperience.eclipse.agentdebug";
     private static Shell shell;
     private static ActivityPanel panel;
+    /** True while the window is kept ready off-screen (visible to Windows, not to the user). */
+    private static boolean parked;
+    /** Off-screen place of a parked window: far outside every screen. */
+    private static final int PARK = -32000;
 
     private ActivityWindow() {
     }
@@ -62,8 +66,16 @@ final class ActivityWindow {
         try {
             if (isOpen()) {
                 Shell before = shell.getDisplay().getActiveShell();
+                if (parked) {
+                    parked = false;
+                    int[] at = firstPlace(shell.getParent() instanceof Shell owner ? owner : shell, shell.getDisplay());
+                    shell.setBounds(at[0], at[1], at[2], at[3]);
+                }
                 if (shell.getMinimized()) shell.setMinimized(false);
-                if (!shell.getVisible()) shell.setVisible(true);   // a prepared or hidden window
+                if (!shell.getVisible()) {
+                    shell.setVisible(true);   // a prepared or hidden window
+                    if (panel != null) panel.reload();   // its page may not have been painted while hidden
+                }
                 if (activate) {
                     shell.setActive();
                 } else if (before != null && !before.isDisposed() && before != shell) {
@@ -90,14 +102,22 @@ final class ActivityWindow {
     }
 
     /**
-     * Creates the window hidden, so a later {@link #open} shows it at once (Ayan 30 Nov: opening it creates an Edge
-     * browser, about a second or two on Eclipse's UI thread, which made the start of an investigation feel slow).
+     * Creates the window ahead of time, so a later {@link #open} shows it at once (Ayan 30 Nov: opening it creates an
+     * Edge browser, about a second or two on Eclipse's UI thread, which made the start of an investigation feel slow).
+     * It is visible but parked off-screen, not hidden: Edge did not draw a page in a window created hidden (blank
+     * white window, Ayan's trial 30 Nov 01:56 and 02:03).
      * Used only when Agent Activity opens by itself at the start ({@link PerspectivePolicy#OPEN_ACTIVITY_ON_START}).
      * Call on the UI thread; does nothing when the window exists.
      */
     static void prepare(IWorkbenchWindow window) {
         try {
-            if (!isOpen()) create(window);
+            if (isOpen()) return;
+            Shell owner = window.getShell();
+            Shell before = owner == null || owner.isDisposed() ? null : owner.getDisplay().getActiveShell();
+            Shell created = create(window);
+            if (created == null) return;
+            park(created);
+            if (before != null && !before.isDisposed() && before != created) before.setActive();
         } catch (Exception | LinkageError | org.eclipse.swt.SWTError unavailable) {
             Platform.getLog(ActivityWindow.class).warn("[Agentic Debugger] Could not prepare the Agent Activity window: "
                     + unavailable);
@@ -137,10 +157,20 @@ final class ActivityWindow {
         created.addListener(SWT.Close, event -> {
             if (keptReady()) {
                 event.doit = false;
-                created.setVisible(false);
+                park(created);
             }
         });
         return created;
+    }
+
+    /** Moves the window off-screen and keeps it visible there, so its browser stays alive and drawn. */
+    private static void park(Shell window) {
+        parked = true;
+        if (window.getMaximized()) window.setMaximized(false);
+        Rectangle b = window.getBounds();
+        window.setBounds(PARK, PARK, Math.max(b.width, PerspectivePolicy.FLOATING_MIN_WIDTH),
+                Math.max(b.height, PerspectivePolicy.FLOATING_MIN_HEIGHT));
+        if (!window.getVisible()) window.setVisible(true);
     }
 
     private static IWorkbenchPage page(IWorkbenchWindow window) {
@@ -168,7 +198,7 @@ final class ActivityWindow {
 
     /** Keeps the place and size while the window is in its normal state (not maximized or minimized). */
     private static void remember(Shell window) {
-        if (window.isDisposed() || !window.getVisible() || window.getMaximized() || window.getMinimized()) return;
+        if (parked || window.isDisposed() || !window.getVisible() || window.getMaximized() || window.getMinimized()) return;
         Rectangle b = window.getBounds();
         preferences().put(PerspectivePolicy.ACTIVITY_WINDOW_BOUNDS,
                 PerspectivePolicy.formatBounds(b.x, b.y, b.width, b.height));
@@ -177,7 +207,10 @@ final class ActivityWindow {
     private static void closed(Shell window) {
         if (panel != null) panel.dispose();
         panel = null;
-        if (shell == window) shell = null;
+        if (shell == window) {
+            shell = null;
+            parked = false;
+        }
         try {
             preferences().flush();
         } catch (Exception notSaved) {

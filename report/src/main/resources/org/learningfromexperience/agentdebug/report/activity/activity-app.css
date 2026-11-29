@@ -530,3 +530,35 @@ main{padding-top:4px!important}
 .stage .ns .el{flex:none}
 .stage .nd.susp{border-width:2.5px}
 .stage .nd.susp .ns{color:var(--c)}
+
+/* ===== layout A, 30 Nov: left = agent section then Debugging; right = All tool calls then Runtime sequence ===== */
+@media (min-width:880px){
+  .cl2{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)!important}
+  .lcol{grid-column:1;grid-row:1;min-width:0;display:flex;flex-direction:column}
+  .rcol{grid-column:2!important;grid-row:1!important}
+  #dbg,.lcol #ad{grid-column:auto!important;grid-row:auto!important}
+}
+.lcol #dbg{margin-top:0!important}
+#tc{margin-top:0!important}
+#tc.folded>#tcb{display:none}
+#tcb table.c td{font-size:var(--f-small)}
+#tcb tr.cur td{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+#tcb tr.cur td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+/* Conclusion closed: it glows so it catches the eye */
+.card.fin.shut{animation:finglow 1.6s ease-in-out infinite;cursor:pointer}
+.card.fin.shut .fh::after{content:'click to open';font:500 var(--f-small) var(--sans);color:var(--ok);margin-left:8px}
+@keyframes finglow{0%,100%{box-shadow:0 0 0 2px var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--panel))}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 20%,var(--panel))}}
+/* drag bar */
+#scrub .sb{display:flex;align-items:center;gap:10px;margin-top:5px;padding:4px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#scrub .sbl{font:600 var(--f-small) var(--sans);color:var(--muted);white-space:nowrap}
+#scrub .sbt{position:relative;flex:1;min-width:120px}
+#scrub input{width:100%;accent-color:var(--accent);margin:0;position:relative;z-index:1}
+#scrub .tk{position:absolute;left:8px;right:8px;top:-3px;height:6px;pointer-events:none}
+#scrub .tk i{position:absolute;width:3px;height:22px;top:-6px;margin-left:-1px;background:var(--bad);border-radius:2px;opacity:.75}
+#scrub .sbv{font:600 var(--f-small) var(--mono);white-space:nowrap;min-width:20em}
+@media (max-width:879px){.lcol,.rcol{display:flex;flex-direction:column;min-width:0}#scrub .sbv{min-width:0;white-space:normal}#scrub .sbl{display:none}}
+/* call log: no sideways scrolling; long tool and event names wrap */
+#ad .p1r .logsc{overflow-x:hidden!important}
+#ad .p1r .lg .m{overflow-wrap:anywhere!important;word-break:break-word}
+/* status row: the badge colour per status comes from --kc; FINISHED alone needs no text */
+.nowbar.bare .what{flex:1;min-width:0}

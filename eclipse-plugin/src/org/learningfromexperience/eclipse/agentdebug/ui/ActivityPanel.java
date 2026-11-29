@@ -61,6 +61,8 @@ final class ActivityPanel {
     private final Runnable poll = this::poll;
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private final Consumer<String> listener = id -> scheduleRefresh();
+    /** Polls in a row in which the page was not ready while visible; at 3 the page is loaded again. */
+    private int notReady;
 
     /**
      * @param parent where the browser (or the text fallback) is created
@@ -139,7 +141,13 @@ final class ActivityPanel {
             shown = revision;
             return;
         }
-        if (!pageReady()) return;                     // the next poll tries again
+        if (!pageReady()) {
+            // Not there after about 3 s while visible (seen 30 Nov: a blank window, the page was never shown):
+            // load it again instead of waiting forever. The next poll fills it.
+            if (browser.isVisible() && ++notReady >= 3) reload();
+            return;
+        }
+        notReady = 0;
         if (browser.execute(ActivityApp.update(current, store.droppedEvents(), zone))) {
             shown = revision;
         } else {
@@ -147,6 +155,21 @@ final class ActivityPanel {
             loaded = false;
             browser.setText(ActivityApp.shell(dark()));
         }
+    }
+
+    /**
+     * Loads the page again, for example when a window that was prepared hidden is shown: Edge does not always paint a
+     * page loaded while its window was invisible. The next poll fills it with the current investigation.
+     */
+    void reload() {
+        if (disposed || browser == null || browser.isDisposed()) return;
+        loaded = false;
+        shown = -1;
+        notReady = 0;
+        browser.setVisible(false);   // makes Edge take note of its visibility again, so it draws
+        browser.setVisible(true);
+        browser.getParent().layout(true, true);
+        browser.setText(ActivityApp.shell(dark()));
     }
 
     /**

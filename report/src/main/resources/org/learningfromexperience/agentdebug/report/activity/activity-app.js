@@ -2,7 +2,7 @@
 // Agent Activity and the HTML report: one page drawn from one model (ActivityApp.java). Live in Eclipse, adUpdate(model)
 // is called on every change; in a report the final model is embedded (AD_MODEL) and drawn at its end, or at an earlier
 // moment during a replay.
-var finOpen=true,p1Folded=false,rsFolded=false,promptAll=false;
+var finOpen=true,tcFolded=false,p1Folded=false,rsFolded=false,promptAll=false;
 var D=null, M=null, follow=true, lastKey=null, T0=0, prevSumKey='';
 var TECH='--- technical details ---';
 function epochOf(s){var t=s?Date.parse(s):NaN;return isNaN(t)?0:t;}
@@ -35,7 +35,8 @@ function build(m){
     d.steps.push(o);});
   if(m.finishedAt)d.finish=Math.max(0,m.finishedAt-T0);
   return d;}
-function nowT(){return M&&M.live?Math.max(0,Date.now()-T0):(D&&D.finish!=null?D.finish:lastStepEnd());}
+function nowT(){if(D&&D.finish!=null)return D.finish;   // finished: the clock stops at the finish
+  return M&&M.live?Math.max(0,Date.now()-T0):lastStepEnd();}
 function lastStepEnd(){var t=0;(D?D.steps:[]).forEach(function(s){t=Math.max(t,s.end!=null?s.end:s.start);});return t;}
 function an(){return D&&D.analysis?D.analysis:{};}
 function adCall(name,a,b){if(typeof window.adAction!=='function'){adToast('Not available in the report');return false;}
@@ -84,12 +85,15 @@ function state(T){
   if(M&&M.live&&!RPL.on&&M.program){program=M.program==='PAUSED'?'paused':M.program==='RUNNING'?'running':'ended';if(M.programWhere)where=M.programWhere;}
   return {T:T,seen:seen,done:done,cur:cur,program:program,where:where,pauses:pauses,bps:bps,resumes:resumes,fin:fin,idle:T-lastEnd};
 }
+// each status its own colour (Ayan 30 Nov 01:20); used for the badge and the border of the status row
+var CHIPC={'STARTED':'#4f46e5','SETTING UP':'#0d9488','STARTING':'#0284c7','WAITING':'#d97706','PAUSED':'#dc2626','RESUMING':'#0891b2',
+  'AGENT WORKING':'#7c3aed','WORKING':'#2563eb','FINISHING':'#65a30d','FINISHED':'#16a34a','STOPPED':'#475569','ENDED':'#c2410c','READY':'#2563eb'};
 function nowLine(st){
   var bpl=Object.keys(st.bps).join(' or ')||'its breakpoints';
   if(st.fin){var oc=D.outcome;
     if(oc==='STOPPED')return {c:'done',chip:'STOPPED',what:'Stopped in Eclipse and cleaned up',why:'The agent\'s breakpoints were removed and its launch stopped.'};
     if(oc&&oc!=='FINISHED')return {c:'done',chip:'ENDED',what:'Ended without the agent finishing it',why:(D.cleanup[0]||'Cleaned up automatically.')};
-    return {c:'done',chip:'FINISHED',what:'Investigation finished'+(an().title?': '+an().title:''),why:'The agent removed its breakpoints and stopped its launch.'};}
+    return {c:'done',chip:'FINISHED',what:'',why:''};}   // the badge says it all; the Conclusion has the result
   var c=st.cur;
   if(c){
     if(c.kind==='STOP')return {c:'wait',chip:'WAITING',live:1,what:st.pauses.length?'Program running, waiting for the next pause':'Program running, waiting for the first pause',
@@ -252,8 +256,9 @@ function card(st){
   return {h:h,key:curKey,det:det};
 }
 function calls(st){var L=st.seen;if(!L.length)return '';
-  return '<details class="more" data-k="all"><summary>All tool calls ('+L.length+')</summary><table class="c">'+L.map(function(s){
-    return '<tr><td class="n">'+s.n+'</td><td><span class="st '+stCls(st,s)+'">'+stTxt(st,s)+'</span></td><td>'+esc(s.title)+'<div class="hidden">'+esc(s.tool)+'</div></td><td class="t">'+clk(s.start)+'</td><td class="t">'+(st.done(s)?dur(s.ms):'')+'</td></tr>';}).join('')+'</table></details>';}
+  var cur=RPL.on&&RPL.i>=0?(rplRows()[RPL.i]||{}).si:-2;
+  return '<table class="c">'+L.map(function(s,k){
+    return '<tr class="'+(k===cur?'cur':'')+'"><td class="n">'+s.n+'</td><td><span class="st '+stCls(st,s)+'">'+stTxt(st,s)+'</span></td><td>'+esc(s.title)+'<div class="hidden">'+esc(toolOf(s))+'</div></td><td class="t">'+clk(s.start)+'</td><td class="t">'+(st.done(s)?dur(s.ms):'')+'</td></tr>';}).join('')+'</table>';}
 // ---------- render ----------
 var LAYOUT='__LAYOUT__',rightTab='seq';
 function toolOf(s){return s.tool||(s.kind==='INSPECT'?'expand_frame_variable':s.kind==='CLEANUP'?'finish_debug_investigation':'');}
@@ -356,24 +361,31 @@ function rplStop(){if(RPL.timer){clearInterval(RPL.timer);RPL.timer=null;}}
 function rplPlay(){if(RPL.timer){rplStop();draw(window.__T);return false;}if(!RPL.on||RPL.i>=rplRows().length-1)RPL.i=-1;rplShow(RPL.i+1);
   RPL.timer=setInterval(function(){if(RPL.i>=rplRows().length-1){rplStop();draw(window.__T);return;}rplShow(RPL.i+1);},RPL.speed);draw(window.__T);return false;}
 function rplExit(){rplStop();RPL.on=false;RPL.i=-1;hlKey=null;lastRowKey=null;var t=nowT();window.__T=t;draw(t);return false;}
+function scrubBar(st){var e=document.getElementById('scrub');if(!e)return;if(!st.fin&&!RPL.on){e.innerHTML='';return;}
+  var R=rplRows(),N=R.length,i=RPL.on?RPL.i:N-1,r=R[i]||{};
+  var ticks=R.map(function(x,k){return x.k==='evt'&&/Breakpoint/.test(x.m)?'<i style="left:'+(N>1?k/(N-1)*100:0)+'%" title="'+esc(x.m)+'"></i>':'';}).join('');
+  var inp=e.querySelector('input');if(inp&&+inp.max===N-1){if(document.activeElement!==inp)inp.value=i;e.querySelector('.sbv').innerHTML=clk10(r.at||0)+' &#183; '+esc((r.kl==='Debugger event'?'':r.kl+' ')+(r.m||''));return;}
+  e.innerHTML='<div class="sb"><span class="sbl">Drag to any moment</span><div class="sbt"><input type="range" min="0" max="'+(N-1)+'" value="'+i+'" oninput="rplStop();rplShow(+this.value)"><div class="tk">'+ticks+'</div></div><span class="sbv">'+clk10(r.at||0)+' &#183; '+esc((r.kl==='Debugger event'?'':r.kl+' ')+(r.m||''))+'</span></div>';
+}
 function p1Controls(st){if(!st.fin&&!RPL.on)return '<div class="ctl"><label><input type="checkbox" '+(animOn?'checked':'')+' onchange="animOn=this.checked;document.body.classList.toggle(\'still\',!animOn)"> Animation</label></div>';
   var N=rplRows().length;
   return '<div class="ctl"><button onclick="rplStop();rplShow(RPL.i-1);return false;"'+(RPL.i<=0?' disabled':'')+'>Previous</button><button class="p" onclick="return rplPlay()">'+(RPL.timer?'Pause':'Play')+'</button><button onclick="rplStop();rplShow(RPL.i+1);return false;"'+(RPL.i>=N-1?' disabled':'')+'>Next</button><button onclick="rplStop();rplShow(0);return false;">Restart</button>'
    +'<select title="Which call-log rows Previous, Play and Next step through; the call log itself always lists everything" onchange="RPL.scope=this.value;rplStop();rplShow(0)"><option value="all"'+(RPL.scope==='all'?' selected':'')+' title="Which call-log rows Previous, Play and Next step through">Replay all calls</option><option value="pauses"'+(RPL.scope==='pauses'?' selected':'')+'>Replay debugger events only</option></select>'
-   +'<select onchange="RPL.speed=+this.value;if(RPL.timer){rplStop();rplPlay();}"><option value="2600"'+(RPL.speed===2600?' selected':'')+'>0.5&#215;</option><option value="1400"'+(RPL.speed===1400?' selected':'')+'>1&#215;</option><option value="700"'+(RPL.speed===700?' selected':'')+'>2&#215;</option></select>'
+   +'<select onchange="RPL.speed=+this.value;if(RPL.timer){rplStop();rplPlay();}"><option value="2600"'+(RPL.speed===2600?' selected':'')+'>0.5&#215;</option><option value="1400"'+(RPL.speed===1400?' selected':'')+'>1&#215;</option><option value="700"'+(RPL.speed===700?' selected':'')+'>2&#215;</option><option value="350"'+(RPL.speed===350?' selected':'')+'>4&#215;</option><option value="175"'+(RPL.speed===175?' selected':'')+'>8&#215;</option></select>'
    +'<label><input type="checkbox" '+(animOn?'checked':'')+' onchange="animOn=this.checked;document.body.classList.toggle(\'still\',!animOn)"> Animation</label><span class="sp"></span>'
    +(RPL.on?'<button onclick="return rplExit()">Exit replay</button>':'')+'<span class="cnt2">'+(RPL.on?(RPL.i+1)+' of '+N:N+' entries')+'</span></div>';}
 function draw(T){
   window.__T=T;
-  if(!D){document.getElementById('top').innerHTML='<div class="nowbar now work"><span class="chip">'+(clearedId?'READY':'WAITING')+'</span><span class="what">'+(clearedId?'Ready for the next investigation':'No active investigation')+'</span><span class="tools"><span id="toast"></span>'+(clearedId?'<button onclick="return showLast()" title="Show the investigation that was cleared">Show the last one again</button>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';var a0=document.getElementById('app');if(a0)a0.innerHTML='';return;}
+  if(!D){document.getElementById('top').innerHTML='<div class="nowbar now work" style="--kc:'+(clearedId?CHIPC.READY:'#64748b')+'"><span class="chip">'+(clearedId?'READY':'WAITING')+'</span><span class="what">'+(clearedId?'Ready for the next investigation':'No active investigation')+'</span><span class="tools"><span id="toast"></span>'+(clearedId?'<button onclick="return showLast()" title="Show the investigation that was cleared">Show the last one again</button>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';var a0=document.getElementById('app');if(a0)a0.innerHTML='';return;}
   var _t=performance.now();document.documentElement.style.setProperty('--ph16',(-(_t%1600))+'ms');document.documentElement.style.setProperty('--ph30',(-(_t%3000))+'ms');
   var open={};document.querySelectorAll('details[data-k]').forEach(function(d){open[d.getAttribute('data-k')]=d.open;});
   var _ls=document.getElementById('logsc'),_lt=_ls?_ls.scrollTop:0,_lf=_ls?_ls.scrollTop+_ls.clientHeight>=_ls.scrollHeight-30:true;
   var st=state(T),n=nowLine(st);
-  document.getElementById('top').innerHTML='<div class="nowbar now '+n.c+'"><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+n.chip+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
-    +'<span class="tools">'+(st.fin||RPL.on||!M.live?'':'<button class="term" onclick="return stopInv()" title="Stops the agent\'s program, removes the agent\'s breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&st.fin&&!RPL.on?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
+  var tp=document.getElementById('top');if(!document.getElementById('nowh')){tp.innerHTML='<div id="nowh"></div><div id="scrub"></div>';}
+  document.getElementById('nowh').innerHTML='<div class="nowbar now '+n.c+(n.what?'':' bare')+'"'+(CHIPC[n.chip]?' style="--kc:'+CHIPC[n.chip]+'"':'')+'><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+n.chip+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
+    +'<span class="tools">'+(st.fin||RPL.on||!M.live?'':'<button class="term" onclick="return stopInv()" title="Stops the agent\'s program, removes the agent\'s breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&D.finish!=null?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
   var c=card(st),app=document.getElementById('app');
-  if(!document.getElementById('hd')){app.innerHTML='<div id="hd"></div><div class="cl2"><div class="rcol"><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span></div><div id="p1log"></div></div></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div>';}
+  if(!document.getElementById('hd')){app.innerHTML='<div id="hd"></div><div class="cl2"><div class="lcol"><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span></div><div id="p1log"></div></div></div></section><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div><div class="rcol"><section class="part" id="tc"><div class="phd" onclick="tcFolded=!tcFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>All tool calls</b><span class="secsub" id="tcn"></span></div><div id="tcb"></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div></div>';}
   document.getElementById('hd').innerHTML=headHTML();
   // part 1
   var lg=calllog(st,c.det),R=rows(st);
@@ -385,7 +397,9 @@ function draw(T){
   var tog='<span class="tog"><button class="'+(pathMode==='pauses'?'on':'')+'" onclick="event.stopPropagation();return setMode(\'pauses\')">Pauses</button><button class="'+(pathMode==='call'?'on':'')+'" onclick="event.stopPropagation();return setMode(\'call\')">Call path</button></span>';
   document.getElementById('rs').classList.toggle('folded',rsFolded);
   document.getElementById('rsh').innerHTML='<span class="fold">&#9662;</span><b>Runtime sequence</b><span class="secsub">'+(pathMode==='call'?'how the program got to each pause':'where the program paused, in order')+' &#183; click a box</span>'+(rsFolded?'':tog);
-  document.getElementById('p2b').innerHTML='<div class="flowcol"><div class="sec">Timeline <span class="secsub">step by step &#183; click a block for its details</span></div>'+c.h+'<div class="sec"></div>'+calls(st)+'</div>';
+  document.getElementById('p2b').innerHTML='<div class="flowcol"><div class="sec">Timeline <span class="secsub">step by step &#183; click a block for its details</span></div>'+c.h+'</div>';
+  document.getElementById('tc').classList.toggle('folded',tcFolded);document.getElementById('tcn').textContent=st.seen.length+' calls · one row per call, with its result and time';
+  document.getElementById('tcb').innerHTML=calls(st);scrubBar(st);
   document.getElementById('seqbox').innerHTML='<div class="mapcol">'+(pathMode==='call'?callMap(st):map(st))+'</div>';
   document.querySelectorAll('details[data-k]').forEach(function(d){var k=d.getAttribute('data-k');if(open[k])d.open=true;});
   var _nl=document.getElementById('logsc');if(_nl){if(RPL.on){var cr=_nl.querySelector('li.cur');if(cr)_nl.scrollTop=cr.offsetTop-_nl.clientHeight/2;}else _nl.scrollTop=(follow&&_lf)?_nl.scrollHeight:_lt;}

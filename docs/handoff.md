@@ -313,6 +313,32 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`activity-app-17.zip` (30 Nov 02:15, replaces -16): -16 did not help (white window again 02:03 on -16; the page
+likely loads but Edge does not draw it in a window created hidden). The prepared window is no longer hidden: it is
+created visible and parked off-screen (`ActivityWindow.park`, x/y -32000), moved into place by `open()`, parked again
+on close while kept ready; `remember()` ignores parked moves. `ActivityPanel.reload()` also toggles the browser's
+visibility and re-lays out before loading. Plugin code not compiled here; trial needed.
+
+`activity-app-16.zip` (30 Nov 02:05, replaces -15), Ayan's trial 01:56: the Agent Activity window was white (page
+never shown) after an investigation. `ActivityPanel`: if the page is not ready about 3 s while visible it is loaded
+again (before, it waited for ever), new `reload()`; `ActivityWindow.open`: a window that was hidden (prepared at
+start, or closed while kept ready) reloads its page when shown. Cause not confirmed; plugin code not compiled here.
+
+`activity-app-15.zip` (30 Nov 01:30, replaces -14): FINISHED shows only the badge (no sentence); the Conclusion
+starts open again; each status has its own colour (`CHIPC`: STARTED indigo, SETTING UP teal, STARTING sky, WAITING
+amber, PAUSED red, RESUMING cyan, AGENT WORKING violet, WORKING blue, FINISHING lime, FINISHED green, STOPPED slate,
+ENDED orange, READY blue). Fix: in the live view the clock kept counting after the finish (3:47 for a 14 s run); it now
+stops at the finish time.
+
+`activity-app-14.zip` (30 Nov 01:10, replaces -13): Open report and Clear also during a replay (they were hidden
+then; Clear stops the replay); the call log no longer scrolls sideways, long names wrap.
+
+`activity-app-13.zip` (30 Nov 01:00, replaces -12), layout A (Ayan 00:51, from mockups 1-4): left column "Agent and
+debugger" then "Debugging"; right column "All tool calls" (own foldable section, current call highlighted in replay)
+then "Runtime sequence"; about 58/42. Drag bar under the status row ("Drag to any moment", red ticks at breakpoint
+hits, label with time and call), in the view and the report. Conclusion starts closed and glows ("click to open").
+Replay speeds 0.5x/1x/2x/4x/8x. All tool calls names `finish_debug_investigation` on its last row.
+
 `activity-app-12.zip` (30 Nov 00:25, replaces -10 and -11, includes everything since the CI branch): the Agent Activity tabs in
 the top-right stacks are removed again (`plugin.xml`). New preference "Open Agent Activity when an investigation starts"
 (on by default, Ayan 00:09; `PerspectivePolicy.OPEN_ACTIVITY_ON_START`, test PP-U9): the own window opens by itself at the start

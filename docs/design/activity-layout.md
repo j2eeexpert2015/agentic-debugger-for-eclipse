@@ -34,30 +34,31 @@ fields, the call log, the timeline blocks and the runtime sequence. Nothing is s
 
 ## Layout
 
-- **Top:** one status row (badge with blinking dot, text, time, replay controls after the finish, *Stop investigation &
-  clean up* while live, Follow while live, Dark/Light); below it the prompt in a wrapping box of limited width (5 lines,
-  then "show all") and beside it "REPORTED BY THE AGENT (agent)" with coloured boxes Version / Model / Skill / Effort.
-- **Left (about 38 %), Debugging:** Timeline of small one-line blocks with time ranges; the current pause blinks and
-  says PAUSED HERE; the Conclusion is open at the end; *All tool calls (N)*.
-- **Right:** *Agent and debugger* (folds on its own): agent diagram (Agent / MCP server / Eclipse plugin / Target VM,
-  live states, travelling call), beside it the call log (fixed height, scrolls inside). Below it *Runtime sequence*
-  (folds on its own) with *Pauses* and *Call path*. The Conclusion folds with its arrow, open by default.
+Layout A (30 Nov 2026; until then C4 with the Timeline on the left and the agent part on the right):
+
+- **Top (sticky):** the status row (badge with blinking dot, text, time, replay controls and speed 0.5x to 8x after the
+  finish, *Stop investigation & clean up* while live, *Open report* / *Clear* in the view after the finish, Follow,
+  Dark/Light), and under it the **drag bar** ("Drag to any moment": a slider over the call-log rows, red ticks at
+  breakpoint hits, a label with time and call; dragging moves the whole page). Below: the prompt in a wrapping box and
+  "REPORTED BY THE AGENT (agent)" with Version / Model / Skill / Effort boxes.
+- **Left (about 58 %):** *Agent and debugger* (agent diagram with the call log beside it, fixed height, scrolls inside),
+  then *Debugging* (Timeline of one-line blocks with time ranges; the current pause blinks; the Conclusion is open
+  and folds with its arrow; folded it glows). Each status in the top row has its own colour; FINISHED is the badge alone.
+- **Right (about 42 %):** *All tool calls* (one row per call with result, tool, time and duration; the current call is
+  highlighted during replay), then *Runtime sequence* with *Pauses* and *Call path*.
+- **Narrow (the docked view):** one column in that order.
+- Every section folds on its own. A click on a block, box or row opens a movable, resizable popup; a call-log row also
+  highlights its Timeline block.
 - **Call log columns:** time with tenths, direction, kind (Request / Response / Event / Idle), route (short in the row,
-  full in the tooltip and popup: "MCP client → MCP server → Eclipse plugin"), tool, duration. The first two rows are
-  `begin_debug_investigation` (no duration: not recorded).
-- **Behaviour:** a click on a block, box or call-log row opens a movable, resizable popup (closed by a click elsewhere
-  or Esc; ↺ or a double-click on the title resets it); a call-log row also highlights its timeline block. Replay
-  (after the finish) steps through the call log and moves the whole page; All calls / Debugger events only, speed,
-  Animation, Exit replay.
-- **Style:** light by default (preference `PerspectivePolicy.ACTIVITY_THEME`), six font sizes 20 / 17 / 14 / 13 mono /
-  12 / 10.5; blinking 1.6 s, synced to the clock so redraws do not restart it.
+  full in the tooltip and popup), tool, duration; the first two rows are `begin_debug_investigation`.
+- **Style:** light by default, six font sizes 20 / 17 / 14 / 13 mono / 12 / 10.5; blinking 1.6 s, synced to the clock.
 
 ## Where the view is
 
 Own window (default) or the docked view (Preferences > Agentic Debugger). Opened from the agent status in the status
 bar (bottom left), or **by itself when an investigation starts** unless "Open Agent Activity when an investigation
-starts" is off (on by default since 30 Nov 00:09; `PerspectivePolicy.OPEN_ACTIVITY_ON_START`). With that on, the own window is prepared hidden at
-Eclipse start and closing it only hides it, so it shows at once without a new browser; it never takes the keyboard. It
+starts" is off (on by default since 30 Nov 00:09; `PerspectivePolicy.OPEN_ACTIVITY_ON_START`). With that on, the own window is prepared at Eclipse start
+(created visible but parked off-screen; created hidden, Edge drew nothing) and closing it only parks it, so it shows at once without a new browser; it never takes the keyboard. It
 first opens at the bottom left of the Eclipse window, then where the user last put it. (The tabs in the top-right
 stacks, `activity-app-4` to `-10`, were removed again on 30 Nov.)
 
