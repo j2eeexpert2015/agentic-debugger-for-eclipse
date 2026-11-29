@@ -2,6 +2,7 @@
 
 | Document | Content | Status |
 |---|---|---|
+| [verify-conclusion.md](verify-conclusion.md) | **Verify the conclusion with the debugger** (OPEN-82, 30 Nov 2026): the plugin repeats the agent's key step to confirm the cause, and after a fix the fix; scenarios plain Java and Spring Boot | Proposed, mockup agreed; parked |
 | [activity-layout.md](activity-layout.md) | **Agent Activity and report as one page, layout C4** (OPEN-81, 29 Nov 2026): one script and one JSON model for the live view and the HTML report; layout, call log, popups, replay, contract with `ActivityPanel` | Implemented, trial needed |
 | [flow-report.md](flow-report.md) | **Program-flow report** (OPEN-30 R4, 25 Nov 2026): phase 1 (flow from recorded data, Previous/Next/Replay) and the detailed design of phase 2 (the agent's reasons, findings, tracked value and root cause, cross-checked by the tool) | Phase 1 implemented, waiting for check; phase 2 designed |
 | [activity-view-requirements.md](activity-view-requirements.md) | **Agreed requirements** (24 Nov 2026) for OPEN-35 (keep the current perspective), OPEN-36 (Activity view) and OPEN-37 (report: what actually happened), in that order. Applies where it differs from the external design | Not implemented; plan steps 3 to 5 |

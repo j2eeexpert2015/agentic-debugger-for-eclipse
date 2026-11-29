@@ -313,6 +313,10 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`activity-app-18.zip` (30 Nov 02:50, replaces -17; code as -17): OPEN-82 recorded (STATUS.md row,
+[design/verify-conclusion.md](design/verify-conclusion.md), design README row): verify the agent's conclusion and later
+the fix with the debugger; scenarios plain Java (OrderBatchApplication) and Spring Boot (quote service); mockups only.
+
 `activity-app-17.zip` (30 Nov 02:15, replaces -16): -16 did not help (white window again 02:03 on -16; the page
 likely loads but Edge does not draw it in a window created hidden). The prepared window is no longer hidden: it is
 created visible and parked off-screen (`ActivityWindow.park`, x/y -32000), moved into place by `open()`, parked again
