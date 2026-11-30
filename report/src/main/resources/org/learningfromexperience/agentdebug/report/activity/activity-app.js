@@ -317,7 +317,7 @@ function headHTML(){var q=String(D.request||''),long=q.length>150||q.split('\n')
   return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by the agent</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
     +(long?'<button class="pm" onclick="promptAll=!promptAll;draw(window.__T);return false;">'+(promptAll?'show less &#9652;':'show all &#9662;')+'</button>':'')+'</div>'
     +'<div class="ainfo" title="The agent reported these itself; Eclipse cannot verify them">'
-    +'<div class="arow">'+(a.name?chip('an','Agent',a.name):'')+(a.ver?chip('ag','Version',a.ver):'')+(D.agent.model?chip('md','Model',D.agent.model):'')+(D.agent.skill?chip('sk','Skill',D.agent.skill):'')+(D.agent.effort?chip('ef','Effort',D.agent.effort):'')+'</div>'
+    +'<div class="arow">'+(a.name?chip('an','Agent',a.name+(a.ver?' '+a.ver:'')):'')+(D.agent.model?chip('md','Model',D.agent.model):'')+(D.agent.skill?chip('sk','Skill',D.agent.skill):'')+(D.agent.effort?chip('ef','Effort',D.agent.effort):'')+'</div>'
     +(M.dropped>0?'<span class="tag" style="color:var(--bad);margin-left:0">'+M.dropped+' EVENTS NOT RECORDED</span>':'')+'</div>';}
 function setTab(t){rightTab=t;draw(window.__T||0);return false;}
 var RPL={on:false,i:-1,timer:null,scope:'all',speed:1400},hlKey=null,lastRowKey=null,animOn=true;
@@ -327,14 +327,24 @@ function blockOf(k){var S=D.steps,s=S[k];if(!s)return null;
   if(s.kind==='STOP')return s.cls?'p'+pi:(pi>=0?null:null);
   if(pi<0)return 'prep';return 'p'+pi;}
 function rowClick(key,si){var b=si<0?null:blockOf(si);hlKey=b;openD(key);var e=b&&document.getElementById(b);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});return false;}
-function stageHTML(){return '<div class="stage" id="stage"><svg class="wire" id="wire" aria-hidden="true"></svg>'
+function stageHTML(){return '<div class="stage'+(msgDots?' dots':'')+'" id="stage"><svg class="wire" id="wire" aria-hidden="true"></svg>'
  +'<div class="lane a"><div class="lh">Agent</div><div class="nd" id="n-agent"><div class="nt">MCP client</div><div class="nv">'+esc(D.agent.client)+'</div><div class="nm">Model: '+esc(D.agent.model)+' <span class="fa">from the agent</span></div><div class="ns" id="st-agent"></div></div></div>'
  +'<div></div><div class="lane b"><div class="lh">Agentic Debugger for Eclipse</div>'
  +'<div class="nd" id="n-mcp"><div class="nt">MCP server</div><div class="nv">stdio &#183; JSON-RPC</div><div class="ns" id="st-mcp"></div></div>'
  +'<div class="nd" id="n-plugin"><div class="nt">Eclipse plugin</div><div class="nv">Bridge &#183; JDT debugger</div><div class="ns" id="st-plugin"></div></div>'
  +'<div class="nd" id="n-vm"><div class="nt">Target VM</div><div class="nv">'+esc(D.title)+'</div><div class="ns" id="st-vm"></div></div></div>'
  +'<div class="pk" id="pk"></div></div>'
- +'<div class="mflg"><span>Each message has the colour of the box that sends it:</span><span><i style="background:var(--agent)"></i>MCP client</span><span><i style="background:var(--accent)"></i>MCP server</span><span><i style="background:var(--ok)"></i>Eclipse plugin</span><span><i style="background:var(--warn)"></i>Target VM</span></div>';}
+ +'<div class="mstrip idle" id="mstrip">No message on the wire</div>'
+ +'<div class="mflg"><span>Colour = sender:</span><span><i style="background:var(--agent)"></i>MCP client</span><span><i style="background:var(--accent)"></i>MCP server</span><span><i style="background:var(--ok)"></i>Eclipse plugin</span><span><i style="background:var(--warn)"></i>Target VM</span>'
+ +'<label title="Show a dot on the wire and the message text under the diagram, so the boxes stay readable"><input type="checkbox" id="mdots"'+(msgDots?' checked':'')+' onchange="setDots(this.checked)"> Messages as dots</label></div>';}
+// Messages as dots (30 Nov, off by default): a dot travels on the wire and the text is in a strip under the diagram,
+// so the moving message never covers the boxes.
+var msgDots=false;
+function setDots(on){msgDots=!!on;var b=document.getElementById('mdots');if(b)b.checked=msgDots;mfKey=null;draw(window.__T);return false;}
+function strip(h){var e=document.getElementById('mstrip');if(!e)return;
+  if(!h){e.className='mstrip idle';e.style.removeProperty('--s');e.innerHTML='No message on the wire';return;}
+  e.className='mstrip';e.style.setProperty('--s',SCOL[h[0]]);
+  e.innerHTML='<span class="k">'+h[2]+' &#183; '+LINK[h[0]+'>'+h[1]]+'</span><span class="hf">'+HOPN[h[0]]+'</span>&#8594;<span class="ht" style="--s2:'+SCOL[h[1]]+'">'+HOPN[h[1]]+'</span><span class="m">'+esc(h[3][0])+(h[3][1]?' <i>'+esc(h[3][1])+'</i>':'')+'</span>';}
 function ns(id,t,cls,el){var e=document.getElementById('st-'+id);if(e)e.innerHTML='<i class="'+(cls||'')+'"></i><span class="tx">'+esc(t).replace(/([._])/g,'$1<wbr>')+'</span><span class="el">'+(el||'')+'</span>';}
 function rectOf(id,b){var r=document.getElementById('n-'+id).getBoundingClientRect();return {l:r.left-b.left,t:r.top-b.top,r:r.right-b.left,b:r.bottom-b.top,cx:(r.left+r.right)/2-b.left,cy:(r.top+r.bottom)/2-b.top};}
 function edgePt(a,o){var dx=o.cx-a.cx,dy=o.cy-a.cy;if(Math.abs(dx)>Math.abs(dy)*1.2)return {x:dx>0?a.r:a.l,y:Math.max(a.t+8,Math.min(a.b-8,a.cy+dy*0.25))};return {x:Math.max(a.l+8,Math.min(a.r-8,a.cx+dx*0.25)),y:dy>0?a.b:a.t};}
@@ -377,29 +387,30 @@ function hopsFor(r){var s=r.si>=0?D.steps[r.si]:null,t=r.m,H=[],a=(s&&s.args)||{
   else if(r.k==='nr')H.push(['mcp','agent','answer',['no result','']]);
   return H;}
 function hopLines(r){var H=hopsFor(r);if(!H.length)return '';
-  return '<div class="hps">'+H.map(function(x){return '<div><b>'+HOPN[x[0]]+' &#8594; '+HOPN[x[1]]+'</b>&nbsp; '+esc(x[3][0])+(x[3][1]?' ('+esc(x[3][1])+')':'')+'</div>';}).join('')+'</div>';}
+  return '<div class="hps">'+H.map(function(x){return '<div class="hp"><span class="hf" style="--s:'+SCOL[x[0]]+'">'+HOPN[x[0]]+'</span><span class="ha">&#8594;</span><span class="ht" style="--s:'+SCOL[x[1]]+'">'+HOPN[x[1]]+'</span><span class="hm" title="'+esc(x[3][0]+(x[3][1]?' ('+x[3][1]+')':''))+'">'+esc(x[3][0])+(x[3][1]?' <i>'+esc(x[3][1])+'</i>':'')+'</span></div>';}).join('')+'</div>';}
 var mfKey=null,mfTimer=null;
-function updStage(st,R){var stg=document.getElementById('stage');if(!stg)return;var vn=document.querySelector('#n-vm .nv');if(vn&&vn.textContent!==D.title)vn.textContent=D.title;var P=parts(st);
+function updStage(st,R){var stg=document.getElementById('stage');if(!stg)return;stg.classList.toggle('dots',msgDots);var _p1=document.querySelector('#ad .p1l');if(_p1)_p1.classList.toggle('dotsmode',msgDots);var vn=document.querySelector('#n-vm .nv');if(vn&&vn.textContent!==D.title)vn.textContent=D.title;var P=parts(st);
   var cls=function(id,c){var n=document.getElementById('n-'+id);n.classList.remove('busy','wait');if(c)n.classList.add(c);},done=st.fin&&!RPL.on,on=st.cur&&!done;
   cls('agent',done?null:on?'wait':st.seen.length?'busy':null);   // the agent glows while it thinks and waits while its call is out
   cls('mcp',on?'busy':null);cls('plugin',on?(st.cur.kind==='STOP'?'wait':'busy'):null);cls('vm',P.vm[1]==='busy'?'busy':null);
   if(st.program==='paused'&&!st.fin)document.getElementById('n-vm').classList.add('busy','susp');else document.getElementById('n-vm').classList.remove('susp');
   // a short status beside each title; the tool itself is on the moving message and in All tool calls
   ns('agent',done?'Finished':on?'Waiting':st.seen.length?'Thinking':'Starting','',on?dur(st.T-st.cur.start):'');
-  ns('mcp',on?'Forwarding':'Ready');ns('plugin',on?(st.cur.kind==='STOP'?'Waiting for a stop':'Processing'):'Ready','',on&&st.cur.kind==='STOP'?dur(st.T-st.cur.start):'');
+  ns('mcp',on?'Forwarding':'Ready');ns('plugin',on?(st.cur.kind==='STOP'?'Waiting':'Processing'):'Ready','',on&&st.cur.kind==='STOP'?dur(st.T-st.cur.start):'');
+  var ps=document.getElementById('st-plugin');if(ps)ps.title=on&&st.cur.kind==='STOP'?'Waiting for the program to stop at a breakpoint':'';
   ns('vm',P.vm[1]==='busy'?'Starting':st.program==='paused'?'Suspended':st.program==='running'?'Running':st.program==='ended'?'Terminated':'Not running',
     st.program==='paused'?'sus':st.program==='running'?'run':st.program==='ended'?'term':'');
   var vs=document.getElementById('st-vm');if(vs)vs.title=P.vm[0];
   var r=R.length?R[R.length-1]:null,w=document.getElementById('wire'),pk=document.getElementById('pk'),b=stg.getBoundingClientRect();
   w.setAttribute('viewBox','0 0 '+b.width+' '+b.height);
   var H=r&&!done&&(r.k!=='res'||st.T-r.at<4000||RPL.on)&&!(r.k==='req'&&!st.cur&&!RPL.on)?hopsFor(r):[];
-  if(!H.length){w.innerHTML='';pk.style.opacity=0;mfKey=null;clearTimeout(mfTimer);return;}
-  var key=r.k+r.at+'/'+r.si;if(key===mfKey)return;mfKey=key;clearTimeout(mfTimer);
+  if(!H.length){w.innerHTML='';pk.style.opacity=0;mfKey=null;clearTimeout(mfTimer);strip(null);return;}
+  var key=r.k+r.at+'/'+r.si+(msgDots?'d':'p');if(key===mfKey)return;mfKey=key;clearTimeout(mfTimer);
   var dt=RPL.on?Math.max(380,Math.min(700,RPL.speed/(H.length+.4))):650,i=animOn?0:H.length-1;
   (function hop(){if(mfKey!==key)return;var h=H[i],A=rectOf(h[0],b),Z=rectOf(h[1],b),p1=edgePt(A,Z),p2=edgePt(Z,A),col=SCOL[h[0]];
     w.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:'+col+'"/></marker></defs><line class="flow" x1="'+p1.x+'" y1="'+p1.y+'" x2="'+p2.x+'" y2="'+p2.y+'" style="stroke:'+col+'" stroke-width="3" marker-end="url(#ah)"/>';
     pk.innerHTML='<span class="hop">'+h[2]+' &#183; '+LINK[h[0]+'>'+h[1]]+'</span><span class="m">'+esc(h[3][0])+'</span>'+(h[3][1]?'<span class="d">('+esc(h[3][1])+')</span>':'');
-    pk.style.background=col;pk.style.opacity=1;
+    pk.style.background=col;pk.style.opacity=1;strip(h);
     var put=function(p,an){pk.style.transition=an?'transform '+(dt*0.8/1000)+'s ease-in-out':'none';pk.style.transform='translate('+(p.x-pk.offsetWidth/2)+'px,'+(p.y-pk.offsetHeight/2)+'px)';};
     if(!animOn){put(p2,false);return;}
     put(p1,false);void pk.offsetWidth;put(p2,true);
@@ -436,7 +447,7 @@ function draw(T){
   document.getElementById('nowh').innerHTML='<div class="nowbar now '+n.c+(n.what?'':' bare')+'"'+(CHIPC[n.chip]?' style="--kc:'+CHIPC[n.chip]+'"':'')+'><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+n.chip+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
     +'<span class="tools">'+(st.fin||RPL.on||!M.live?'':'<button class="term" onclick="return stopInv()" title="Stops the agent\'s program, removes the agent\'s breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&D.finish!=null?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
   var c=card(st),app=document.getElementById('app');
-  if(!document.getElementById('hd')){app.innerHTML='<div class="cl2"><div class="lcol"><section class="part" id="tc"><div class="phd" onclick="tcFolded=!tcFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>All tool calls</b><span class="secsub" id="tcn"></span><button id="tcx" class="tcx" onclick="event.stopPropagation();tcAll=!tcAll;draw(window.__T);return false;"></button></div><div id="tcb"></div></section><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div><div class="rcol"><div id="hd"></div><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span></div><div id="p1log"></div></div></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div></div>';}
+  if(!document.getElementById('hd')){app.innerHTML='<div class="cl2"><div class="lcol"><section class="part" id="tc"><div class="phd" onclick="tcFolded=!tcFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>All tool calls</b><span class="secsub" id="tcn"></span><button id="tcx" class="tcx" onclick="event.stopPropagation();tcAll=!tcAll;draw(window.__T);return false;"></button></div><div id="tcb"></div></section><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div><div class="rcol"><div id="hd"></div><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span><button id="lgx" class="tcx" onclick="lgAll=!lgAll;draw(window.__T);return false;"></button></div><div id="p1log"></div></div></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div></div>';}
   document.getElementById('hd').innerHTML=headHTML();
   // part 1
   var lg=calllog(st,c.det),R=rows(st);
@@ -464,7 +475,7 @@ function draw(T){
     if(c.key==='fin'&&lastKey===null)window.scrollTo(0,0);   // opened on a finished investigation: start at the top
     else{var fe=document.getElementById(c.key);if(fe)fe.scrollIntoView({block:c.key==='fin'?'start':'nearest',behavior:'smooth'});}}
   lastKey=c.key;
-  tcFit();
+  tcFit();lgFit();
 }
 function fitAd(){var e=document.getElementById('ad');if(!e)return;if(!window.matchMedia('(min-width:880px)').matches||p1Folded){e.style.maxHeight='';e.style.height='';return;}
   var top=Math.max(e.getBoundingClientRect().top,document.getElementById('top').getBoundingClientRect().bottom+4);var h=Math.max(260,window.innerHeight-top-8);e.style.height=h+'px';e.style.maxHeight=h+'px';}
@@ -534,8 +545,22 @@ function replayBar(){var k=rpKeys(),i=k.indexOf(openId);
    +'<select onchange="RP.speed=+this.value;if(RP.timer){rpStop();rpPlay();}"><option value="4000"'+(RP.speed===4000?' selected':'')+'>Slow</option><option value="2500"'+(RP.speed===2500?' selected':'')+'>Normal</option><option value="1200"'+(RP.speed===1200?' selected':'')+'>Fast</option></select>'
    +'<span class="rpn">'+(i<0?k.length+' '+(RP.scope==='pauses'?'stages':'steps'):(i+1)+' of '+k.length)+'</span><span class="hidden">replay of the finished investigation</span></div>';}
 
-// ---------- end notice (30 Nov): when the investigation ends while Agent Activity is open, the page blurs and a small
-// card says how it ended. Shown once per investigation; never for a report or for a run that had already ended.
+// ---------- call log (30 Nov 16:00): twice its old height, no scroll bar of its own (the right column has the only one).
+// Folded, it shows the newest entries, whole ones only (the window starts and ends where an entry does); in a replay
+// the entries up to the current one. "Show all" opens it to full length.
+var lgAll=false,LG_MAX=220;
+function lgFit(){var box=document.querySelector('#ad .p1r'),sc=document.getElementById('logsc'),x=document.getElementById('lgx');if(!box||!sc)return;
+  box.classList.toggle('lgall',lgAll);sc.style.removeProperty('max-height');
+  var L=sc.querySelectorAll('li'),n=L.length,need=lgAll||sc.scrollHeight>sc.clientHeight+4;
+  if(x){x.style.display=need?'':'none';x.innerHTML=lgAll?'Show less &#9652;':'Show all '+n+' &#9662;';}
+  if(lgAll||!n)return;
+  var last=RPL.on?(sc.querySelector('li.cur')||L[n-1]):L[n-1],base=L[0].offsetTop,end=last.offsetTop+last.offsetHeight,top=base;
+  for(var k=0;k<n;k++){if(end-L[k].offsetTop<=LG_MAX-4){top=L[k].offsetTop;break;}}
+  if(end-base>LG_MAX-4)sc.style.setProperty('max-height',(end-top+4)+'px','important');
+  sc.scrollTop=Math.max(0,top-base);}
+// ---------- end notice (30 Nov): when the investigation ends while Agent Activity is open, the page blurs and a card
+// says how it ended. Shown once per investigation; never for a report or for a run that had already ended.
+// OK closes only the card (not the window).
 var noticeSeenOpen={},noticeShown={};
 function noticeWatch(m){if(!m||m.none||!m.id||!m.live)return;
   if(!m.finishedAt){noticeSeenOpen[m.id]=1;return;}
@@ -546,36 +571,38 @@ function cleanupText(){var out=[],ended=D.cleanup.some(function(c){return /^JVM 
   if(ended)out.push((launch||D.title)+' ended');return out;}
 function endNotice(){if(!D||D.finish==null||!M||!M.live)return;var old=document.getElementById('endn');if(old)old.remove();
   var oc=D.outcome,a=an(),rc=a.rootCause||{},at=new Date(M.finishedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
-    took=dur(D.finish),calls=D.steps.length+' tool call'+(D.steps.length===1?'':'s'),cl=cleanupText(),why=D.cleanup[0]||'',c,ic,title,sub,body='',note='',main;
-  var list=cl.length?'<div class="k">Cleaned up</div><ul>'+cl.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';
-  if(!oc||oc==='FINISHED'){c='ok';ic='&#10003;';title='Investigation completed';sub='The agent finished at '+at+' &#183; '+took+' &#183; '+calls;
-    if(rc.file)body='<div class="k">Root cause</div><div class="v"><b>'+esc(rc.file)+(rc.lines?' &#183; line '+esc(rc.lines):'')+'</b></div>'+(a.title?'<div class="v">'+esc(a.title)+'</div>':'');
-    else if(a.title||D.conclusion)body='<div class="k">Conclusion</div><div class="v">'+esc(a.title||String(D.conclusion).split('\n').filter(function(l){return l.trim()&&!/^#/.test(l);})[0]||'')+'</div>';
-    else body='<div class="v">The agent finished without naming a root cause.</div>';
-    note=cl.length?'Cleaned up: '+cl.join(' &#183; ').replace(/Removed own breakpoint /g,'breakpoint '):'';main=['View conclusion','fin'];}
-  else if(oc==='STOPPED'){c='stop';ic='&#9632;';title='Investigation stopped';sub='You stopped it at '+at+' &#183; after '+took+' &#183; '+calls;body=list||'<div class="v">Nothing was left to clean up.</div>';
-    note='The agent may still reply in its terminal, but nothing more happens in Eclipse.';main=['View what was done',null];}
+    pauses=D.steps.filter(function(s){return s.kind==='STOP'&&s.cls;}).length,cl=cleanupText(),why=D.cleanup[0]||'',c,ic,title,sub,body,main;
+  var stats='<div class="stats"><div><b>'+dur(D.finish)+'</b><span>took</span></div><div><b>'+D.steps.length+'</b><span>tool call'+(D.steps.length===1?'':'s')+'</span></div><div><b>'+pauses+'</b><span>pause'+(pauses===1?'':'s')+'</span></div></div>';
+  var clean=cl.length?'<div class="cl"><div class="lbl">Cleaned up <span class="tag obs">OBSERVED</span></div><ul>'+cl.map(function(x){return '<li>'+esc(x.replace(/^Removed own breakpoint /,'breakpoint '))+'</li>';}).join('')+'</ul></div>':'';
+  var rp=M.reportPath?String(M.reportPath):'',rn=rp.split(/[\/\\]/).pop();
+  var rep=M.hasReport&&rp?'<div class="rep"><div class="f" title="'+esc(rp)+'">'+esc(rn)+'<small>HTML report of this investigation</small></div><button onclick="endClose();return adCall(\'openReport\')">Open</button><button onclick="return adCall(\'copyReportPath\')">Copy path</button></div>':'';
+  if(!oc||oc==='FINISHED'){c='ok';ic='&#10003;';title='Investigation completed';sub=esc(D.title)+' &#183; the agent finished at '+at;
+    if(rc.file){var cls=String(rc.file).split(/[\/\\]/).pop().replace(/\.java$/,''),ln=+(String(rc.lines||'').match(/\d+/)||[0])[0];
+      body='<div class="rc"><div class="lbl">Root cause <span class="tag agent">FROM THE AGENT</span></div><a href="#" title="Open in the editor" onclick="return adGo(event,\''+esc(cls).replace(/'/g,'')+'\','+ln+')">'+esc(rc.file)+(rc.lines?' &#183; line'+(/-/.test(rc.lines)?'s ':' ')+esc(String(rc.lines).replace('-','\u2013')):'')+'</a>'+(a.title?'<div class="t">'+esc(a.title)+'</div>':'')+'</div>';}
+    else body='<div class="why">'+esc(a.title||String(D.conclusion||'').split('\n').filter(function(l){return l.trim()&&!/^#/.test(l);})[0]||'The agent finished without naming a root cause.')+'</div>';
+    main=['View conclusion','fin'];}
+  else if(oc==='STOPPED'){c='stop';ic='&#9632;';title='Investigation stopped';sub='You stopped it at '+at;
+    body='<div class="why">Stopped with <b>Stop investigation &amp; clean up</b>. The agent may still reply in its terminal, but nothing more happens in Eclipse.</div>';main=['View what was done',null];}
   else{c='end';ic='&#8856;';title='Investigation ended';var closed=/closed the MCP connection/.test(why),down=/shutting down/.test(why),idle=oc==='EXPIRED';
-    sub=(closed?'The agent closed the connection':down?'The MCP server shut down':idle?'No call from the agent for a while':'Ended without the agent finishing it')+' &#183; '+at+' &#183; '+calls;
-    body='<div class="k">Why</div><div class="v">'+(closed?'The agent session ended before it finished (terminal closed, Ctrl+C or a new session).':down?'The agent&#39;s MCP server stopped before the agent finished.':idle?'The agent stopped calling, so Eclipse ended the investigation and cleaned up.':esc(why))+'</div>'+(list?'<div style="margin-top:8px">'+list+'</div>':'');
-    note='No conclusion: the agent did not finish.';main=['View what was done',null];}
+    sub=(closed?'The agent closed the connection':down?'The MCP server shut down':idle?'No call from the agent for a while':'Ended without the agent finishing it')+' &#183; '+at;
+    body='<div class="why"><div class="lbl">Why</div>'+(closed?'The agent session ended before it finished (terminal closed, Ctrl+C or a new session).':down?'The agent&#39;s MCP server stopped before the agent finished.':idle?'The agent stopped calling, so Eclipse ended the investigation and cleaned up.':esc(why))+' No conclusion.</div>';
+    main=['View what was done',null];}
   var e=document.createElement('div');e.id='endn';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
-  e.innerHTML='<div class="card '+c+'"><button class="x" title="Close (Esc)" onclick="return endClose()">&#215;</button><div class="hd"><div class="ic">'+ic+'</div><div><h2>'+title+'</h2><div class="sub">'+sub+'</div></div></div>'
-    +'<div class="body">'+body+'</div>'+(note?'<p class="note">'+note+'</p>':'')+'<div class="btns"><button onclick="return endClose()">Close</button>'
-    +(M.hasReport?'<button onclick="endClose();return adCall(\'openReport\')">Open report</button>':'')
+  e.innerHTML='<div class="card '+c+'"><button class="x" title="Close this message" onclick="return endClose()">&#215;</button><div class="top"><div class="ic">'+ic+'</div><div><h2>'+title+'</h2><div class="sub">'+sub+'</div></div></div>'
+    +'<div class="in">'+stats+body+clean+rep+'</div><div class="btns"><button class="okb" onclick="return endClose()">OK</button>'
     +'<button class="pri" onclick="return endClose('+(main[1]?'\''+main[1]+'\'':'null')+')">'+main[0]+'</button></div></div>';
   e.addEventListener('click',function(ev){if(ev.target===e)endClose();});document.body.appendChild(e);var p=e.querySelector('.pri');if(p)p.focus();}
 function endClose(to){var e=document.getElementById('endn');if(e)e.remove();
   if(to==='fin'){finOpen=true;draw(window.__T);var t=document.getElementById('fin');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});}return false;}
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')endClose();});
-// ---------- All tool calls height (30 Nov): grows until its bottom reaches the middle of the agent diagram (wide window,
-// at most half the left column) or half the window (small), then scrolls inside; "Show all" lifts the limit.
+// ---------- All tool calls height (30 Nov): grows until its bottom reaches the bottom of the agent diagram (wide window;
+// Debugging keeps at least 40 % of the left column) or half the window (small), then scrolls inside; "Show all" lifts the limit.
 var tcAll=false,tcUser=false;
 function tcFit(){var b=document.getElementById('tcb'),x=document.getElementById('tcx');if(!b)return;
   var rows=b.querySelectorAll('tr').length,cap;
   if(window.innerWidth>=880){var s=document.querySelector('.rcol #ad .stage'),rc=document.querySelector('.rcol'),lc=document.querySelector('.lcol');
     var r=s&&s.offsetParent?s.getBoundingClientRect():null,top=b.getBoundingClientRect().top;
-    cap=r?Math.round(r.top+(rc?rc.scrollTop:0)+r.height/2-top):320;if(lc)cap=Math.min(cap,Math.round((lc.getBoundingClientRect().bottom-top)*0.5));cap=Math.max(cap,160);}
+    cap=r?Math.round(r.bottom+(rc?rc.scrollTop:0)-top):360;if(lc)cap=Math.min(cap,Math.round((lc.getBoundingClientRect().bottom-top)*0.6));cap=Math.max(cap,160);}
   else cap=Math.max(200,Math.round(window.innerHeight*0.5));
   b.style.maxHeight='';var need=b.scrollHeight>cap+4;
   if(need&&!tcAll){b.style.maxHeight=cap+'px';b.style.overflowY='auto';}else{b.style.overflowY='';}

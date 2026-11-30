@@ -102,7 +102,17 @@ class ActivityAppTest {
         String script = page.substring(page.lastIndexOf("<script>") + 8, page.lastIndexOf("</script>"));
         assertFalse(script.contains("</script") || script.contains("<!--"), "the script must not close itself");
         assertTrue(script.contains("function rows(") && script.contains("function callMap("), "call log, call path");
-        assertTrue(script.contains("adCall('stop')") && script.contains("openReport") && script.contains("adCall('open'"),
-                "the actions ActivityPanel answers");
+        assertTrue(script.contains("adCall('stop')") && script.contains("openReport") && script.contains("adCall('open'")
+                && script.contains("copyReportPath"), "the actions ActivityPanel answers");
+    }
+
+    @Test
+    @DisplayName("AA-U5: the live model names the report file for the end notice; a report never names it")
+    void aaU5() {
+        String live = ActivityApp.update(inv(true, steps(false)), 0, ZONE);
+        assertTrue(live.contains("\"hasReport\":true") && live.contains("\"reportPath\":\"C:/r/OrdersApplication-v1.html\""), live);
+        assertFalse(ActivityApp.update(inv(false, steps(true)), 0, ZONE).contains("reportPath"), "no report yet");
+        assertFalse(ActivityApp.report(inv(true, steps(false)), 0, ZONE, "Agentic Debugger for Eclipse").contains("\"reportPath\""),
+                "not inside the report itself");
     }
 }

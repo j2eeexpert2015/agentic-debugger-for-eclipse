@@ -572,7 +572,7 @@ main{padding-top:4px!important}
 .rcol #ad .p1b{display:flex!important;flex-direction:column!important;gap:8px}
 .rcol #ad .p1l,.rcol #ad .p1r{width:100%;min-width:0}
 .rcol #ad .p1r{height:auto!important}
-.rcol #ad .p1r .logsc{max-height:260px!important;overflow:auto!important}
+.rcol #ad .p1r .logsc{max-height:220px!important;overflow:hidden!important}
 .rcol #ad .stage{zoom:1!important}
 .lcol #tc{margin-bottom:12px}
 #tcb{overscroll-behavior:contain}
@@ -636,3 +636,66 @@ main{padding-top:4px!important}
 #endn button{font:600 var(--f-small) var(--sans);min-height:30px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
 #endn button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 #endn .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--muted);font-size:18px;min-height:0;padding:2px 6px}
+
+/* ===== 30 Nov 16:15 (activity-app-24) ===== */
+/* call log: no scroll bar of its own (lgFit shows whole entries only); "Show all" opens it to full length */
+.rcol #p1log>*,.rcol #p1log #logsc,.rcol #ad .p1r .logbox{flex:0 0 auto!important}
+.rcol #p1log #logsc{overflow:hidden!important}
+.rcol #ad .p1r.lgall .logsc,.rcol #ad .p1r.lgall #p1log #logsc{max-height:none!important}
+#lgx{margin-left:8px}
+/* hop lines: sender chip (filled) -> receiver chip (outlined), then the message */
+.lg li .hps{display:grid;gap:2px;margin:3px 0 2px 3.9em;padding-left:0;border-left:0;font:11px/1.4 var(--mono)}
+.lg li .hps .hp{display:grid;grid-template-columns:4.3em 1em 4.3em minmax(0,1fr);align-items:center;gap:4px;white-space:normal;overflow:visible}
+.hps .hf,.hps .ht,.mstrip .hf,.mstrip .ht{font:700 9.5px/1.6 var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:center;border-radius:4px;padding:0 4px;white-space:nowrap}
+.hps .hf,.mstrip .hf{background:var(--s);color:#fff}
+.hps .ht{color:var(--s);border:1px solid color-mix(in srgb,var(--s) 55%,transparent)}
+.mstrip .ht{color:var(--s2);border:1px solid color-mix(in srgb,var(--s2) 55%,transparent)}
+.hps .ha{color:var(--muted);text-align:center}
+.hps .hm{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hps .hm i,.mstrip .m i{font-style:normal;color:var(--muted)}
+body:not(.light) .hps .hf,body:not(.light) .mstrip .hf{color:#0b1020}
+/* messages: the pill by default; "Messages as dots": a dot on the wire and the text in a strip under the diagram */
+.stage.dots .pk{width:14px!important;height:14px!important;padding:0!important;border-radius:50%!important;font-size:0!important;max-width:none!important}
+.stage.dots .pk *{display:none!important}
+.mstrip{display:none;align-items:center;gap:8px;min-height:34px;margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-left:4px solid var(--s,var(--line2));border-radius:8px;background:color-mix(in srgb,var(--s,var(--line2)) 7%,var(--panel));font:12px/1.35 var(--mono);color:var(--text)}
+.dotsmode .mstrip{display:flex}
+.mstrip .k{font:700 9.5px/1.6 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.mstrip .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mstrip.idle{color:var(--muted);font-family:var(--sans)}
+.mflg{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;align-items:center}
+.mflg label{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text);cursor:pointer;flex:none}
+/* dark theme, diagram boxes only: grey border, coloured left edge, no shadow, calmer glow while busy */
+body:not(.light) .stage .nd{border:1px solid var(--line2)!important;border-left:3px solid var(--c)!important;box-shadow:none!important}
+body:not(.light) .stage .nd.wait{border-style:dashed!important;border-left-style:solid!important}
+body:not(.light) .stage .nd.busy{animation-name:ndbusyd}
+@keyframes ndbusyd{0%,100%{background:var(--panel);box-shadow:0 0 0 0 transparent}50%{background:color-mix(in srgb,var(--c) 10%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}}
+/* end notice: coloured header, figures, root cause as a link, cleanup chips, the report; OK closes only the card */
+#endn{background:color-mix(in srgb,var(--bg) 40%,transparent)}
+#endn .card{width:min(480px,100%);padding:0;border-radius:16px;overflow:hidden}
+#endn .ok{--k:#16a34a}#endn .stop{--k:#d97706}#endn .end{--k:#64748b}
+#endn .top{display:flex;gap:14px;align-items:center;padding:18px 20px 14px;background:color-mix(in srgb,var(--k) 9%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--k) 25%,var(--line))}
+#endn .ic{width:44px;height:44px;font-size:21px;background:var(--k)!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--k) 18%,transparent)}
+#endn h2{font-size:18px}
+#endn .sub{margin-top:3px}
+#endn .in{padding:14px 20px 4px}
+#endn .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#endn .stats div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel2)}
+#endn .stats b{display:block;font:700 16px/1.3 var(--mono);color:var(--text)}
+#endn .stats span{font-size:11px;color:var(--muted)}
+#endn .rc{border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));border-left:4px solid var(--bad);border-radius:10px;padding:9px 12px;background:color-mix(in srgb,var(--bad) 5%,var(--panel))}
+#endn .lbl{font:700 var(--f-tag)/1.6 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center}
+#endn .lbl .tag{margin:0}
+#endn .rc a{font:700 14px var(--mono);color:var(--accent);text-decoration:none}
+#endn .rc a:hover{text-decoration:underline}
+#endn .rc .t{margin-top:2px}
+#endn .why{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel2)}
+#endn .cl{margin-top:12px}
+#endn .cl ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#endn .cl li{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;background:var(--panel2)}
+#endn .cl li::before{content:'\2713  ';color:var(--ok);font-weight:700}
+#endn .rep{margin-top:12px;display:flex;align-items:center;gap:8px;border:1px dashed var(--line2);border-radius:10px;padding:7px 10px}
+#endn .rep .f{flex:1;min-width:0;font:12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#endn .rep .f small{display:block;font:11px var(--sans);color:var(--muted)}
+#endn .rep button{min-height:26px;padding:0 10px}
+#endn .btns{margin:0;padding:14px 20px 16px;justify-content:flex-end}
+#endn .btns .okb{min-width:72px}

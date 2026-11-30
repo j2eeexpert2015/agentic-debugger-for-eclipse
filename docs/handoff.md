@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (30 Nov, activity-app-23): unit tests report 81, mcp-server 40, testing 23, eclipse-plugin 132; UI tests 10;
+- Expected (30 Nov, activity-app-24): unit tests report 82, mcp-server 40, testing 23, eclipse-plugin 132; UI tests 10;
   `RegressionSuite` 27, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,22 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-app-24.zip` (30 Nov 16:30, replaces -23, includes everything since the CI branch). From Ayan's 30 Nov
+mockup rounds (15:44-16:11, `end-notice-and-call-log-mockup.html`, `agent-activity-mockup-r3.html`):
+- End notice: OK instead of Close (closes only the card); coloured header; took / tool calls / pauses; root cause as a
+  link that opens the file; cleanup as chips; the report file with Open and Copy path (new model field `reportPath`,
+  live only; new action `copyReportPath` in `ActivityPanel`, SWT clipboard).
+- Call log: twice its old visible height (220 px), no scroll bar of its own, whole entries only, "Show all N";
+  hop lines as sender chip -> receiver chip + message (class `hps` kept, so UI-06 still counts them).
+- Messages: the pill by default; checkbox "Messages as dots" (off) shows a dot on the wire and the text under the diagram.
+- All tool calls grows to the bottom of the agent diagram; Debugging keeps at least 40 % of the column.
+- One chip "Agent | Claude Code 2.1.332" (Version chip removed); legend "Colour = sender:" on one line; plugin status
+  "Waiting" (tooltip says for a stop).
+- Dark theme: only the diagram boxes (grey border, coloured left edge, no shadow, calmer glow); sender chips with dark text.
+- Window: first place already bottom left since 30 Nov 00:05 (`PerspectivePolicy.floatingBounds`); unchanged.
+- Tests: AA-U5 (reportPath live only), AA-U4 (copyReportPath), UI-06 checks the OK button. Not compiled here:
+  `ActivityPanel` (Eclipse).
 
 `activity-app-23.zip` (30 Nov 13:55, replaces -22, includes everything since the CI branch). Agent Activity and the
 report, from Ayan's 30 Nov mockups (11:10-13:31):

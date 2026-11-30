@@ -124,6 +124,8 @@ public final class ActivityApp {
         // When the last event arrived: only for the live view (a report rebuilt from its events must come out the same).
         if (live) field(o, "lastActivity", epoch(inv.lastActivity()));
         field(o, "hasReport", live && inv.reportFile() != null);
+        // The report file, for the end notice's Open and Copy path (activity-app-24); only live, never inside a report.
+        if (live && inv.reportFile() != null) field(o, "reportPath", inv.reportFile());
         field(o, "droppedSteps", inv.droppedSteps());
         o.append("\"steps\":[");
         boolean first = true;
