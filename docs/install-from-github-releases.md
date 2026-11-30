@@ -20,7 +20,7 @@ page, for an offline install or a checksum check.
 3. Under that release's **Assets**, download the file named `agentic-debugger-update-site-*.zip` (where `*` is the actual version), and `SHA256SUMS.txt` if provided.
 4. **Do not download** GitHub's automatically generated **Source code (zip)** or **Source code (tar.gz)**: those are source archives, not Eclipse update sites.
 
-**Note:** the early, hand-made `v1.5.0-preview.1` prerelease (asset `agentic-debugger-update-site-1.0.0-SNAPSHOT.zip`) is outdated; ignore it. Releases made by the release pipeline (docs/ci.md) are previews named `v1.0.0-preview.N` and attach the CI-tested zip with its full version, `agentic-debugger-update-site-1.0.0.<qualifier>.zip`, and `SHA256SUMS.txt`.
+**Note:** releases made by the release pipeline (docs/ci.md) are pre-releases named `v1.0.0-build.N`; each attaches the CI-tested zip with its full version, `agentic-debugger-update-site-1.0.0.<qualifier>.zip`, and `SHA256SUMS.txt`. Ignore the early, hand-made `v1.5.0-preview.1` (asset `agentic-debugger-update-site-1.0.0-SNAPSHOT.zip`) if it is still listed: it is outdated.
 
 ## 2. Verify the ZIP (when a checksum is supplied)
 
@@ -75,7 +75,7 @@ MCP server approval is **separate** from whether the plugin JARs are signed. The
 
 ## 6. Updating, uninstalling, and troubleshooting
 
-- **Update:** close active debugging/agent sessions, install the approved new update-site ZIP through Eclipse, restart Eclipse, then start a **new** Claude/Copilot session. The plugin stages its MCP server JAR into `%USERPROFILE%\.eclipse-agentdebug\` on a normal Eclipse start.
+- **Update:** a zip install is not found by **Check for Updates**. Close active debugging/agent sessions, install the new update-site ZIP the same way (section 3), restart Eclipse, then start a **new** Claude/Copilot session. The plugin stages its MCP server JAR into `%USERPROFILE%\.eclipse-agentdebug\` on a normal Eclipse start.
 - **Uninstall:** **Help → About Eclipse IDE → Installation Details → Installed Software → Uninstall**. Remove the plugin's Claude MCP registration through **Window → Preferences → Agentic Debugger** if desired.
 - **Eclipse cannot find installable software:** confirm you selected the asset under **Release → Assets** rather than GitHub's source-code ZIP.
 - **Eclipse reports an unsigned publisher:** review the trust warning and decide whether you trust the official release; signing is a separate release-engineering decision, not a bypass for Copilot's MCP approval.
