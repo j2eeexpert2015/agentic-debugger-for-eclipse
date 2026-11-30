@@ -41,12 +41,19 @@ final class ReportingTools {
                 // The tool runs whatever happens to the live view.
             }
             long start = System.nanoTime();
-            McpSchema.CallToolResult result = original.apply(exchange, request);
+            BridgeTrace.begin();
+            McpSchema.CallToolResult result;
+            BridgeTrace.Sent sent;
+            try {
+                result = original.apply(exchange, request);
+            } finally {
+                sent = BridgeTrace.end();
+            }
             try {
                 long ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
                 Map<String, Object> arguments = request == null ? null : request.arguments();
                 report.toolCalled(client(exchange), name, arguments,
-                        result != null && Boolean.TRUE.equals(result.isError()), text(result), ms);
+                        result != null && Boolean.TRUE.equals(result.isError()), text(result), ms, sent.lines());
             } catch (Throwable ignored) {
                 // The tool result is returned whatever happens to the report.
             }

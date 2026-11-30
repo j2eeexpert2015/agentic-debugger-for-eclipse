@@ -3,9 +3,9 @@
 :root{--f-title:20px;--f-h:17px;--f-body:14px;--f-mono:13px;--f-small:12px;--f-tag:10.5px;
   --sans:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:Consolas,'Cascadia Mono',ui-monospace,monospace;
   --bg:#0b1020;--panel:#121933;--panel2:#182042;--line:#2a3566;--line2:#4a5a92;--text:#e7ebff;--muted:#a3acd6;--onc:#07122b;
-  --accent:#5aa2ff;--ok:#3ddc97;--warn:#ffc857;--bad:#ff5c7a;--agent:#b58cff;--obs:#3ddc97;--hl:#3b2f0b}
+  --accent:#5aa2ff;--ok:#3ddc97;--warn:#ffc857;--bad:#ff5c7a;--agent:#f472b6;--obs:#3ddc97;--hl:#3b2f0b}
 body.light{--bg:#eef2f7;--panel:#ffffff;--panel2:#f8fafc;--line:#cbd5e1;--line2:#94a3b8;--text:#111827;--muted:#475569;--onc:#ffffff;
-  --accent:#1d4ed8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--agent:#6d28d9;--obs:#15803d;--hl:#fef3c7}
+  --accent:#1d4ed8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--agent:#db2777;--obs:#15803d;--hl:#fef3c7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--f-body)/1.5 var(--sans)}
 #top{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 6px;border-bottom:1px solid var(--line)}
@@ -562,3 +562,77 @@ main{padding-top:4px!important}
 #ad .p1r .lg .m{overflow-wrap:anywhere!important;word-break:break-word}
 /* status row: the badge colour per status comes from --kc; FINISHED alone needs no text */
 .nowbar.bare .what{flex:1;min-width:0}
+
+/* ===== 30 Nov afternoon (activity-app-23): left = All tool calls then Debugging; right = prompt and agent facts,
+   Agent and debugger, Runtime sequence. In a wide window the page itself never scrolls: Debugging and the right column
+   scroll on their own, All tool calls grows to the middle of the diagram (tcFit) and then scrolls. ===== */
+.rcol #hd{margin:0 0 10px}
+.rcol .prompt{max-width:none}
+.prompt .ptxt{-webkit-line-clamp:2}
+.rcol #ad .p1b{display:flex!important;flex-direction:column!important;gap:8px}
+.rcol #ad .p1l,.rcol #ad .p1r{width:100%;min-width:0}
+.rcol #ad .p1r{height:auto!important}
+.rcol #ad .p1r .logsc{max-height:260px!important;overflow:auto!important}
+.rcol #ad .stage{zoom:1!important}
+.lcol #tc{margin-bottom:12px}
+#tcb{overscroll-behavior:contain}
+.tcx{margin-left:auto;font:500 var(--f-small) var(--sans);min-height:22px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer;white-space:nowrap}
+.ach.an{--c:var(--agent)}
+@media (min-width:880px){
+  .cl2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  #top{flex:none}
+  #app{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0!important}
+  #app>.cl2{flex:1;min-height:0;align-items:stretch!important;height:100%}
+  .lcol{min-height:0;height:100%;overflow:hidden}
+  .lcol #tc{flex:none}
+  .lcol #dbg{flex:1 1 auto;min-height:0;overflow:auto}
+  .rcol{min-height:0;height:100%;overflow:auto;padding-right:4px}
+}
+/* Agent and debugger diagram: outlined sides, white cards with a coloured left edge; the status beside the title */
+.stage{background:var(--panel)}
+.stage .lane{background:none!important;border:1.5px dashed color-mix(in srgb,var(--lc) 45%,var(--line))}
+.stage .lane.a{--lc:var(--agent);justify-content:flex-start}.stage .lane.b{--lc:var(--ok)}
+.stage .lane.a .nd{margin:auto 0}
+.stage .lane{gap:22px!important}
+.stage .lh{align-self:flex-start;color:var(--lc);background:color-mix(in srgb,var(--lc) 12%,transparent);border-radius:999px;padding:2px 10px}
+.stage .nd{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:start;padding:7px 10px!important;
+  background:var(--panel);border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--line));border-left:5px solid var(--c);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.06)}
+.stage .nd.wait{border-style:dashed;border-left-style:solid}
+.stage .nd::after{display:none!important}
+.stage .nd .nt{grid-column:1;grid-row:1;white-space:nowrap}
+.stage .nd .ns{grid-column:2;grid-row:1;margin-top:1px!important;justify-self:end;min-width:0;max-width:100%;flex-wrap:nowrap!important;align-items:center!important;overflow:hidden}
+.stage .nd .ns .tx{flex:0 1 auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .nd .ns .el{margin-left:4px!important}
+.stage .nd .nv,.stage .nd .nm{grid-column:1/-1}
+@keyframes ndbusy{0%,100%{background:var(--panel);box-shadow:0 0 0 0 transparent}50%{background:color-mix(in srgb,var(--c) 14%,var(--panel));box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 26%,transparent)}}
+.stage .nd.hit{animation:ndhit .5s ease-out}
+@keyframes ndhit{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+/* the message on the wire: colour of the sender; what it is on top, details in brackets below */
+.stage .pk{padding:4px 11px!important;border-radius:11px!important;white-space:normal!important;max-width:320px;line-height:1.25;text-align:left;font:600 var(--f-small) var(--mono)}
+.stage .pk .hop{display:block;font:700 9px var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.stage .pk .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .pk .d{display:block;font-weight:500;font-size:10.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mflg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin:6px 2px 0}
+.mflg i{display:inline-block;width:16px;height:9px;border-radius:5px;margin-right:4px;vertical-align:-1px}
+/* each call-log row lists its hops */
+.lg li .hps{grid-column:1/-1;margin:2px 0 1px 4.2em;padding-left:8px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent);font:11px/1.45 var(--mono);color:var(--muted)}
+.lg li .hps div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg li .hps b{color:var(--text);font-weight:600}
+/* end notice: the page blurs, a small card says how the investigation ended */
+#endn{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 35%,transparent);backdrop-filter:blur(5px) saturate(.8);-webkit-backdrop-filter:blur(5px) saturate(.8);animation:endfade .18s ease-out}
+@keyframes endfade{from{opacity:0}to{opacity:1}}
+#endn .card{position:relative;width:min(440px,100%);max-height:calc(100% - 24px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(15,23,42,.28);padding:20px 22px 16px;font:var(--f-body)/1.5 var(--sans);animation:endpop .2s ease-out}
+@keyframes endpop{from{transform:translateY(8px) scale(.98)}to{transform:none}}
+#endn .hd{display:flex;gap:12px;align-items:center}
+#endn .ic{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 18px/1 var(--sans)}
+#endn .ok .ic{background:#16a34a}#endn .stop .ic{background:#d97706}#endn .end .ic{background:#64748b}
+#endn h2{margin:0;font:700 17px/1.3 var(--sans)}#endn .sub{color:var(--muted);font-size:var(--f-small);margin-top:2px}
+#endn .body{margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#endn .body .k{font:700 var(--f-tag)/1.6 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#endn .body .v{margin-top:2px}#endn .body ul{margin:4px 0 0;padding-left:18px}#endn .body li{margin:1px 0}
+#endn .note{color:var(--muted);font-size:var(--f-small);margin:10px 0 0}
+#endn .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+#endn button{font:600 var(--f-small) var(--sans);min-height:30px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+#endn button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+#endn .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--muted);font-size:18px;min-height:0;padding:2px 6px}

@@ -1,5 +1,6 @@
 package org.learningfromexperience.eclipse.agentdebug.debug;
 
+import org.learningfromexperience.eclipse.agentdebug.bridge.TargetVmUse;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.io.IOException;
@@ -361,7 +362,7 @@ public final class EclipseAgentOperations {
         // OPEN-25: test runs without the debugger normally ended long ago; one still running is ended here.
         for (Object run : investigation.runs()) {
             if (run instanceof ILaunch launch && !launch.isTerminated()) {
-                try { launch.terminate(); } catch (Exception ignored) { /* reported by the run's own state */ }
+                try { launch.terminate(); TargetVmUse.mark(); } catch (Exception ignored) { /* reported by the run's own state */ }
             }
         }
         if (investigation.ownedLaunch() instanceof ILaunch launch) {
@@ -442,6 +443,7 @@ public final class EclipseAgentOperations {
         }
         try {
             launch.terminate();
+            TargetVmUse.mark();
             steps.add("launch-terminate");
         } catch (Exception e) {
             steps.add("launch-terminate-failed: " + e.getMessage());
@@ -690,6 +692,7 @@ public final class EclipseAgentOperations {
         ILaunch launched;
         try { launched = config.launch(run ? ILaunchManager.RUN_MODE : ILaunchManager.DEBUG_MODE, null); }
         catch (CoreException failure) { config.delete(); throw failure; }
+        TargetVmUse.mark();
         if (investigation != null) {
             if (run) investigation.recordRun(launched);
             else investigation.recordLaunch(config.getName(), launched, true);
@@ -863,6 +866,7 @@ public final class EclipseAgentOperations {
         if (configuration == null) throw new IllegalArgumentException("Launch configuration unavailable");
         old.terminate();
         ILaunch replacement = configuration.launch(ILaunchManager.DEBUG_MODE, null);
+        TargetVmUse.mark();
         investigation.replaceOwnedLaunch(name, old, replacement);
         ui.follow(replacement);
         return ok(",\"launchName\":" + q(name) + ",\"restarted\":true" + projectLocation(configuration));
@@ -1047,6 +1051,7 @@ public final class EclipseAgentOperations {
         }
         if (investigation != null) investigation.verifyNewLaunch(name);
         ILaunch started = config.launch(ILaunchManager.DEBUG_MODE, null);
+        TargetVmUse.mark();
         if (investigation != null) investigation.recordLaunch(name, started, true);
         ui.follow(started);
         return ok(",\"launchName\":" + q(name)
@@ -1095,6 +1100,7 @@ public final class EclipseAgentOperations {
         if (investigation != null) investigation.verifyNewLaunch(name);
         verifyBuilt(found); // OPEN-34
         ILaunch started = found.launch(ILaunchManager.DEBUG_MODE, null);
+        TargetVmUse.mark();
         if (investigation != null) investigation.recordLaunch(name, started, true);
         ui.follow(started);
         return ok(",\"reused\":false,\"launchName\":" + q(name) + projectLocation(found));
@@ -1162,6 +1168,7 @@ public final class EclipseAgentOperations {
         if (chosen == null) throw new IllegalArgumentException(ended
                 ? "This program has ended; nothing is left to inspect or control - start it again to debug further"
                 : "No active Java debug target yet");
+        TargetVmUse.mark();
         return chosen;
     }
 

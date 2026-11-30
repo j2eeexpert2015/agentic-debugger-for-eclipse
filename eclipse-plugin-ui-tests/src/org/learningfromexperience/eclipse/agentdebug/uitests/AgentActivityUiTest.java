@@ -76,6 +76,12 @@ public class AgentActivityUiTest {
             + "var says='wait='+w+' ended='+x;"
             + "return [c,calls,M.steps.length,fin,R.length,after?after.innerText.trim():'',says].join('|');"
             + "}catch(e){return 'error '+e+' '+(e&&e.stack?e.stack:'');}";
+    /** After the finish (activity-app-23): the end notice's title, how many requests and answers in the call log list their hops (of how many), the first hop lines. */
+    static final String NOTICE_JS = "try{var h=document.querySelector('#endn h2');"
+            + "return (h?h.textContent:'-')+'|'+document.querySelectorAll('#p1log li.c-req .hps,#p1log li.c-res .hps').length"
+            + "+'|'+document.querySelectorAll('#p1log li.c-req,#p1log li.c-res').length+'|'"
+            + "+((document.querySelector('#p1log li .hps')||{}).textContent||'');"
+            + "}catch(e){return 'error '+e;}";
     // JS-CHECK-END
 
     @BeforeAll
@@ -134,6 +140,18 @@ public class AgentActivityUiTest {
             String shown = until(expected, name + " after event " + k + " (" + type + ")");
             assertEquals(expected, shown);
         }
+        // The end notice appears once the run has finished while the window was open; the call log lists the hops.
+        long deadline = System.currentTimeMillis() + WAIT_MS;
+        String[] notice = page(NOTICE_JS).split("\\|", -1);
+        while (!notice[0].startsWith("Investigation") && System.currentTimeMillis() < deadline) {
+            Thread.sleep(150);
+            notice = page(NOTICE_JS).split("\\|", -1);
+        }
+        assertEquals("Investigation completed", notice[0], name + ": the end notice");
+        assertEquals(notice[2], notice[1], name + ": every request and answer in the call log lists its hops");
+        assertTrue(notice[3].contains("tools/call begin_debug_investigation"), name + ": first hop: " + notice[3]);
+        page("endClose();return 'ok';");
+        assertEquals("-", page(NOTICE_JS).split("\\|", -1)[0], name + ": the notice closes");
         String[] end = page(FINAL_JS).split("\\|", -1);
         assertTrue(end.length == 7, name + ": " + String.join("|", end));
         assertEquals(run.outcome, end[0], name + ": status at the top");

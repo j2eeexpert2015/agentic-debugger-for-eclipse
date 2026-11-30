@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (30 Nov, activity-app-21): unit tests report about 81 (70 + AS-U12..14 + AR-U1..3 with 8 cases), mcp-server 39, testing 23, eclipse-plugin 131; UI tests 10;
+- Expected (30 Nov, activity-app-23): unit tests report 81, mcp-server 40, testing 23, eclipse-plugin 132; UI tests 10;
   `RegressionSuite` 27, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,28 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-app-23.zip` (30 Nov 13:55, replaces -22, includes everything since the CI branch). Agent Activity and the
+report, from Ayan's 30 Nov mockups (11:10-13:31):
+- Layout: left = All tool calls (grows to the middle of the agent diagram, at most half the column, then scrolls;
+  "Show all") then Debugging; right = prompt (2 lines, "show all"), agent chips (first chip "Agent | Claude Code",
+  "REPORTED BY THE AGENT" removed), Agent and debugger, Runtime sequence. Wide window: the page never scrolls, each
+  column does; Follow never moves the page in a small window.
+- Diagram: style A (dashed sides, white cards with a coloured left edge), status beside each title, the "not visible
+  to the debugger" line removed, agent colour pink (#db2777 light, #f472b6 dark; was purple).
+- Message flow: one hop at a time, in the colour of the box that sends it, tag (REQUEST/ANSWER/EVENT + link), what it
+  is and details in brackets; answers go back hop by hop; MCP client glows while the agent thinks. Each call-log row
+  lists its hops.
+- End notice: when the investigation ends while the window is open, the page blurs and a card says Completed (root
+  cause), Stopped by you (cleanup), or Ended (why). Once per investigation; never in a report.
+- Backend: the MCP server adds "Bridge: <command>" (what it sent) and "TargetVM: used" (Eclipse's bridge marks a
+  command that launched, ended, read or controlled the program's JVM: TargetVmUse, "targetVm":true, removed again
+  before the agent sees the reply) to each step's technical lines; the diagram uses them. Older reports: tool name on
+  hop 2 and the old guess for the VM hop.
+- Tests: SR-U18 (MCP), BR-U14 (plugin), UI-06a..e also check the end notice and the call-log hops.
+Checked here: report tests 40/40 (activity), SR 18/18, BR 14/14, the UI-06 page scripts on all five runs at two widths
+in Chrome; the plugin's EclipseAgentOperations and the MCP server's DebugMcpServer/ReportingTools were not compiled here
+(need Eclipse and the MCP SDK). Not included: the GitHub 2026-09 workflow fixes (no answer yet).
 
 `activity-app-22.zip` (30 Nov 10:30, replaces -21, includes everything since the CI branch): Ayan's local round
 10:11-10:20 on -21: report tests 81/81; UI tests 10 run, **UI-06a..e all skipped** (about 15 s each), UI-01..05 pass;

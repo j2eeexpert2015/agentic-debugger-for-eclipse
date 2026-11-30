@@ -235,6 +235,15 @@ final class SessionReport {
     /** Records one finished tool call. Never throws. */
     synchronized void toolCalled(String client, String tool, Map<String, Object> arguments, boolean failed,
                                  String text, long durationMs) {
+        toolCalled(client, tool, arguments, failed, text, durationMs, List.of());
+    }
+
+    /**
+     * Records one finished tool call; {@code sent} are extra technical lines saying what the call sent to Eclipse
+     * ({@link BridgeTrace}: "Bridge: ...", "TargetVM: used"), shown by Agent Activity's message flow. Never throws.
+     */
+    synchronized void toolCalled(String client, String tool, Map<String, Object> arguments, boolean failed,
+                                 String text, long durationMs, List<String> sent) {
         if (!events.active()) return;
         try {
             Map<String, Object> args = arguments == null ? Map.of() : arguments;
@@ -266,7 +275,7 @@ final class SessionReport {
             if (!failed) remember(id, tool, args, reply);
             events.record(new ReportEvent.StepRecorded(id, Instant.now(), kind(tool),
                     failed ? StepStatus.FAILED : StepStatus.OK, title(tool, args, reply),
-                    details(tool, args, reply, failed, text), List.of(), durationMs));
+                    withSent(details(tool, args, reply, failed, text), sent), List.of(), durationMs));
         } catch (Throwable ignored) {
             // A report problem must never affect the tool result.
         }
@@ -553,6 +562,15 @@ final class SessionReport {
         if (launch == null || !launch.startsWith(LAUNCH_PREFIX)) return launch;
         int last = launch.lastIndexOf(" - ");
         return last >= LAUNCH_PREFIX.length() - 3 ? launch.substring(last + 3) : launch;
+    }
+
+    /** The details with what was sent to Eclipse added at the end of the technical part (which comes last). */
+    static List<String> withSent(List<String> details, List<String> sent) {
+        if (sent == null || sent.isEmpty()) return details;
+        List<String> all = new ArrayList<>(details);
+        if (!all.contains(ReportEvent.TECHNICAL_DETAILS)) all.add(ReportEvent.TECHNICAL_DETAILS);
+        all.addAll(sent);
+        return all;
     }
 
     static List<String> details(String tool, Map<String, Object> a, Map<String, Object> reply, boolean failed,
