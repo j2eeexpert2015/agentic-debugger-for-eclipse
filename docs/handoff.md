@@ -313,7 +313,13 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
-`activity-app-24.zip` (30 Nov 16:30, replaces -23, includes everything since the CI branch). From Ayan's 30 Nov
+`readme-install-1.zip` (30 Nov 18:20, docs only, no build or test change): README **Install** split into *Online* and
+*Offline* (zip from Releases → Add → Archive; no Check for Updates for a zip install; certutil check), the trust step
+spelled out (Trust Selected), Updating names both ways, two Troubleshooting rows (update site blocked; *Source code
+(zip)* picked). `docs/install-from-github-releases.md`: release names `v1.0.0-build.N` (was `-preview.N`), zip updates
+not found by Check for Updates. STATUS OPEN-45: signing decision (unsigned now, PGP when public).
+
+Before that: `activity-app-24.zip` (30 Nov 16:30, replaces -23, includes everything since the CI branch). From Ayan's 30 Nov
 mockup rounds (15:44-16:11, `end-notice-and-call-log-mockup.html`, `agent-activity-mockup-r3.html`):
 - End notice: OK instead of Close (closes only the card); coloured header; took / tool calls / pauses; root cause as a
   link that opens the file; cleanup as chips; the report file with Open and Copy path (new model field `reportPath`,

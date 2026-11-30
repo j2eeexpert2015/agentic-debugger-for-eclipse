@@ -14,18 +14,32 @@ that cause it.
 
 ## Install
 
-1. In Eclipse: **Help → Install New Software… → Add…**
-2. Location: `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` → **Add**.
-3. Tick **Agentic Debugger for Eclipse IDE** → **Next** → accept → **Finish**. The plugin is not signed yet: accept the
-   warning if you trust this project. Restart Eclipse.
-
-**Needs:** Eclipse 2025-12 or later (*IDE for Enterprise Java and Web Developers*, or *IDE for Java Developers*),
+**Needs:** Eclipse 2025-12 or later (*IDE for Java Developers*, or *IDE for Enterprise Java and Web Developers*),
 JDK 21+, and Claude Code or GitHub Copilot for Eclipse 0.22+. Tested on Windows.
 
-Later versions: **Help → Check for Updates**. Offline install from the zip on the
-[Releases page](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases), with checksum:
-[installation guide](docs/install-from-github-releases.md). Settings: **Window → Preferences → Agentic Debugger**
-(one page per agent, and a setup check that lists anything to fix).
+### Online (recommended)
+
+1. In Eclipse: **Help → Install New Software… → Add…**
+2. Location: `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` → **Add**.
+3. Tick **Agentic Debugger for Eclipse IDE** → **Next** → accept → **Finish**.
+4. Eclipse asks whether to trust the content. The plugin is not signed yet: tick it → **Trust Selected**.
+5. Restart Eclipse.
+
+New versions: **Help → Check for Updates**.
+
+### Offline (when your network blocks the site above)
+
+1. On the [Releases page](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases), open the newest
+   release and, under **Assets**, download `agentic-debugger-update-site-<version>.zip`. Not *Source code (zip)*.
+2. In Eclipse: **Help → Install New Software… → Add… → Archive…** → select the zip (do not extract it) → **Add**.
+3. Continue with steps 3-5 above.
+
+New versions: download the new zip and install it the same way (**Check for Updates** does not find them).
+To check the download: `certutil -hashfile <zip> SHA256` must print the value listed for it in the release's
+`SHA256SUMS.txt`.
+
+After installing, open **Window → Preferences → Agentic Debugger**: the setup check lists anything to fix. Then set
+up your agent below.
 
 ![Agent Activity: what the agent is doing, live](docs/images/agent-activity.png)
 
@@ -85,7 +99,8 @@ before each one), untick *Only the Agentic Debugger agent, without asking each t
 
 ## Updating
 
-Install the new version (Help → Check for Updates) and restart Eclipse. The MCP server and the skill are refreshed
+Install the new version (online: **Help → Check for Updates**; offline: the new zip, as in
+[Install](#offline-when-your-network-blocks-the-site-above)) and restart Eclipse. The MCP server and the skill are refreshed
 from the plugin when Eclipse starts; start a **new** Claude Code session afterwards (a running session keeps the old
 server). A skill file you edited yourself is kept, and the new version is put next to it as `SKILL.md.new`.
 
@@ -97,6 +112,8 @@ details for an issue.
 
 | Problem | What to do |
 |---|---|
+| Eclipse cannot reach the update site | Your network blocks it: use the offline install |
+| "No items found" when installing from the zip | You picked GitHub's *Source code (zip)*; download `agentic-debugger-update-site-<version>.zip` |
 | Plugin missing after installing | Help → About Eclipse IDE → Installation Details → Installed Software; restart Eclipse |
 | Claude cannot reach Eclipse | Keep Eclipse running with the project imported; `/mcp` must list `eclipse-debugger`; close other Eclipse instances that use the same port |
 | Old behaviour after an update | Start Eclipse normally once, then start a new Claude Code session |
@@ -117,4 +134,4 @@ first on Window → Preferences → Agentic Debugger → Claude Code → **Remov
 - [Status and tracking](STATUS.md): current plan, test status, every open and finished item
 - [Contributing](CONTRIBUTING.md): build, tests, development workflow, all documentation
 - [Changelog](CHANGELOG.md) · [Releases](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases) ·
-  [Installation guide](docs/install-from-github-releases.md) · [Capabilities](docs/capabilities.md)
+  [Installation details](docs/install-from-github-releases.md) · [Capabilities](docs/capabilities.md)
