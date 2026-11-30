@@ -5,7 +5,7 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
 
 /**
- * Regression and extended suite together (43 tests). The Claude end-to-end tests are never part of a suite.
+ * Regression and extended suite together (44 tests). The Claude end-to-end tests are never part of a suite.
  *
  * @author Ayan Dutta
  */

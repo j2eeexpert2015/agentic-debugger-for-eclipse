@@ -2,7 +2,7 @@
 
 Import this directory into Eclipse as an existing Maven project. It uses Java 21 or later, Spring Boot 3.5.16 and JUnit Jupiter. Maven runs the fixture independently of the debugger distribution.
 
-`OrdersApplication` serves `POST /orders/quote`. It binds to loopback on an ephemeral port. The sibling `InventoryApplication` supplies a second Boot main for discovery and target-selection tests. The fixture-only `/__agentdebug/identity` endpoint supports JVM identity verification before the authorized test HTTP request.
+`OrdersApplication` serves `POST /orders/quote`. It binds to loopback on an ephemeral port. The sibling `InventoryApplication` supplies a second Boot main for discovery and target-selection tests. The fixture-only `/__agentdebug/identity` endpoint supports JVM identity verification before the authorized test HTTP request. `FixtureClock` is a `@Configuration` class with one `@Bean` method, so Spring always makes a runtime subclass of it (`FixtureClock$$SpringCGLIB$$0`); the debugger test `SpringBootStartupTests#generatedSubclassSkipped` uses it (OPEN-85).
 
 Run fixture smoke checks here with `mvn test`. They cover a service call and a real HTTP request against an embedded server that rejects zero quantity.
 

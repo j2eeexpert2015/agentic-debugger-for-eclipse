@@ -5,7 +5,7 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
 
 /**
- * The regression suite (21 tests): run after every product change. Needs the running test Eclipse and, for the HTTP
+ * The regression suite (22 tests): run after every product change. Needs the running test Eclipse and, for the HTTP
  * tests, {@code -Dfixture.post.approved=true} (without it they are reported as skipped).
  * In the IDE: right-click, Run As, JUnit Test. From the command line it is the default of the integration-tests profile.
  *

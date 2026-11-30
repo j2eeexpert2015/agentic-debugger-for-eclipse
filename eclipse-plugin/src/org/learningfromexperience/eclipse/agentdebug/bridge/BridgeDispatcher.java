@@ -199,6 +199,8 @@ public final class BridgeDispatcher implements AutoCloseable {
                 TargetVmUse.reset();
                 response = delegate.apply(command);
                 if (TargetVmUse.take()) response = TargetVmUse.withMark(response);
+                // OPEN-85: breakpoints kept out of generated classes since the last such reply.
+                response = GeneratedClassSkips.withNote(op.name, response);
             }
             if (response == null) response = error("BRIDGE_FAILURE", "Command returned no response");
             outcome = response.contains("\"status\":\"error\"") ? "ERROR" : "OK";

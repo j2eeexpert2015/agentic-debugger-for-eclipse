@@ -31,7 +31,7 @@ The integration tests are JUnit 5 classes in `testing/src/test/java/.../e2e`, on
 
 | Suite | Classes | Tests |
 |---|---|---:|
-| `RegressionSuite` (default) | ProgramStartTests, BreakpointTests, ExecutionControlTests, StopsAndVariablesTests, SpringBootHttpTests, SpringBootStartupTests, InvestigationIsolationTests | 27 |
+| `RegressionSuite` (default) | ProgramStartTests, BreakpointTests, ExecutionControlTests, StopsAndVariablesTests, SpringBootHttpTests, SpringBootStartupTests, InvestigationIsolationTests | 28 |
 | `ExtendedSuite` | AbandonedSessionCleanupTests, AgentEclipseConnectionTests | 9 |
 | `FullSuite` | both | 30 |
 

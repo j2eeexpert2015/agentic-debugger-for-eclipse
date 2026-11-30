@@ -233,9 +233,24 @@ public class AgentActivityUiTest {
     private static String token() throws Exception {
         Path file = Path.of(System.getProperty("user.home"), ".eclipse-agentdebug",
                 PORT == 8765 ? "bridge.token" : "bridge-" + PORT + ".token");
+        // Wait for the bridge itself, not only for its token file: a file left by an earlier run (target/home is kept
+        // between runs) was read at once while the bridge was still starting (30 Nov: UI-06 "Connection refused").
+        // The bridge claims its port first and writes this run's token right after, so once the port answers the
+        // file is this run's.
         long deadline = System.currentTimeMillis() + 60_000;
+        boolean up = false;
+        while (!up && System.currentTimeMillis() < deadline) {
+            try (Socket probe = new Socket()) {
+                probe.connect(new InetSocketAddress("127.0.0.1", PORT), 1_000);
+                up = true;
+            } catch (IOException notYet) {
+                Thread.sleep(250);
+            }
+        }
+        assertTrue(up, "the bridge on port " + PORT + " within 60 s");
         while (!Files.isRegularFile(file) && System.currentTimeMillis() < deadline) Thread.sleep(250);
         assertTrue(Files.isRegularFile(file), "the bridge's token: " + file);
+        Thread.sleep(200);   // the token is written just after the port is claimed
         return Files.readString(file, StandardCharsets.UTF_8).strip();
     }
 
