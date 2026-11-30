@@ -103,6 +103,16 @@ public class AgentDebugStartup implements IStartup {
                     // Register bridge for lifecycle management.
                     Activator.setBridgeServer(bridgeServer);
 
+                    // OPEN-85: the agent's breakpoints are not put into classes generated at runtime (Spring proxies),
+                    // which have no line numbers and would make Eclipse open a dialog that holds up the debugger.
+                    // Registered here, after the bridge is up and before any agent command can set a breakpoint:
+                    // in earlyStartup it loaded Eclipse's Java debugger first and delayed the bridge (UI-06, 30 Nov).
+                    try {
+                        org.learningfromexperience.eclipse.agentdebug.debug.GeneratedClassBreakpointFilter.register();
+                    } catch (RuntimeException | LinkageError failure) {
+                        System.err.println("[Eclipse Agentic Debugger] Breakpoint filter not registered: " + failure);
+                    }
+
                 } catch (Exception e) {
 
                     return new Status(

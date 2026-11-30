@@ -60,6 +60,15 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function clk(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
 function dur(ms){ms=Math.round(ms);if(ms<1000)return ms+' ms';var s=ms/1000;if(s<60)return (s<10?s.toFixed(1):Math.round(s))+' s';return Math.floor(s/60)+' min '+Math.round(s%60)+' s';}
 function bpKey(a){return (a.typeName||'').split('.').pop()+':'+a.lineNumber;}
+// OPEN-85 (30 Nov): the agent's breakpoints that Eclipse kept out of a class generated at runtime (a Spring proxy has
+// no line numbers). The MCP server writes one reader line per class into the step whose reply carried it
+// (ReportEvent.SKIPPED_GENERATED); shown under the breakpoints in Preparation and under the call in All tool calls.
+var SKIP_PRE='Breakpoints not placed in a generated class: ';
+function skipsOf(s){var out=[];(s.reader||[]).forEach(function(l){if(l.indexOf(SKIP_PRE)!==0)return;
+  var m=l.slice(SKIP_PRE.length).match(/^(\S+) \(lines? ([\d, ]+);/);if(!m)return;
+  out.push({gen:m[1],base:m[1].split('$')[0],lines:m[2].split(',').map(function(x){return x.trim();}).filter(Boolean)});});return out;}
+function skipsSeen(st){var out=[];st.seen.forEach(function(s){if(st.done(s))out=out.concat(skipsOf(s));});return out;}
+function skipNote(k,n){return '<span class="skip">&#8627; Not placed in <span class="m">'+esc(k.gen)+'</span>, a class generated at runtime (it has no line numbers). The real <span class="m">'+esc(k.base)+'</span> has '+(n===1?'the breakpoint':n===2?'both breakpoints':'all '+n+' breakpoints')+'. <span class="tag obs">OBSERVED</span></span>';}
 function md(t){var h='',inl=false,list=null;
   function il(x){return esc(x).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');}
   t.split('\n').forEach(function(l){var m;
@@ -204,9 +213,12 @@ function card(st){
   if(prep.length){
     var busy=prep.some(function(s){return !st.done(s);}),nb=prep.filter(function(s){return s.kind==='BREAKPOINT';}).length,la=prep.filter(function(s){return s.kind==='LAUNCH';})[0];
     h+='<div class="blk'+(busy?' cur':'')+'" id="prep" style="--cc:#7c3aed" onclick="openD(\'prep\')"><span class="ic">&#9881;</span><span class="tt">Preparation <span class="ch">&#183; '+nb+' breakpoint'+(nb>1?'s':'')+(la?' &#183; '+(st.done(la)?'app started':'starting the app…'):'')+'</span></span><span class="at">'+clk(prep[0].start)+(la&&st.done(la)?' – '+clk(la.end):'')+'</span></div>';
-    det.prep={t:'Preparation',h:'<ul class="list">'+prep.map(function(s){
+    // OPEN-85: each skipped generated class under the last of its breakpoints in this list
+    var notes={};skipsSeen(st).forEach(function(k){var at=-1,n=0;prep.forEach(function(s,j){if(s.kind==='BREAKPOINT'&&k.lines.some(function(l){return bpKey(s.args)===k.base+':'+l;})){at=j;n++;}});
+      if(at>=0)notes[at]=(notes[at]||'')+skipNote(k,n);});
+    det.prep={t:'Preparation',h:'<ul class="list">'+prep.map(function(s,j){
       var t=s.kind==='LAUNCH'?'Started <span class="m">'+esc(D.title)+'</span> in debug mode':'Breakpoint <span class="m">'+esc(bpKey(s.args))+'</span>';
-      return '<li>'+(st.done(s)?'&#10003; ':'<span class="spin"></span>')+t+(s.args.purpose?'<span class="p">'+esc(s.args.purpose)+' <span class="tag agent">AGENT</span></span>':'')+'</li>';}).join('')+'</ul>'+callList(st,prep)};
+      return '<li>'+(st.done(s)?'&#10003; ':'<span class="spin"></span>')+t+(s.args.purpose?'<span class="p">'+esc(s.args.purpose)+' <span class="tag agent">AGENT</span></span>':'')+(notes[j]||'')+'</li>';}).join('')+'</ul>'+callList(st,prep)};
     if(busy)curKey='prep';}
   var stops=S.filter(function(s){return s.kind==='STOP';});
   stops.forEach(function(w,i){
@@ -266,8 +278,11 @@ function card(st){
 }
 function calls(st){var L=st.seen;if(!L.length)return '';
   var cur=RPL.on&&RPL.i>=0?(rplRows()[RPL.i]||{}).si:-2;
+  // 30 Nov (Ayan 19:20, mockup all-tool-calls-latest-row): live only, the running call glows ("live"); with nothing
+  // running the newest row stays highlighted ("last"). Finished, a report and a replay: no such highlight.
+  var live=!!(M&&M.live)&&!st.fin&&!RPL.on;
   return '<table class="c">'+L.map(function(s,k){
-    return '<tr class="'+(k===cur?'cur':'')+'"><td class="n">'+s.n+'</td><td><span class="st '+stCls(st,s)+'">'+stTxt(st,s)+'</span></td><td>'+esc(s.title)+'<div class="hidden">'+esc(toolOf(s))+'</div></td><td class="t">'+clk(s.start)+'</td><td class="t">'+(st.done(s)?dur(s.ms):'')+'</td></tr>';}).join('')+'</table>';}
+    return '<tr class="'+(k===cur?'cur':'')+(live&&st.cur===s?' live':'')+(live&&!st.cur&&k===L.length-1?' last':'')+'"><td class="n">'+s.n+'</td><td><span class="st '+stCls(st,s)+'">'+stTxt(st,s)+'</span></td><td>'+esc(s.title)+'<div class="hidden">'+esc(toolOf(s))+'</div>'+(st.done(s)?skipsOf(s).map(function(k){return '<div class="hidden">&#8627; breakpoints not placed in generated '+esc(k.gen)+' (no line numbers)</div>';}).join(''):'')+'</td><td class="t">'+clk(s.start)+'</td><td class="t">'+(st.done(s)?dur(s.ms):'')+'</td></tr>';}).join('')+'</table>';}
 // ---------- render ----------
 var LAYOUT='__LAYOUT__',rightTab='seq';
 function toolOf(s){return s.tool||(s.kind==='INSPECT'?'expand_frame_variable':s.kind==='CLEANUP'?'finish_debug_investigation':'');}
@@ -545,19 +560,15 @@ function replayBar(){var k=rpKeys(),i=k.indexOf(openId);
    +'<select onchange="RP.speed=+this.value;if(RP.timer){rpStop();rpPlay();}"><option value="4000"'+(RP.speed===4000?' selected':'')+'>Slow</option><option value="2500"'+(RP.speed===2500?' selected':'')+'>Normal</option><option value="1200"'+(RP.speed===1200?' selected':'')+'>Fast</option></select>'
    +'<span class="rpn">'+(i<0?k.length+' '+(RP.scope==='pauses'?'stages':'steps'):(i+1)+' of '+k.length)+'</span><span class="hidden">replay of the finished investigation</span></div>';}
 
-// ---------- call log (30 Nov 16:00): twice its old height, no scroll bar of its own (the right column has the only one).
-// Folded, it shows the newest entries, whole ones only (the window starts and ends where an entry does); in a replay
-// the entries up to the current one. "Show all" opens it to full length.
-var lgAll=false,LG_MAX=220;
+// ---------- call log (1 Dec 01:14, Ayan; mockup call-log-height-mockup.html): at most 440 px with its own scroll bar
+// (the CSS, end of activity-app.css); draw() keeps it at the newest entry while the reader is at the bottom, where the
+// reader scrolled to otherwise, and the current entry in view in a replay. "Show all" opens it to full length.
+// (30 Nov 16:00 it was 220 px without a scroll bar: with the hop lines only 2 or 3 entries fitted.)
+var lgAll=false;
 function lgFit(){var box=document.querySelector('#ad .p1r'),sc=document.getElementById('logsc'),x=document.getElementById('lgx');if(!box||!sc)return;
   box.classList.toggle('lgall',lgAll);sc.style.removeProperty('max-height');
-  var L=sc.querySelectorAll('li'),n=L.length,need=lgAll||sc.scrollHeight>sc.clientHeight+4;
-  if(x){x.style.display=need?'':'none';x.innerHTML=lgAll?'Show less &#9652;':'Show all '+n+' &#9662;';}
-  if(lgAll||!n)return;
-  var last=RPL.on?(sc.querySelector('li.cur')||L[n-1]):L[n-1],base=L[0].offsetTop,end=last.offsetTop+last.offsetHeight,top=base;
-  for(var k=0;k<n;k++){if(end-L[k].offsetTop<=LG_MAX-4){top=L[k].offsetTop;break;}}
-  if(end-base>LG_MAX-4)sc.style.setProperty('max-height',(end-top+4)+'px','important');
-  sc.scrollTop=Math.max(0,top-base);}
+  var n=sc.querySelectorAll('li').length,need=lgAll||sc.scrollHeight>sc.clientHeight+4;
+  if(x){x.style.display=need?'':'none';x.innerHTML=lgAll?'Show less &#9652;':'Show all '+n+' &#9662;';}}
 // ---------- end notice (30 Nov): when the investigation ends while Agent Activity is open, the page blurs and a card
 // says how it ended. Shown once per investigation; never for a report or for a run that had already ended.
 // OK closes only the card (not the window).

@@ -275,7 +275,7 @@ final class SessionReport {
             if (!failed) remember(id, tool, args, reply);
             events.record(new ReportEvent.StepRecorded(id, Instant.now(), kind(tool),
                     failed ? StepStatus.FAILED : StepStatus.OK, title(tool, args, reply),
-                    withSent(details(tool, args, reply, failed, text), sent), List.of(), durationMs));
+                    withSent(withSkipped(details(tool, args, reply, failed, text), reply), sent), List.of(), durationMs));
         } catch (Throwable ignored) {
             // A report problem must never affect the tool result.
         }
@@ -562,6 +562,37 @@ final class SessionReport {
         if (launch == null || !launch.startsWith(LAUNCH_PREFIX)) return launch;
         int last = launch.lastIndexOf(" - ");
         return last >= LAUNCH_PREFIX.length() - 3 ? launch.substring(last + 3) : launch;
+    }
+
+    /**
+     * OPEN-85: the details with one reader line per class generated at runtime that Eclipse kept the agent's
+     * breakpoints out of (the reply's {@code skippedInGeneratedClasses}, added by the plugin), placed at the end of
+     * the reader part. Unchanged when the reply has none.
+     */
+    static List<String> withSkipped(List<String> details, Map<String, Object> reply) {
+        List<Object> skips = Json.arr(reply == null ? null : reply.get("skippedInGeneratedClasses"));
+        if (skips.isEmpty()) return details;
+        List<String> lines = new ArrayList<>();
+        for (Object item : skips) {
+            Map<String, Object> skip = Json.obj(item);
+            String generated = Json.str(skip.get("generatedClass")), real = Json.str(skip.get("breakpointClass"));
+            if (generated == null || real == null) continue;
+            List<String> at = new ArrayList<>();
+            for (Object line : Json.arr(skip.get("lines"))) at.add(Json.str(line));
+            String simple = real.substring(real.lastIndexOf('.') + 1);
+            // The generated name without the package: a lambda's class is "a.b.X$$Lambda.0x0000..." (a dot after the
+            // package), so cut the real class's package, not at the last dot.
+            String shown = generated.startsWith(real) ? simple + generated.substring(real.length())
+                    : generated.substring(generated.lastIndexOf('.') + 1);
+            lines.add(ReportEvent.SKIPPED_GENERATED + shown
+                    + " (line" + (at.size() == 1 ? " " : "s ") + String.join(", ", at) + "; it has no line numbers)."
+                    + " The breakpoint" + (at.size() == 1 ? " stays" : "s stay") + " in " + simple + ".");
+        }
+        if (lines.isEmpty()) return details;
+        List<String> all = new ArrayList<>(details);
+        int technical = all.indexOf(ReportEvent.TECHNICAL_DETAILS);
+        all.addAll(technical < 0 ? all.size() : technical, lines);
+        return all;
     }
 
     /** The details with what was sent to Eclipse added at the end of the technical part (which comes last). */

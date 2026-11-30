@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.learningfromexperience.agentdebug.report.ReportEvent;
 import org.learningfromexperience.agentdebug.report.format.ReportFormat;
 
 /**
@@ -114,5 +115,35 @@ class ActivityAppTest {
         assertFalse(ActivityApp.update(inv(false, steps(true)), 0, ZONE).contains("reportPath"), "no report yet");
         assertFalse(ActivityApp.report(inv(true, steps(false)), 0, ZONE, "Agentic Debugger for Eclipse").contains("\"reportPath\""),
                 "not inside the report itself");
+    }
+
+    @Test
+    @DisplayName("AA-U6: the script finds the line about breakpoints kept out of a generated class by the text the MCP server writes (OPEN-85)")
+    void aaU6() {
+        String page = ActivityApp.shell(false);
+        assertTrue(page.contains("var SKIP_PRE='" + ReportEvent.SKIPPED_GENERATED + "'"), "same text in Java and in the script");
+        assertTrue(page.contains("function skipsOf(") && page.contains("skipNote("), "Preparation and All tool calls show it");
+    }
+
+    @Test
+    @DisplayName("AA-U7: All tool calls marks the running call (live) and, with nothing running, the newest row (last); live only")
+    void aaU7() {
+        String page = ActivityApp.shell(false);
+        assertTrue(page.contains("var live=!!(M&&M.live)&&!st.fin&&!RPL.on;"), "never in a report, a finished run or a replay");
+        assertTrue(page.contains("(live&&st.cur===s?' live':'')") && page.contains("(live&&!st.cur&&k===L.length-1?' last':'')"),
+                "the running call, else the newest row");
+        assertTrue(page.contains("#tcb tr.live td{animation:tclive") && page.contains("body.still #tcb tr.live td"),
+                "glows, and stops with Animation unticked");
+    }
+
+    @Test
+    @DisplayName("AA-U8: the call log is at most 440 px with its own scroll bar; Show all opens it to full length")
+    void aaU8() {
+        String page = ActivityApp.shell(false);
+        assertTrue(page.contains(".rcol #p1log #logsc{max-height:440px!important;overflow-y:auto!important"),
+                "440 px, scrolls inside");
+        assertTrue(page.contains(".rcol #ad .p1r.lgall #p1log #logsc{max-height:none!important;overflow:visible!important}"),
+                "Show all: full length");
+        assertFalse(page.contains("LG_MAX"), "no fixed window cut to whole entries any more");
     }
 }

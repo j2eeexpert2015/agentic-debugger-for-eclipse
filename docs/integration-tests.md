@@ -102,6 +102,7 @@ Class, then each test method as it appears in reports.
 | | `validation-error-returns-400` | Quantity 0 stops where `OrderService` throws and in the controller's error handler; the response is HTTP 400 "Quantity must be positive" from this launch's URL |
 | `SpringBootStartupTests` (**spring-boot-startup**): an application that fails to start | `startup-failure-detected` | The failure is seen, and the JVM is confirmed gone by its operating-system process ID |
 | | `port-conflict-detected` | The same for a port that is already in use |
+| | `generated-subclass-skipped` | OPEN-85: an agent breakpoint in the fixture's `FixtureClock.orderClock` (a `@Configuration` with a `@Bean` method, so Spring makes `FixtureClock$$SpringCGLIB$$0` at runtime): Eclipse's "Unable to install breakpoint" dialog does not open, the stop comes in the real class while Spring starts, the application finishes starting after the resume, and a reply names the skipped class and line |
 | `InvestigationIsolationTests` (**investigation-isolation**): one investigation never stops or changes another one's program | `borrowed-app-survives-other-finish` | B uses A's running program and finishes: A's program keeps running, and B can no longer restart it |
 | | `two-apps-stay-independent` | Orders and Inventory run together for two investigations; finishing Orders leaves Inventory running |
 

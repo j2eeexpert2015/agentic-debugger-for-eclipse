@@ -497,4 +497,38 @@ class SessionReportTest {
         assertEquals("{\"status\":\"success\"}", BridgeTrace.note("X", "{\"targetVm\":true,\"status\":\"success\"}", true),
                 "outside a tool call the mark is still removed");
     }
+
+    @Test
+    @DisplayName("SR-U19 breakpoints kept out of a class generated at runtime: one reader line per class, before the technical part (OPEN-85)")
+    void srU19() {
+        call("begin_debug_investigation", Map.of(), false, BEGIN);
+        call("wait_for_stop", Map.of("investigationId", "inv-1", "launchName", "Orders"), false,
+                "{\"status\":\"success\",\"stopped\":false,\"reason\":\"TIMEOUT\",\"skippedInGeneratedClasses\":"
+                        + "[{\"generatedClass\":\"a.b.ConfirmationService$$SpringCGLIB$$0\",\"breakpointClass\":"
+                        + "\"a.b.ConfirmationService\",\"lines\":[33,35]},{\"generatedClass\":\"a.b.Audit$$SpringCGLIB$$0\","
+                        + "\"breakpointClass\":\"a.b.Audit\",\"lines\":[16]}],\"skippedInGeneratedClassesNote\":\"...\"}");
+        call("wait_for_stop", Map.of("investigationId", "inv-1", "launchName", "Orders"), false,
+                "{\"status\":\"success\",\"stopped\":false,\"reason\":\"TIMEOUT\"}");
+        List<ReportEvent.StepRecorded> steps = captured.steps();
+        List<String> first = steps.get(0).details(), second = steps.get(1).details();
+        int tech = first.indexOf(ReportEvent.TECHNICAL_DETAILS);
+        assertEquals(List.of("No stop: TIMEOUT",
+                ReportEvent.SKIPPED_GENERATED + "ConfirmationService$$SpringCGLIB$$0 (lines 33, 35; it has no line numbers)."
+                        + " The breakpoints stay in ConfirmationService.",
+                ReportEvent.SKIPPED_GENERATED + "Audit$$SpringCGLIB$$0 (line 16; it has no line numbers). The breakpoint stays in Audit."),
+                first.subList(0, tech), "reader part");
+        assertTrue(second.stream().noneMatch(l -> l.startsWith(ReportEvent.SKIPPED_GENERATED)), "only on the reply that carried it");
+        assertEquals(List.of("x"), SessionReport.withSkipped(List.of("x"), Map.of()), "no field: unchanged");
+    }
+
+    @Test
+    @DisplayName("SR-U20 a lambda's runtime class keeps its whole name after the package (1 Dec run showed only 0x...)")
+    void srU20() {
+        List<String> lines = SessionReport.withSkipped(List.of(ReportEvent.TECHNICAL_DETAILS), Map.of(
+                "skippedInGeneratedClasses", List.of(Map.of(
+                        "generatedClass", "a.b.ConfirmationService$$Lambda.0x0000000091a8eef8",
+                        "breakpointClass", "a.b.ConfirmationService", "lines", List.of(33)))));
+        assertEquals(ReportEvent.SKIPPED_GENERATED + "ConfirmationService$$Lambda.0x0000000091a8eef8 (line 33; it has no"
+                + " line numbers). The breakpoint stays in ConfirmationService.", lines.get(0));
+    }
 }

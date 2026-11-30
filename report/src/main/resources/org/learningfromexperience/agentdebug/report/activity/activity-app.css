@@ -699,3 +699,24 @@ body:not(.light) .stage .nd.busy{animation-name:ndbusyd}
 #endn .rep button{min-height:26px;padding:0 10px}
 #endn .btns{margin:0;padding:14px 20px 16px;justify-content:flex-end}
 #endn .btns .okb{min-width:72px}
+
+/* ===== 30 Nov 19:40 (OPEN-85): a breakpoint kept out of a class generated at runtime, under the breakpoint in Preparation ===== */
+.list li .skip{display:block;margin:3px 0 0 18px;padding:1px 0 1px 8px;border-left:2px solid var(--line2);font-size:var(--f-small);color:var(--muted)}
+.list li .skip .m{font:var(--f-small) var(--mono);color:var(--text)}
+.list li .skip .tag{margin-left:4px}
+
+/* ===== 30 Nov 22:30: All tool calls, the latest row (live only): the running call glows and its badge blinks; idle, the newest row stays highlighted ===== */
+#tcb tr.live td{animation:tclive 1.6s ease-in-out infinite;animation-delay:var(--ph16,0ms)}
+#tcb tr.live td:first-child{box-shadow:inset 4px 0 0 var(--warn)}
+#tcb tr.live .st.run{animation:tcblink 1.6s ease-in-out infinite;animation-delay:var(--ph16,0ms)}
+@keyframes tclive{0%,100%{background:color-mix(in srgb,var(--warn) 6%,var(--panel))}50%{background:color-mix(in srgb,var(--warn) 22%,var(--panel))}}
+@keyframes tcblink{50%{opacity:.35}}
+#tcb tr.last td{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+#tcb tr.last td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+body.still #tcb tr.live td,body.still #tcb tr.live .st.run{animation:none}
+body.still #tcb tr.live td{background:color-mix(in srgb,var(--warn) 14%,var(--panel))}
+
+/* ===== 1 Dec 01:14 (Ayan; mockup call-log-height-mockup.html) ===== */
+/* call log: at most 440 px (about 5 entries with their hop lines) with its own scroll bar; "Show all": full length */
+.rcol #p1log #logsc{max-height:440px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+.rcol #ad .p1r.lgall #p1log #logsc{max-height:none!important;overflow:visible!important}

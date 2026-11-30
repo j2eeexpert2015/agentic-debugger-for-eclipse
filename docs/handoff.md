@@ -34,8 +34,8 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (30 Nov, activity-app-24): unit tests report 82, mcp-server 40, testing 23, eclipse-plugin 132; UI tests 10;
-  `RegressionSuite` 27, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
+- Expected (1 Dec, spring-proxy-and-latest-row-4): unit tests report 85, mcp-server 42, testing 23, eclipse-plugin 135; UI tests
+  10; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
 
@@ -313,7 +313,63 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
-`readme-install-1.zip` (30 Nov 18:20, docs only, no build or test change): README **Install** split into *Online* and
+`spring-proxy-and-latest-row-4.zip` (1 Dec 02:05, same branch, replaces -3): Ayan's run with Claude 01:57
+(`DebuggingDemoApplication-v1.html`): no dialog, stops at `ConfirmationService:33`, the 440 px call log in place. Two
+skips were reported: `ConfirmationService$$SpringCGLIB$$0` and the class Java makes at runtime for a lambda of
+`ConfirmationService` (`...ConfirmationService$$Lambda.0x0000000091a8eef8`; also correctly kept out: it has no line
+numbers, the lambda's code is in `ConfirmationService` itself). The report showed that one as only `0x0000000091a8eef8`:
+`SessionReport.withSkipped` cut the name at the last dot. Now it cuts the real class's package (`ConfirmationService$$Lambda.0x...`).
+Test SR-U20.
+
+`spring-proxy-and-latest-row-3.zip` (1 Dec 01:20, same branch, replaces -2): -2's `RegressionSuite` 28/28 green
+(00:54); Ayan's order-confirmation run with Claude: no dialog, first pause `ConfirmationService:35`. He found the Call log
+showed only 2 or 3 entries (220 px, no scroll bar of its own, since 30 Nov 16:00). Now (mockup `call-log-height-mockup.html`,
+Ayan OK 01:14): at most 440 px with its own scroll bar; it follows the newest entry while the reader is at the bottom,
+stays where the reader scrolled otherwise, keeps the current entry in view in a replay (existing code in `draw()`);
+"Show all" opens it to full length. `activity-app.js` `lgFit` no longer cuts a window of whole entries (`LG_MAX`
+removed); `activity-app.css` (end) the 440 px rule. Test AA-U8. The Debugging timeline is unchanged.
+
+`spring-proxy-and-latest-row-2.zip` (1 Dec, on main after #4, branch `work/spring-proxy-breakpoints`, replaces -1): Ayan's
+run of -1 00:39 (fresh test workspace): unit and UI green, `RegressionSuite` 23 of 28. All five failures were starts of
+`OrdersApplication`: "The bean 'fixtureClock' ... could not be registered. A bean with that name has already been
+defined ... overriding is disabled". Cause: the class `FixtureClock` is itself a bean named `fixtureClock`, and its
+`@Bean` method was also named `fixtureClock`, so Spring saw two beans with one name and the application did not start
+(it was not a second copy on the classpath). Fix: the method is now `orderClock()`; test and docs follow.
+
+`spring-proxy-and-latest-row-1.zip` (30 Nov 22:55, one branch `work/spring-proxy-breakpoints`, one PR; replaces
+`breakpoint-filter-3` + `latest-row-1`, whose separate use failed to compile 22:31 because `-3` was not applied):
+All tool calls marks the latest row, live only (Ayan 19:20; mockup `all-tool-calls-latest-row-mockup.html`, OK 22:26).
+`activity-app.js` `calls()`: class `live` on the running call, `last` on the newest row when nothing runs; neither in a
+report, a finished investigation or a replay. `activity-app.css` (end): the `live` row glows and its RUNNING badge
+blinks every 1.6 s (same clock phase as the other live markers), `last` is a steady light-blue row with a blue edge;
+"Animation" unticked stops the glow. Test AA-U7.
+
+Before that: `breakpoint-filter-3.zip` (30 Nov 22:30, on main after #4 `Clarify online and offline installation`, branch
+`work/spring-proxy-breakpoints`): -2's run 22:09: unit and UI green, `RegressionSuite` 27 of 28; only the new test
+failed ("No reply named the generated class ... []"): Spring 6.2.4+ makes no CGLIB subclass for a `@Configuration`
+without `@Bean` methods, so `OrdersApplication` never had one. New test-fixture class `FixtureClock` (`@Configuration`
++ `@Bean Clock`, Ayan OK 22:20 to change `examples/` for this); the test now stops in `FixtureClock.orderClock`
+while Spring starts, resumes, waits for Tomcat and checks the skip in every reply (also `SET_BREAKPOINT`,
+`START_JAVA_APPLICATION`, `WAIT_FOR_STOP`).
+
+`breakpoint-filter-2.zip` (30 Nov 21:50): Ayan's run of -1 21:33: unit tests all green (83/41/135/23), UI-06a..e
+"Connection refused" (5 errors). Cause: the filter was registered in `earlyStartup`, which loaded Eclipse's Java debugger
+before the bridge job was scheduled, so the bridge started later; and UI-06 read the token file left in
+`target/home` by an earlier run and connected before the bridge was up. Fix: registration moved into the startup job,
+right after the bridge starts; `AgentActivityUiTest.token()` now waits until the bridge's port answers.
+
+`breakpoint-filter-1.zip` (30 Nov 19:50, OPEN-85, includes `readme-install-1`; not built or run here): the agent's
+breakpoints are kept out of classes generated at runtime (Spring proxies such as `ConfirmationService$$SpringCGLIB$$0`),
+which have no line numbers and made Eclipse open its modal "Unable to install breakpoint" dialog, holding up the debugger
+(order-confirmation run v2 hung 18 min). New `debug/GeneratedClassBreakpointFilter` (JDT breakpoint listener, registered
+in `AgentDebugStartup`) and `bridge/GeneratedClassSkips` (name rule, pending skips, the note added by `BridgeDispatcher`
+to the next reply of an agent command). `SessionReport.withSkipped` writes one reader line (`ReportEvent.SKIPPED_GENERATED`);
+`activity-app.js` shows it under the breakpoints in Preparation and under the call in All tool calls (`skipsOf`,
+`skipNote`; style `.list li .skip`). Tests GS-U1..U3, SR-U19, AA-U6, debugger test
+`SpringBootStartupTests#generatedSubclassSkipped`. Not in it yet: the glowing running row in All tool calls (Ayan 19:20;
+mockup first).
+
+Before that: `readme-install-1.zip` (30 Nov 18:20, docs only, no build or test change): README **Install** split into *Online* and
 *Offline* (zip from Releases → Add → Archive; no Check for Updates for a zip install; certutil check), the trust step
 spelled out (Trust Selected), Updating names both ways, two Troubleshooting rows (update site blocked; *Source code
 (zip)* picked). `docs/install-from-github-releases.md`: release names `v1.0.0-build.N` (was `-preview.N`), zip updates

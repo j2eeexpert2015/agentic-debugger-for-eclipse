@@ -75,7 +75,7 @@ Or right-click `RegressionSuite` or any test class in the IDE, Run As, JUnit Tes
 | `ExecutionControlTests` (execution-control) | 4 | Step into/return/over, step filters, pause, restart | regression |
 | `StopsAndVariablesTests` (stops-and-variables) | 4 | What the agent sees when the program stops or ends, nested objects, program output | regression |
 | `SpringBootHttpTests` (spring-boot-http) | 2 | A real HTTP request: wrong quote value found, validation error 400 | regression |
-| `SpringBootStartupTests` (spring-boot-startup) | 2 | An application that fails to start, or whose port is taken: failure seen, JVM gone | regression |
+| `SpringBootStartupTests` (spring-boot-startup) | 3 | An application that fails to start, or whose port is taken: failure seen, JVM gone; an agent breakpoint in a class Spring subclasses at runtime: no dialog, the app starts, the skip is reported (OPEN-85) | regression |
 | `InvestigationIsolationTests` (investigation-isolation) | 2 | One investigation never stops or changes another one's program | regression |
 | `AbandonedSessionCleanupTests` (abandoned-session-cleanup) | 5 | Investigations an agent left open are cleaned up | extended |
 | `AgentEclipseConnectionTests` (agent-eclipse-connection) | 4 | The agent's connection to Eclipse (bridge): slow command, busy, parallel requests, wrong token | extended |
