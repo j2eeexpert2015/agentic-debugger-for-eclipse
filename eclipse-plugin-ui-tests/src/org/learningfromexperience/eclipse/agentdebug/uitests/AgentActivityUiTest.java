@@ -1,0 +1,238 @@
+package org.learningfromexperience.eclipse.agentdebug.uitests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.eclipse.swt.browser.Browser;
+import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
+import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
+import org.eclipse.swtbot.swt.finder.matchers.WidgetMatcherFactory;
+import org.eclipse.swtbot.swt.finder.utils.SWTBotPreferences;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+
+/**
+ * UI-06 (Ayan 30 Nov 2026: "simulate this kind of scenario so that it handles properly, and also the scenarios where
+ * this does not happen"): real recorded runs played into the real Agent Activity window, event by event, the way the
+ * MCP server sends them ({@code AUTH <token> ACTIVITY_EVENT <base64url>} on this Eclipse's bridge port). After every
+ * event the page is drawn again and must not fail; at the end the finished page is checked and every replay step is
+ * shown once.
+ * <p>Two runs broke the page before activity-app-20 (Spring Boot 30 Nov 03:36: a wait that ended without a pause, two
+ * variable reads in parallel; the same run with "Program ended"): the window froze and the report's replay stopped at
+ * 0:00. Three runs always worked and must keep working (plain Java, four pauses, one pause). The event files are the
+ * ones the report module's ActivityRunsTest plays into the store alone.
+ * <p>The plugin exports no packages, so the test goes through the bridge, like the MCP server, and reads the page
+ * through the browser's script, like a user reads the window.
+ *
+ * @author Ayan Dutta
+ */
+@TestMethodOrder(MethodOrderer.MethodName.class)
+public class AgentActivityUiTest {
+
+    private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("AGENTDEBUG_PORT", "8765"));
+    private static final long WAIT_MS = 30_000;
+    private static final String NO_BROWSER = "no embedded browser";
+    private static SWTWorkbenchBot bot;
+
+    // The checks the page runs; the same text is used by the browser check outside Eclipse (docs/handoff.md, -21).
+    // JS-CHECK-BEGIN
+    /** After an event: draws the page at its current moment; "ok <id> <steps> <running> <outcome>" or the error. */
+    static final String CHECK_JS = "try{if(!window.M||M.none)return 'none';"
+            + "var r=0;for(var i=0;i<M.steps.length;i++)if(M.steps[i].status==='RUNNING')r++;"
+            + "draw(nowT());return 'ok '+M.id+' '+M.steps.length+' '+r+' '+(M.outcome||'-');"
+            + "}catch(e){return 'error '+e+' '+(e&&e.stack?e.stack:'');}";
+    /** At the end: what is shown, then every replay step and back; "chip|calls|steps|fin|rows|chipAfter|said" or the error. */
+    static final String FINAL_JS = "try{var q=function(s){return document.querySelectorAll(s).length;};"
+            + "var chip=document.querySelector('.nowbar .chip'),c=chip?chip.innerText.trim():'';"
+            + "var calls=q('#tcb tr'),fin=!!document.getElementById('fin'),R=rplRows();"
+            + "for(var i=0;i<R.length;i++)rplShow(i);rplExit();"
+            + "var after=document.querySelector('.nowbar .chip');"
+            + "var w=0,x=0,L=document.querySelectorAll('#dbg .conn');for(var j=0;j<L.length;j++){var t=L[j].innerText;"
+            + "if(t.indexOf('no breakpoint reached')>=0)w++;if(t.indexOf('Program ended')>=0)x++;}"
+            + "var says='wait='+w+' ended='+x;"
+            + "return [c,calls,M.steps.length,fin,R.length,after?after.innerText.trim():'',says].join('|');"
+            + "}catch(e){return 'error '+e+' '+(e&&e.stack?e.stack:'');}";
+    // JS-CHECK-END
+
+    @BeforeAll
+    public static void start() {
+        SWTBotPreferences.TIMEOUT = 60_000;
+        bot = new SWTWorkbenchBot();
+    }
+
+    /** UI-06a: plain Java, one pause, calls one at a time (always worked). */
+    @Test
+    public void ui06aJavaOnePause() throws Exception {
+        assertEquals("wait=0 ended=1", play("java-orderbatch"), "no wait without a pause; the program ends once, at the cleanup");
+    }
+
+    /** UI-06b: Spring Boot, four pauses in three classes (always worked). */
+    @Test
+    public void ui06bSpringFourPauses() throws Exception {
+        assertEquals("wait=0 ended=1", play("spring-four-pauses"), "no wait without a pause; the program ends once, at the cleanup");
+    }
+
+    /** UI-06c: Spring Boot, one pause (always worked). */
+    @Test
+    public void ui06cSpringOnePause() throws Exception {
+        assertEquals("wait=0 ended=1", play("spring-one-pause"), "no wait without a pause; the program ends once, at the cleanup");
+    }
+
+    /** UI-06d: a wait that ends without a pause, then two reads in parallel (froze the window before -20). */
+    @Test
+    public void ui06dWaitWithoutPauseAndParallelReads() throws Exception {
+        assertEquals("wait=1 ended=1", play("spring-parallel-and-timeout"), "the wait without a pause is shown once, not as the end");
+    }
+
+    /** UI-06e: the same, but the wait ends with "Program ended" (froze the window before -20). */
+    @Test
+    public void ui06eWaitEndsProgramEnded() throws Exception {
+        assertEquals("wait=0 ended=2", play("spring-wait-ends-program-ended"), "the program ends during the wait, and again at the cleanup");
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** Plays one run into Eclipse and checks the page after every event and at the end. Returns what the page says. */
+    private static String play(String name) throws Exception {
+        Run run = Run.load(name);
+        String token = token();
+        int started = 0, recorded = 0;
+        for (int k = 0; k < run.events.size(); k++) {
+            String event = run.events.get(k);
+            String type = type(event);
+            assertEquals("{\"status\":\"success\"}", send(token, event), name + " event " + k + " (" + type + ")");
+            if (type.equals("stepStarted")) started++;
+            if (type.equals("stepRecorded")) recorded++;
+            boolean finished = type.equals("investigationFinished");
+            // Each started call is one step; a result ends one running step; the finish ends the rest.
+            String expected = "ok " + run.id + " " + started + " " + (finished ? 0 : started - recorded) + " "
+                    + (finished ? run.outcome : "-");
+            String shown = until(expected, name + " after event " + k + " (" + type + ")");
+            assertEquals(expected, shown);
+        }
+        String[] end = page(FINAL_JS).split("\\|", -1);
+        assertTrue(end.length == 7, name + ": " + String.join("|", end));
+        assertEquals(run.outcome, end[0], name + ": status at the top");
+        assertEquals(String.valueOf(run.calls), end[1], name + ": one row per call in All tool calls");
+        assertEquals(String.valueOf(run.calls), end[2], name + ": steps");
+        assertEquals("true", end[3], name + ": the Conclusion card");
+        assertTrue(Integer.parseInt(end[4]) >= run.calls, name + ": replay steps " + end[4]);
+        assertEquals(run.outcome, end[5], name + ": after the replay, back at the finish");
+        return end[6];
+    }
+
+    /** Polls the page until it shows the expected state; fails with the page's error or last state. */
+    private static String until(String expected, String what) throws InterruptedException {
+        long deadline = System.currentTimeMillis() + WAIT_MS;
+        String last = "";
+        while (System.currentTimeMillis() < deadline) {
+            last = page(CHECK_JS);
+            if (last.startsWith("error")) fail(what + ": the page failed: " + last);
+            if (last.equals(expected)) return last;
+            // Agent Activity shows plain text where the system has no embedded browser (seen on Linux without WebKitGTK)
+            if (last.equals(NO_BROWSER) && System.currentTimeMillis() > deadline - WAIT_MS / 2)
+                Assumptions.abort("Agent Activity has no embedded browser on this system: nothing to draw");
+            Thread.sleep(150);
+        }
+        fail(what + ": expected \"" + expected + "\", the page shows \"" + last + "\"");
+        return last;
+    }
+
+    /** Runs a script in the Agent Activity page (window or view, wherever it is). */
+    private static String page(String script) {
+        return UIThreadRunnable.syncExec(() -> {
+            for (Browser b : browsers()) {
+                if (b.isDisposed()) continue;
+                Object ready;
+                try {
+                    ready = b.evaluate("return typeof adUpdate;");
+                } catch (RuntimeException notYet) {
+                    continue;
+                }
+                if (!"function".equals(ready)) continue;
+                Object result = b.evaluate(script);
+                return String.valueOf(result);
+            }
+            return browsers().isEmpty() ? NO_BROWSER : "no Agent Activity page loaded";
+        });
+    }
+
+    private static List<Browser> browsers() {
+        return bot.getFinder().findControls(WidgetMatcherFactory.widgetOfType(Browser.class));
+    }
+
+    private static String token() throws Exception {
+        Path file = Path.of(System.getProperty("user.home"), ".eclipse-agentdebug",
+                PORT == 8765 ? "bridge.token" : "bridge-" + PORT + ".token");
+        long deadline = System.currentTimeMillis() + 60_000;
+        while (!Files.isRegularFile(file) && System.currentTimeMillis() < deadline) Thread.sleep(250);
+        assertTrue(Files.isRegularFile(file), "the bridge's token: " + file);
+        return Files.readString(file, StandardCharsets.UTF_8).strip();
+    }
+
+    /** One bridge request, one line back, like the MCP server's bridge client. */
+    private static String send(String token, String event) throws IOException {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", PORT), 5_000);
+            socket.setSoTimeout(10_000);
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            out.println("AUTH " + token + " ACTIVITY_EVENT " + event);
+            String reply = in.readLine();
+            return reply == null ? "" : reply.strip();
+        }
+    }
+
+    private static String type(String encoded) {
+        String json = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
+        Matcher m = Pattern.compile("\"type\"\\s*:\\s*\"(\\w+)\"").matcher(json);
+        assertTrue(m.find(), json);
+        return m.group(1);
+    }
+
+    /** One recorded run: its events and what it must give (see the notes at the top of each file). */
+    private record Run(List<String> events, int calls, String outcome, String id) {
+        static Run load(String name) throws IOException {
+            List<String> events = new ArrayList<>();
+            int calls = -1;
+            String outcome = null, id = null;
+            try (InputStream in = AgentActivityUiTest.class.getResourceAsStream("/activity-runs/" + name + ".txt")) {
+                assertNotNull(in, "activity-runs/" + name + ".txt");
+                for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                    line = line.strip();
+                    if (line.startsWith("#expect ")) {
+                        Matcher m = Pattern.compile("calls=(\\d+) pauses=\\d+ outcome=(\\S+) id=(\\S+)").matcher(line);
+                        assertTrue(m.find(), line);
+                        calls = Integer.parseInt(m.group(1));
+                        outcome = m.group(2);
+                        id = m.group(3);
+                    } else if (!line.isEmpty() && !line.startsWith("#")) {
+                        events.add(line);
+                    }
+                }
+            }
+            return new Run(events, calls, outcome, id);
+        }
+    }
+}

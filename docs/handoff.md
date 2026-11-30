@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (28 Nov): unit tests report 64, mcp-server 39, testing 23, eclipse-plugin 127; UI tests 5;
+- Expected (30 Nov, activity-app-21): unit tests report about 81 (70 + AS-U12..14 + AR-U1..3 with 8 cases), mcp-server 39, testing 23, eclipse-plugin 131; UI tests 10;
   `RegressionSuite` 27, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,33 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-app-21.zip` (30 Nov 09:50, replaces -20, includes everything since the CI branch): Ayan: "simulate this
+kind of scenario … and also the scenarios where this does not happen". Five recorded runs as event files (one
+base64url event per line, as the MCP server sends them, plus the steps they must give): `spring-parallel-and-timeout`
+(v2, 03:36), `spring-wait-ends-program-ended` (v2 with "Program ended"), `java-orderbatch`, `spring-four-pauses` (demo
+v1), `spring-one-pause` (v3); in `report/src/test/resources/activity-runs/` and `eclipse-plugin-ui-tests/src/activity-runs/`
+(same files). Report `ActivityRunsTest`: AR-U1 every run gives each call once, in order, with its status and title,
+nothing left running, a start for every step in the model after every event; AR-U2 the wait keeps its own result;
+AR-U3 the parallel reads get their own results. UI test `AgentActivityUiTest` UI-06a..e: the events through the bridge
+(port 21799) into the real Agent Activity page; after each event the page is drawn and must show the right steps and
+running calls; at the end FINISHED, one row per call, the Conclusion, every replay step and back, and the Timeline's
+wait / "Program ended" lines counted. Checked here: AR-U1..U3 8/8 and ActivityStore/App tests pass, and 3 of 8 fail on
+the old store; the UI-06 page scripts run in Chrome on all five runs at two widths pass, and on the old script the two
+crash runs fail at the wait's result (event 14, "reading '0'"); the UI test compiles against stubs only, not run in
+Eclipse here. No product code changed since -20.
+
+`activity-app-20.zip` (30 Nov 04:30, replaces -19, includes `ci-auto-release-1` and everything since the CI branch),
+Ayan's Spring Boot run 03:36 (DebuggingDemoApplication-v2): the page crashed ("reading '0'") on a wait_for_stop that
+ended without a pause (also on "Program ended"), so Agent Activity stayed at 0:31 under FINISHED and the report's replay
+ended at 0:00. `activity-app.js`: a wait without a pause is one Timeline line (with the resume after it); a failed resume
+reads "Resume refused"; a step without a start takes end minus duration; the root-cause mark goes to the last pause
+inside the agent's lines (else the nearest within 15); pill as wide as its text; source keeps relative indentation.
+`ActivityStore`: a result completes the newest running step of the same kind and title, else same kind, else any, in
+place (parallel calls); every step still running is closed at the end (the agent's cleanup as OK). Tests AS-U12..U14.
+Checked here: report tests 62 (+ the 2 classes the local stub cannot run); a harness on 4 real reports (OrderBatch,
+demo v1, Spring v2, v3) + a program-ended variant, report and live, 2 widths, every replay step, popups, folds, theme,
+and 34 live states call by call: no script errors; the old script crashes on v2, program-ended and the live states.
 
 `ci-auto-release-1.zip` (30 Nov 03:10, includes everything since the CI branch): OPEN-83, the simple CI/CD agreed 30 Nov:
 "Windows tests" on every push to a work branch (required check "All Windows tests passed", docs-only skipped),

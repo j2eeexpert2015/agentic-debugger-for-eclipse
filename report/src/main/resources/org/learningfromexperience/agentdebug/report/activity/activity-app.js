@@ -22,7 +22,8 @@ function build(m){
   (m.steps||[]).forEach(function(s,i){
     var lines=[].concat.apply([],(s.details||[]).map(function(l){return String(l).split('\n');})),k=lines.indexOf(TECH),reader=k<0?lines:lines.slice(0,k),tech=k<0?[]:lines.slice(k+1),args={};
     tech.forEach(function(l){var x=l.match(/^(\w+): ([\s\S]*)$/);if(x)args[x[1]]=x[2];});
-    var o={n:i+1,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:s.start?s.start-T0:0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
+    var st0=s.start?s.start:(s.end?s.end-Math.max(0,s.ms||0):T0);   // no start recorded: from its end and duration
+    var o={n:i+1,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:st0-T0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
       tool:args.Tool||'',args:args,reader:reader};
     if(o.end!=null&&o.end<o.start)o.end=o.start;
     if(s.kind==='STOP'&&/^Paused/.test(o.title)){
@@ -113,10 +114,11 @@ function nowLine(st){
 var CC=[["#2563eb","#dbeafe","#1e3a8a"],["#db2777","#fce7f3","#831843"],["#d97706","#fef3c7","#78350f"],["#0d9488","#ccfbf1","#134e4a"],["#16a34a","#dcfce7","#14532d"],["#ea580c","#ffedd5","#7c2d12"],["#4f46e5","#e0e7ff","#312e81"]];
 function lanesOf(P){var L=[];P.forEach(function(p){if(L.indexOf(p.cls)<0)L.push(p.cls);});return L;}
 function colour(i){var c=CC[i%CC.length];return '--cc:'+c[0]+';--ct:'+c[1]+';--cd:'+c[2]+';--ck:'+c[0]+'33';}
-function laneColour(st,cls){return colour(lanesOf(st.pauses).indexOf(cls));}
+function laneColour(st,cls){return colour(Math.max(0,lanesOf(st.pauses).indexOf(cls)));}
 function rootIdx(st){if(!st.fin)return -1;var r=an().rootCause;if(!r||!r.file)return -1;
-  var cls=String(r.file).split(/[\/\\]/).pop().replace(/\.java$/,''),ln=parseInt(String(r.lines),10),P=st.pauses,best=-1;
-  P.forEach(function(p,i){if(p.cls===cls&&p.line===ln)best=i;});if(best>=0||isNaN(ln))return best;
+  var cls=String(r.file).split(/[\/\\]/).pop().replace(/\.java$/,''),m=String(r.lines).match(/(\d+)(?:\s*-\s*(\d+))?/),P=st.pauses,best=-1;
+  if(!m)return -1;var ln=+m[1],hi=m[2]?+m[2]:ln;
+  P.forEach(function(p,i){if(p.cls===cls&&p.line>=ln&&p.line<=hi)best=i;});if(best>=0)return best;   // the last pause inside the named lines
   P.forEach(function(p,i){var d=Math.abs(p.line-ln);if(p.cls===cls&&d<=15&&(best<0||d<Math.abs(P[best].line-ln)))best=i;});return best;}
 function isRoot(st,p){var i=rootIdx(st);return i>=0&&st.pauses[i]===p;}
 function rootLine(){var r=an().rootCause;return r&&r.lines?String(r.lines):'';}
@@ -168,7 +170,8 @@ function map(st){
     sv+='<g class="box'+(cur?' cur':'')+(root?' root':'')+(openId==='p'+i?' sel':'')+'" style="'+laneColour(st,p.cls)+'" data-o="p'+i+'" onclick="openD(\'p'+i+'\')"><rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="6"/>'
       +'<text class="n" x="'+(cx-bw/2+7)+'" y="'+(y+13)+'">'+(i<9?'0':'')+(i+1)+'</text><text class="l" x="'+(cx+bw/2-7)+'" y="'+(y+13)+'" text-anchor="end">line '+p.line+'</text>'
       +'<text class="m" x="'+(cx-bw/2+7)+'" y="'+(y+28)+'">'+esc(p.method)+'()</text></g>';
-    if(root)sv+='<g class="pill"><rect x="'+(cx-bw/2)+'" y="'+(y+bh+4)+'" width="'+bw+'" height="15" rx="7"/><text x="'+cx+'" y="'+(y+bh+15)+'" text-anchor="middle">ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' &#183; LINE '+esc(rootLine()):' &#183; AGENT')+'</text></g>';});
+    if(root){var pt='ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' \u00b7 LINE '+rootLine():' \u00b7 AGENT'),pw=Math.max(bw,pt.length*6.6+16);
+      sv+='<g class="pill"><rect x="'+(cx-pw/2)+'" y="'+(y+bh+4)+'" width="'+pw+'" height="15" rx="7"/><text x="'+cx+'" y="'+(y+bh+15)+'" text-anchor="middle">'+esc(pt)+'</text></g>';}});
   if(tail){var l=P[P.length-1],lx=x(l.cls),ly=y0+(P.length-1)*dy+bh;sv+='<path class="tail" d="M'+lx+' '+ly+'V'+(ly+28)+'"/><text class="tl" x="'+(lx+8)+'" y="'+(ly+22)+'">running…</text>';}
   var leg='',names={entry:['#e11d48','first pause'],ret:['#7c3aed','back in the caller'],call:['#0891b2','a call'],step:['#16a34a','same method'],next:['#94a3b8','next pause']};
   Object.keys(kinds).forEach(function(k){leg+='<span style="color:'+names[k][0]+'"><i></i>'+names[k][1]+'</span>';});
@@ -209,6 +212,11 @@ function card(st){
   stops.forEach(function(w,i){
     if(w.start>st.T)return;
     if(!st.done(w)){h+='<div class="conn live" id="w'+i+'"><span class="spin"></span><b>Program running</b> &#183; waiting for '+(i?'the next':'the first')+' pause &#183; '+dur(st.T-w.start)+'</div>';curKey='w'+i;return;}
+    // A wait that ended without a pause (the agent's timeout ran out, or the program ended): one line, no block.
+    if(!w.cls){h+='<div class="conn">'+(w.ended?'&#9632; <b>Program ended</b>':'Waited <b>'+dur(w.ms)+'</b> &#183; no breakpoint reached (the program was still running)')+'</div>';
+      var k2=S.indexOf(w)+1;while(k2<S.length&&S[k2].kind==='INSPECT')k2++;var r2=S[k2];
+      if(r2&&r2.kind==='STEP'&&r2.start<=st.T)h+='<div class="conn">'+(st.done(r2)?(r2.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r2.args.purpose?' &#183; '+esc(r2.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
+      return;}
     var p=w,pi=P.indexOf(p),isCur=st.program==='paused'&&pi===P.length-1&&!st.fin;
     var ranFrom=null;for(var q=S.indexOf(p)-1;q>=0;q--){var sq=S[q];if((sq.kind==='LAUNCH'||sq.kind==='STEP')&&sq.end!=null){ranFrom=sq.end;break;}if(sq.kind==='STOP'&&sq.cls)break;}
     var ran=ranFrom!=null?Math.max(0,p.end-ranFrom):p.ms;
@@ -227,7 +235,7 @@ function card(st){
       +'<h3>Variables <span class="tag obs">OBSERVED</span></h3><table class="v"><tr><th>Name</th><th>Type</th><th>Value</th></tr>'+p.vars.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join('')+'</table>'
       +inspections(st,p)+callList(st,[p].concat(ins))};
     if(isCur)curKey='p'+pi;
-    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?'&#9654; <b>Resumed</b>':'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
+    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?(r.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
       if(i===stops.length-1&&st.done(r)&&!st.fin){h+='<div class="conn live" id="after"><span class="spin"></span><b>Program running</b> &#183; the agent has not asked to wait for another pause &#183; '+dur(st.T-r.end)+'</div>';curKey='after';}}
   });
   if(st.fin){curKey='fin';var a=an(),oc=D.outcome,fin='';
@@ -242,7 +250,8 @@ function card(st){
        +'<span class="k">recorded</span><span>'+(seenAt.length?seenAt.map(function(x){return esc(x[1]+' = '+x[2])+' at pause '+(x[0]+1);}).join('; ')+' <span class="tag obs">OBSERVED</span>':'not read at any pause')+'</span>'
        +(tv.actual!=null?'<span class="k">wrong value</span><span>'+esc(tv.actual)+' &#8212; '+(wrongSeen.length?'seen at pause '+(wrongSeen[0][0]+1)+' <span class="tag obs">OBSERVED</span>':'not seen at any pause; this is the agent&#39;s reading')+'</span>':'')+'</div>';}
     var rc=a.rootCause;if(rc&&(rc.explanation||rc.file))fin+='<h3>Root cause <span class="tag agent">AGENT</span></h3><div class="prose">'+il(rc.explanation||'')+'</div>';
-    var src=a.source;if(src&&src.lines&&src.lines.length)fin+='<div class="sub" style="margin-top:4px">'+esc(String(src.path||'').split('/').pop())+' <span class="tag obs">SOURCE READ BY THE TOOL</span></div><div class="src">'+src.lines.map(function(l,j){var n=(src.from||1)+j;return '<div class="'+(n>=src.highlightFrom&&n<=src.highlightTo?'hl':'')+'"><span class="ln">'+n+'</span>'+esc(String(l).replace(/^ {8}/,''))+'</div>';}).join('')+'</div>';
+    var src=a.source;if(src&&src.lines&&src.lines.length)fin+='<div class="sub" style="margin-top:4px">'+esc(String(src.path||'').split('/').pop())+' <span class="tag obs">SOURCE READ BY THE TOOL</span></div><div class="src">'+(function(){var L=src.lines.map(function(l){return String(l).replace(/\t/g,'    ');}),ind=L.filter(function(l){return l.trim();}).reduce(function(m,l){return Math.min(m,l.match(/^ */)[0].length);},99);
+      return L.map(function(l,j){var n=(src.from||1)+j;return '<div class="'+(n>=src.highlightFrom&&n<=src.highlightTo?'hl':'')+'"><span class="ln">'+n+'</span>'+esc(l.slice(Math.min(ind,l.match(/^ */)[0].length)))+'</div>';}).join('');})()+'</div>';
     else if(a.sourceNote)fin+='<div class="sub">'+esc(a.sourceNote)+'</div>';
     if(a.fix)fin+='<h3>Suggested fix (not applied)</h3><div class="prose">'+il(a.fix)+'</div>';
     if(a.notObserved&&a.notObserved.length)fin+='<h3>Not observed</h3><div class="prose">'+il([].concat(a.notObserved).join(' '))+'</div>';

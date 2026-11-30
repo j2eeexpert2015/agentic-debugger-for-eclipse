@@ -355,17 +355,37 @@ public final class ActivityStore {
         }
 
         /**
-         * A finished step replaces the last running one (tool calls of one agent arrive one at a time); without a
-         * running step (its start was missed) it is added. The start time of the running step is kept.
+         * A finished step replaces its running step, in place, keeping its start time. Which one: the newest running
+         * step of the same kind and title (most tools use the same title at start and end), else of the same kind
+         * (waits and launches are titled differently once done: "Waiting for the program to pause" becomes "Paused
+         * at ..."), else the newest running step. An agent may run calls in parallel (seen 30 Nov: two
+         * expand_frame_variable calls at once), so the running step is not always the last one; one call at a time
+         * behaves exactly as before. Without any running step (its start was missed) the result is added.
          */
         void finishRunning(Step done) {
-            Step last = steps.peekLast();
-            if (last != null && last.running()) {
-                steps.removeLast();
-                done = new Step(done.kind(), done.title(), done.status(), done.details(), done.durationMs(),
-                        last.startedAt(), done.finishedAt());
+            List<Step> list = new ArrayList<>(steps);
+            int match = newestRunning(list, done.kind(), done.title());
+            if (match < 0) match = newestRunning(list, done.kind(), null);
+            if (match < 0) match = newestRunning(list, null, null);
+            if (match < 0) {
+                add(done);
+                return;
             }
-            add(done);
+            Step running = list.get(match);
+            list.set(match, new Step(done.kind(), done.title(), done.status(), done.details(), done.durationMs(),
+                    running.startedAt(), done.finishedAt()));
+            steps.clear();
+            steps.addAll(list);
+        }
+
+        /** Index of the newest running step, of that kind and title when given; -1 when there is none. */
+        private static int newestRunning(List<Step> list, String kind, String title) {
+            for (int i = list.size() - 1; i >= 0; i--) {
+                Step s = list.get(i);
+                if (s.running() && (kind == null || kind.equals(s.kind())) && (title == null || title.equals(s.title())))
+                    return i;
+            }
+            return -1;
         }
 
         /**
@@ -375,16 +395,17 @@ public final class ActivityStore {
          * becomes UNKNOWN. A cleanup the MCP server did by itself is added as a "Cleaned up automatically" step.
          */
         void endRunning(boolean finishedByAgent) {
-            Step last = steps.peekLast();
-            if (last != null && last.running()) {
-                steps.removeLast();
-                if (finishedByAgent && "CLEANUP".equals(last.kind())) {
-                    add(new Step(last.kind(), FINISH_TITLE, "OK", cleanup, millisBetween(last.startedAt(), finishedAt),
-                            last.startedAt(), finishedAt));
-                } else {
-                    add(new Step(last.kind(), last.title(), "UNKNOWN", last.details(), -1, last.startedAt(), finishedAt));
-                }
+            // Every step still running is closed, also one before the last (calls run in parallel), in place.
+            List<Step> list = new ArrayList<>(steps);
+            for (int i = 0; i < list.size(); i++) {
+                Step s = list.get(i);
+                if (!s.running()) continue;
+                list.set(i, finishedByAgent && "CLEANUP".equals(s.kind())
+                        ? new Step(s.kind(), FINISH_TITLE, "OK", cleanup, millisBetween(s.startedAt(), finishedAt), s.startedAt(), finishedAt)
+                        : new Step(s.kind(), s.title(), "UNKNOWN", s.details(), -1, s.startedAt(), finishedAt));
             }
+            steps.clear();
+            steps.addAll(list);
             // Cleaned up by the MCP server itself (the agent never finished): its cleanup lines as a step of their own.
             if (!finishedByAgent && !cleanup.isEmpty())
                 add(new Step("CLEANUP", AUTO_CLEANUP_TITLE, "OK", cleanup, -1, finishedAt, finishedAt));

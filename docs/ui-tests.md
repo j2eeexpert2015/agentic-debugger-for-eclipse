@@ -30,8 +30,8 @@ call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse
   (`eclipse-plugin-ui-tests/target/claude-config`, through `CLAUDE_CONFIG_DIR`), so your `~/.claude.json` is never
   read or changed. UI-05 stops without changing anything if it ever sees an existing `eclipse-debugger` entry, and
   checks that Claude Code wrote into the test folder.
-- Results: `eclipse-plugin-ui-tests/target/surefire-reports/`. The tests are JUnit 5 and run in name order, ui01 to
-  ui05. The manifest allows JUnit 5 only (`[5,6)`): with JUnit 6 also allowed, Tycho found no tests.
+- Results: `eclipse-plugin-ui-tests/target/surefire-reports/`. The tests are JUnit 5 and run in name order within
+  their class: `PreferencesUiTest` ui01 to ui05, `AgentActivityUiTest` ui06a to ui06e. The manifest allows JUnit 5 only (`[5,6)`): with JUnit 6 also allowed, Tycho found no tests.
 
 ## What they check
 
@@ -42,16 +42,17 @@ call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse
 | UI-03 | Claude Code page: "For Claude Code only." and a Setup state (Set up, Not set up, Needs an update, …). |
 | UI-05 | OPEN-71 (incident 28 Nov): Claude Code gets an old-style entry whose Java doesn't exist; the Claude Code page shows "⚠ Needs an update"; **Update** → "✔ Set up"; `claude mcp get eclipse-debugger` then names the launcher (Windows) and says Connected; the entry is removed at the end. Skipped when Claude Code isn't on the PATH. |
 | UI-04 | GitHub Copilot page without Copilot: only "GitHub Copilot isn't installed in this Eclipse." and "Install it from Help → Eclipse Marketplace, then restart Eclipse." |
+| UI-06a-e | Agent Activity (30 Nov): five recorded runs are sent event by event to the test Eclipse's bridge, as the MCP server sends them (`AUTH <token> ACTIVITY_EVENT …`, port 21799). Agent Activity opens by itself; after every event the page is drawn again and must show the right number of steps and running calls without a script error; at the end: FINISHED, one row per call in All tool calls, the Conclusion card, every replay step shown and back at the finish. a-c always worked (plain Java one pause, Spring Boot four pauses, one pause); d-e froze the window before activity-app-20 (a wait that ends without a pause, two reads in parallel; the same with "Program ended"). The runs are in `eclipse-plugin-ui-tests/src/activity-runs/` (the same files as the report module's `ActivityRunsTest`). Skipped where Eclipse has no embedded browser. |
 
 GitHub Copilot is not installed in the test Eclipse, so the Copilot pages are tested in their not-installed case only.
 Whether Claude Code is found depends on the machine (the PATH); UI-01 accepts both.
 
 ## Still manual
 
-Copilot's own dialogs and sign-in; colours, fonts and layout; a real Claude Code or Copilot investigation (the Claude
+Copilot's own dialogs and sign-in; colours, fonts and layout (UI-06 checks that the Agent Activity page draws and what it counts, not how it looks); a real Claude Code or Copilot investigation (the Claude
 end-to-end test in `testing`); the status-bar note; the Set up and Remove buttons.
 
 ## Next
 
-More tests per feature (Agent Activity view, status bar, Set up / Update against a throw-away Claude configuration);
+More tests per feature (status bar, Agent Activity buttons (Open report, Clear), Set up / Update against a throw-away Claude configuration);
 the GitHub pipeline on Windows and, with a virtual screen, Linux (OPEN-54/55).
