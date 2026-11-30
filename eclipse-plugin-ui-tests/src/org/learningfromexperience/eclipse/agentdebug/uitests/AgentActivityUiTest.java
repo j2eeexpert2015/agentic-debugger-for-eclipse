@@ -76,11 +76,12 @@ public class AgentActivityUiTest {
             + "var says='wait='+w+' ended='+x;"
             + "return [c,calls,M.steps.length,fin,R.length,after?after.innerText.trim():'',says].join('|');"
             + "}catch(e){return 'error '+e+' '+(e&&e.stack?e.stack:'');}";
-    /** After the finish (activity-app-23): the end notice's title, how many requests and answers in the call log list their hops (of how many), the first hop lines. */
+    /** After the finish (activity-app-23/24): the end notice's title, how many requests and answers in the call log list their hops (of how many), the first hop lines, the notice's OK button. */
     static final String NOTICE_JS = "try{var h=document.querySelector('#endn h2');"
             + "return (h?h.textContent:'-')+'|'+document.querySelectorAll('#p1log li.c-req .hps,#p1log li.c-res .hps').length"
             + "+'|'+document.querySelectorAll('#p1log li.c-req,#p1log li.c-res').length+'|'"
-            + "+((document.querySelector('#p1log li .hps')||{}).textContent||'');"
+            + "+((document.querySelector('#p1log li .hps')||{}).textContent||'')"
+            + "+'|'+((document.querySelector('#endn .okb')||{}).textContent||'');"
             + "}catch(e){return 'error '+e;}";
     // JS-CHECK-END
 
@@ -150,6 +151,7 @@ public class AgentActivityUiTest {
         assertEquals("Investigation completed", notice[0], name + ": the end notice");
         assertEquals(notice[2], notice[1], name + ": every request and answer in the call log lists its hops");
         assertTrue(notice[3].contains("tools/call begin_debug_investigation"), name + ": first hop: " + notice[3]);
+        assertEquals("OK", notice[4], name + ": the notice's button that closes only the notice says OK");
         page("endClose();return 'ok';");
         assertEquals("-", page(NOTICE_JS).split("\\|", -1)[0], name + ": the notice closes");
         String[] end = page(FINAL_JS).split("\\|", -1);

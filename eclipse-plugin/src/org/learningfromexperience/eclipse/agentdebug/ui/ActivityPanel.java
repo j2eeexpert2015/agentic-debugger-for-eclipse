@@ -188,7 +188,7 @@ final class ActivityPanel {
 
     /**
      * The page's buttons and links: {@code open} (class, line) opens the source at that line, {@code openReport} opens
-     * the HTML report in the system browser, {@code theme} ("dark" or "light") keeps the look the user chose.
+     * the HTML report in the system browser, {@code copyReportPath} copies the report's path, {@code theme} ("dark" or "light") keeps the look the user chose.
      * Returns a short message the page shows for a moment. Runs on the UI thread; never throws.
      */
     private String action(Object[] arguments) {
@@ -214,6 +214,19 @@ final class ActivityPanel {
                     if (!java.nio.file.Files.isRegularFile(java.nio.file.Path.of(current.reportFile())))
                         return "The report file is not there any more";
                     return Program.launch(current.reportFile()) ? "Opening the report" : "Could not open the report";
+                }
+                case "copyReportPath" -> {
+                    // activity-app-24: the end notice's "Copy path" (the page's own clipboard is not reliable in the
+                    // embedded browser).
+                    if (current == null || current.reportFile() == null) return "No report for this investigation";
+                    org.eclipse.swt.dnd.Clipboard clipboard = new org.eclipse.swt.dnd.Clipboard(browser.getDisplay());
+                    try {
+                        clipboard.setContents(new Object[] {current.reportFile()},
+                                new org.eclipse.swt.dnd.Transfer[] {org.eclipse.swt.dnd.TextTransfer.getInstance()});
+                    } finally {
+                        clipboard.dispose();
+                    }
+                    return "Report path copied";
                 }
                 case "stop" -> {
                     // OPEN-62: asked after the click's callback returns (a dialog inside the callback can hang Edge).
