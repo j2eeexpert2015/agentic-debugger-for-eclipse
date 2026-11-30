@@ -22,9 +22,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.eclipse.swt.browser.Browser;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
-import org.eclipse.swtbot.swt.finder.matchers.WidgetMatcherFactory;
 import org.eclipse.swtbot.swt.finder.utils.SWTBotPreferences;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -150,12 +153,13 @@ public class AgentActivityUiTest {
             last = page(CHECK_JS);
             if (last.startsWith("error")) fail(what + ": the page failed: " + last);
             if (last.equals(expected)) return last;
-            // Agent Activity shows plain text where the system has no embedded browser (seen on Linux without WebKitGTK)
-            if (last.equals(NO_BROWSER) && System.currentTimeMillis() > deadline - WAIT_MS / 2)
+            // Skipped only where Agent Activity itself says it has no embedded browser (Linux without WebKitGTK):
+            // its window title then reads "Agent Activity - Text only (no embedded browser: ...)".
+            if (last.equals(NO_BROWSER) && windows().contains("no embedded browser"))
                 Assumptions.abort("Agent Activity has no embedded browser on this system: nothing to draw");
             Thread.sleep(150);
         }
-        fail(what + ": expected \"" + expected + "\", the page shows \"" + last + "\"");
+        fail(what + ": expected \"" + expected + "\", the page shows \"" + last + "\"; windows: " + windows());
         return last;
     }
 
@@ -178,8 +182,32 @@ public class AgentActivityUiTest {
         });
     }
 
+    /**
+     * Every browser in every window, also windows that are not active (Agent Activity opens without taking the
+     * keyboard). SWTBot's finder looks only in the active window: with it UI-06 found no page and was skipped (30 Nov
+     * 10:13, Ayan's first run). Call on the UI thread.
+     */
     private static List<Browser> browsers() {
-        return bot.getFinder().findControls(WidgetMatcherFactory.widgetOfType(Browser.class));
+        List<Browser> found = new ArrayList<>();
+        for (Shell shell : Display.getDefault().getShells()) collect(shell, found);
+        return found;
+    }
+
+    private static void collect(Control control, List<Browser> found) {
+        if (control.isDisposed()) return;
+        if (control instanceof Browser b) found.add(b);
+        if (control instanceof Shell shell) for (Shell child : shell.getShells()) collect(child, found);
+        if (control instanceof Composite c) for (Control child : c.getChildren()) collect(child, found);
+    }
+
+    /** The titles of all windows, to say what was open when no page was found. */
+    private static String windows() {
+        return UIThreadRunnable.syncExec(() -> {
+            List<String> titles = new ArrayList<>();
+            for (Shell shell : Display.getDefault().getShells())
+                if (!shell.isDisposed()) titles.add("\"" + shell.getText() + "\"" + (shell.isVisible() ? "" : " (hidden)"));
+            return String.join(", ", titles);
+        });
     }
 
     private static String token() throws Exception {

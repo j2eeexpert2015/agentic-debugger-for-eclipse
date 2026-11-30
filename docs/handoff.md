@@ -313,6 +313,15 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+`activity-app-22.zip` (30 Nov 10:30, replaces -21, includes everything since the CI branch): Ayan's local round
+10:11-10:20 on -21: report tests 81/81; UI tests 10 run, **UI-06a..e all skipped** (about 15 s each), UI-01..05 pass;
+debugger tests 26/27 (`BreakpointTests.conditionalStopsOnlyOnMatch` stopped at orderId 1000, not 1057; code it
+exercises unchanged since 27/27, to be re-run alone). Cause of the skips: the test looked for the page with SWTBot's
+finder, which searches only the active window, and Agent Activity opens without taking the keyboard; it found no
+browser and took that for "no embedded browser". `AgentActivityUiTest`: browsers are now collected from every
+window (`Display.getShells()`, recursively); it skips only when the Agent Activity title says "no embedded browser",
+otherwise it fails and lists the open windows. Compiled here against stubs; not run in Eclipse.
+
 `activity-app-21.zip` (30 Nov 09:50, replaces -20, includes everything since the CI branch): Ayan: "simulate this
 kind of scenario … and also the scenarios where this does not happen". Five recorded runs as event files (one
 base64url event per line, as the MCP server sends them, plus the steps they must give): `spring-parallel-and-timeout`
