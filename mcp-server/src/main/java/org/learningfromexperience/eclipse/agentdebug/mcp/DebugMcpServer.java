@@ -855,7 +855,7 @@ public class DebugMcpServer {
                 }
 
                 TRACKER.observe(command, response);
-                return response;
+                return BridgeTrace.note(command, response, authenticate);
             }
         }
     }

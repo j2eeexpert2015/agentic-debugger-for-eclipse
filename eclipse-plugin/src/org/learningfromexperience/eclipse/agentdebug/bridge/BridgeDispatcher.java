@@ -196,7 +196,9 @@ public final class BridgeDispatcher implements AutoCloseable {
                 Thread.sleep(testSleep);
                 response = "{\"status\":\"success\",\"slept\":" + testSleep + "}";
             } else {
+                TargetVmUse.reset();
                 response = delegate.apply(command);
+                if (TargetVmUse.take()) response = TargetVmUse.withMark(response);
             }
             if (response == null) response = error("BRIDGE_FAILURE", "Command returned no response");
             outcome = response.contains("\"status\":\"error\"") ? "ERROR" : "OK";

@@ -22,7 +22,8 @@ function build(m){
   (m.steps||[]).forEach(function(s,i){
     var lines=[].concat.apply([],(s.details||[]).map(function(l){return String(l).split('\n');})),k=lines.indexOf(TECH),reader=k<0?lines:lines.slice(0,k),tech=k<0?[]:lines.slice(k+1),args={};
     tech.forEach(function(l){var x=l.match(/^(\w+): ([\s\S]*)$/);if(x)args[x[1]]=x[2];});
-    var o={n:i+1,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:s.start?s.start-T0:0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
+    var st0=s.start?s.start:(s.end?s.end-Math.max(0,s.ms||0):T0);   // no start recorded: from its end and duration
+    var o={n:i+1,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:st0-T0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
       tool:args.Tool||'',args:args,reader:reader};
     if(o.end!=null&&o.end<o.start)o.end=o.start;
     if(s.kind==='STOP'&&/^Paused/.test(o.title)){
@@ -45,13 +46,13 @@ function adToast(text){var t=document.getElementById('toast');if(!t)return false
 function adGo(e,cls,line){if(e){e.preventDefault();e.stopPropagation();}return adCall('open',cls,line);}
 function srcLink(cls,line,label){return M&&M.live?'<a href="#" class="srcl" title="Open in the editor" onclick="return adGo(event,\''+esc(cls).replace(/'/g,'')+'\','+(+line||0)+')">'+esc(label)+'</a>':esc(label);}
 var clearedId=null,lastModel=null;
-function clearView(){if(!M||!M.id)return false;clearedId=M.id;rplStop();RPL.on=false;RPL.i=-1;openId=null;D=null;sheet();draw(0);window.scrollTo(0,0);return false;}
+function clearView(){if(!M||!M.id)return false;endClose();clearedId=M.id;rplStop();RPL.on=false;RPL.i=-1;openId=null;D=null;sheet();draw(0);window.scrollTo(0,0);return false;}
 function showLast(){clearedId=null;var m=lastModel;M=null;if(m)adUpdate(m);return false;}
-function adUpdate(m){lastModel=m;
+function adUpdate(m){lastModel=m;noticeWatch(m);
   if(clearedId&&!m.none&&m.id===clearedId){M=m;D=null;draw(0);return;}   // cleared: wait for the next investigation
   clearedId=null;
   var newId=!M||M.id!==m.id;M=m;D=m.none?null:build(m);
-  if(newId){finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
+  if(newId){endClose();finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
   if(!RPL.on)draw(nowT());}
 
 function il(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
@@ -87,7 +88,7 @@ function state(T){
 }
 // each status its own colour (Ayan 30 Nov 01:20); used for the badge and the border of the status row
 var CHIPC={'STARTED':'#4f46e5','SETTING UP':'#0d9488','STARTING':'#0284c7','WAITING':'#d97706','PAUSED':'#dc2626','RESUMING':'#0891b2',
-  'AGENT WORKING':'#7c3aed','WORKING':'#2563eb','FINISHING':'#65a30d','FINISHED':'#16a34a','STOPPED':'#475569','ENDED':'#c2410c','READY':'#2563eb'};
+  'AGENT WORKING':'#db2777','WORKING':'#2563eb','FINISHING':'#65a30d','FINISHED':'#16a34a','STOPPED':'#475569','ENDED':'#c2410c','READY':'#2563eb'};
 function nowLine(st){
   var bpl=Object.keys(st.bps).join(' or ')||'its breakpoints';
   if(st.fin){var oc=D.outcome;
@@ -113,10 +114,11 @@ function nowLine(st){
 var CC=[["#2563eb","#dbeafe","#1e3a8a"],["#db2777","#fce7f3","#831843"],["#d97706","#fef3c7","#78350f"],["#0d9488","#ccfbf1","#134e4a"],["#16a34a","#dcfce7","#14532d"],["#ea580c","#ffedd5","#7c2d12"],["#4f46e5","#e0e7ff","#312e81"]];
 function lanesOf(P){var L=[];P.forEach(function(p){if(L.indexOf(p.cls)<0)L.push(p.cls);});return L;}
 function colour(i){var c=CC[i%CC.length];return '--cc:'+c[0]+';--ct:'+c[1]+';--cd:'+c[2]+';--ck:'+c[0]+'33';}
-function laneColour(st,cls){return colour(lanesOf(st.pauses).indexOf(cls));}
+function laneColour(st,cls){return colour(Math.max(0,lanesOf(st.pauses).indexOf(cls)));}
 function rootIdx(st){if(!st.fin)return -1;var r=an().rootCause;if(!r||!r.file)return -1;
-  var cls=String(r.file).split(/[\/\\]/).pop().replace(/\.java$/,''),ln=parseInt(String(r.lines),10),P=st.pauses,best=-1;
-  P.forEach(function(p,i){if(p.cls===cls&&p.line===ln)best=i;});if(best>=0||isNaN(ln))return best;
+  var cls=String(r.file).split(/[\/\\]/).pop().replace(/\.java$/,''),m=String(r.lines).match(/(\d+)(?:\s*-\s*(\d+))?/),P=st.pauses,best=-1;
+  if(!m)return -1;var ln=+m[1],hi=m[2]?+m[2]:ln;
+  P.forEach(function(p,i){if(p.cls===cls&&p.line>=ln&&p.line<=hi)best=i;});if(best>=0)return best;   // the last pause inside the named lines
   P.forEach(function(p,i){var d=Math.abs(p.line-ln);if(p.cls===cls&&d<=15&&(best<0||d<Math.abs(P[best].line-ln)))best=i;});return best;}
 function isRoot(st,p){var i=rootIdx(st);return i>=0&&st.pauses[i]===p;}
 function rootLine(){var r=an().rootCause;return r&&r.lines?String(r.lines):'';}
@@ -168,7 +170,8 @@ function map(st){
     sv+='<g class="box'+(cur?' cur':'')+(root?' root':'')+(openId==='p'+i?' sel':'')+'" style="'+laneColour(st,p.cls)+'" data-o="p'+i+'" onclick="openD(\'p'+i+'\')"><rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="6"/>'
       +'<text class="n" x="'+(cx-bw/2+7)+'" y="'+(y+13)+'">'+(i<9?'0':'')+(i+1)+'</text><text class="l" x="'+(cx+bw/2-7)+'" y="'+(y+13)+'" text-anchor="end">line '+p.line+'</text>'
       +'<text class="m" x="'+(cx-bw/2+7)+'" y="'+(y+28)+'">'+esc(p.method)+'()</text></g>';
-    if(root)sv+='<g class="pill"><rect x="'+(cx-bw/2)+'" y="'+(y+bh+4)+'" width="'+bw+'" height="15" rx="7"/><text x="'+cx+'" y="'+(y+bh+15)+'" text-anchor="middle">ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' &#183; LINE '+esc(rootLine()):' &#183; AGENT')+'</text></g>';});
+    if(root){var pt='ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' \u00b7 LINE '+rootLine():' \u00b7 AGENT'),pw=Math.max(bw,pt.length*6.6+16);
+      sv+='<g class="pill"><rect x="'+(cx-pw/2)+'" y="'+(y+bh+4)+'" width="'+pw+'" height="15" rx="7"/><text x="'+cx+'" y="'+(y+bh+15)+'" text-anchor="middle">'+esc(pt)+'</text></g>';}});
   if(tail){var l=P[P.length-1],lx=x(l.cls),ly=y0+(P.length-1)*dy+bh;sv+='<path class="tail" d="M'+lx+' '+ly+'V'+(ly+28)+'"/><text class="tl" x="'+(lx+8)+'" y="'+(ly+22)+'">running…</text>';}
   var leg='',names={entry:['#e11d48','first pause'],ret:['#7c3aed','back in the caller'],call:['#0891b2','a call'],step:['#16a34a','same method'],next:['#94a3b8','next pause']};
   Object.keys(kinds).forEach(function(k){leg+='<span style="color:'+names[k][0]+'"><i></i>'+names[k][1]+'</span>';});
@@ -209,6 +212,11 @@ function card(st){
   stops.forEach(function(w,i){
     if(w.start>st.T)return;
     if(!st.done(w)){h+='<div class="conn live" id="w'+i+'"><span class="spin"></span><b>Program running</b> &#183; waiting for '+(i?'the next':'the first')+' pause &#183; '+dur(st.T-w.start)+'</div>';curKey='w'+i;return;}
+    // A wait that ended without a pause (the agent's timeout ran out, or the program ended): one line, no block.
+    if(!w.cls){h+='<div class="conn">'+(w.ended?'&#9632; <b>Program ended</b>':'Waited <b>'+dur(w.ms)+'</b> &#183; no breakpoint reached (the program was still running)')+'</div>';
+      var k2=S.indexOf(w)+1;while(k2<S.length&&S[k2].kind==='INSPECT')k2++;var r2=S[k2];
+      if(r2&&r2.kind==='STEP'&&r2.start<=st.T)h+='<div class="conn">'+(st.done(r2)?(r2.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r2.args.purpose?' &#183; '+esc(r2.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
+      return;}
     var p=w,pi=P.indexOf(p),isCur=st.program==='paused'&&pi===P.length-1&&!st.fin;
     var ranFrom=null;for(var q=S.indexOf(p)-1;q>=0;q--){var sq=S[q];if((sq.kind==='LAUNCH'||sq.kind==='STEP')&&sq.end!=null){ranFrom=sq.end;break;}if(sq.kind==='STOP'&&sq.cls)break;}
     var ran=ranFrom!=null?Math.max(0,p.end-ranFrom):p.ms;
@@ -227,7 +235,7 @@ function card(st){
       +'<h3>Variables <span class="tag obs">OBSERVED</span></h3><table class="v"><tr><th>Name</th><th>Type</th><th>Value</th></tr>'+p.vars.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join('')+'</table>'
       +inspections(st,p)+callList(st,[p].concat(ins))};
     if(isCur)curKey='p'+pi;
-    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?'&#9654; <b>Resumed</b>':'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
+    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?(r.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
       if(i===stops.length-1&&st.done(r)&&!st.fin){h+='<div class="conn live" id="after"><span class="spin"></span><b>Program running</b> &#183; the agent has not asked to wait for another pause &#183; '+dur(st.T-r.end)+'</div>';curKey='after';}}
   });
   if(st.fin){curKey='fin';var a=an(),oc=D.outcome,fin='';
@@ -242,7 +250,8 @@ function card(st){
        +'<span class="k">recorded</span><span>'+(seenAt.length?seenAt.map(function(x){return esc(x[1]+' = '+x[2])+' at pause '+(x[0]+1);}).join('; ')+' <span class="tag obs">OBSERVED</span>':'not read at any pause')+'</span>'
        +(tv.actual!=null?'<span class="k">wrong value</span><span>'+esc(tv.actual)+' &#8212; '+(wrongSeen.length?'seen at pause '+(wrongSeen[0][0]+1)+' <span class="tag obs">OBSERVED</span>':'not seen at any pause; this is the agent&#39;s reading')+'</span>':'')+'</div>';}
     var rc=a.rootCause;if(rc&&(rc.explanation||rc.file))fin+='<h3>Root cause <span class="tag agent">AGENT</span></h3><div class="prose">'+il(rc.explanation||'')+'</div>';
-    var src=a.source;if(src&&src.lines&&src.lines.length)fin+='<div class="sub" style="margin-top:4px">'+esc(String(src.path||'').split('/').pop())+' <span class="tag obs">SOURCE READ BY THE TOOL</span></div><div class="src">'+src.lines.map(function(l,j){var n=(src.from||1)+j;return '<div class="'+(n>=src.highlightFrom&&n<=src.highlightTo?'hl':'')+'"><span class="ln">'+n+'</span>'+esc(String(l).replace(/^ {8}/,''))+'</div>';}).join('')+'</div>';
+    var src=a.source;if(src&&src.lines&&src.lines.length)fin+='<div class="sub" style="margin-top:4px">'+esc(String(src.path||'').split('/').pop())+' <span class="tag obs">SOURCE READ BY THE TOOL</span></div><div class="src">'+(function(){var L=src.lines.map(function(l){return String(l).replace(/\t/g,'    ');}),ind=L.filter(function(l){return l.trim();}).reduce(function(m,l){return Math.min(m,l.match(/^ */)[0].length);},99);
+      return L.map(function(l,j){var n=(src.from||1)+j;return '<div class="'+(n>=src.highlightFrom&&n<=src.highlightTo?'hl':'')+'"><span class="ln">'+n+'</span>'+esc(l.slice(Math.min(ind,l.match(/^ */)[0].length)))+'</div>';}).join('');})()+'</div>';
     else if(a.sourceNote)fin+='<div class="sub">'+esc(a.sourceNote)+'</div>';
     if(a.fix)fin+='<h3>Suggested fix (not applied)</h3><div class="prose">'+il(a.fix)+'</div>';
     if(a.notObserved&&a.notObserved.length)fin+='<h3>Not observed</h3><div class="prose">'+il([].concat(a.notObserved).join(' '))+'</div>';
@@ -298,17 +307,17 @@ var seenRows=0;
 function clk10(ms){ms=Math.max(0,ms);var s=ms/1000,m=Math.floor(s/60);s-=m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
 function calllog(st,det){var R=rows(st),h='<div class="logbox"><div class="logsc" id="logsc"><ol class="lg">';
   R.forEach(function(r,i){var key='r'+r.k+Math.round(r.at);det[key]={t:r.kl+' &#183; <span style="font-family:var(--mono)">'+esc(r.m)+'</span>',h:'<div style="margin-top:6px">'+r.src+'</div><div class="sub">'+clk10(r.at)+' &#183; '+esc(r.route)+(r.d?' &#183; '+r.d:'')+'</div><pre>'+esc(r.body)+'</pre>'};
-    h+='<li class="c-'+r.k+(i===R.length-1&&(!st.fin||RPL.on)?' cur':'')+(i>=seenRows&&seenRows>0?' new':'')+(openId===key?' sel':'')+'" data-o="'+key+'" onclick="openD(\''+key+'\')"><span class="t">'+clk10(r.at)+'</span><span class="dir">'+r.dir+'</span><span><span class="kd">'+(r.kl==='Debugger event'?'Event':r.kl)+'</span></span><span class="rt" title="'+esc(r.route)+'">'+esc(r.route.replace(/MCP client/g,'client').replace(/MCP server/g,'server').replace(/Eclipse plugin/g,'plugin').replace(/Target VM/g,'VM')).replace(/ → /g,' &#8594; ')+'</span><span class="m">'+esc(r.m).replace(/_/g,'_<wbr>')+'</span><span class="d">'+r.d+'</span></li>';});
+    h+='<li class="c-'+r.k+(i===R.length-1&&(!st.fin||RPL.on)?' cur':'')+(i>=seenRows&&seenRows>0?' new':'')+(openId===key?' sel':'')+'" data-o="'+key+'" onclick="openD(\''+key+'\')"><span class="t">'+clk10(r.at)+'</span><span class="dir">'+r.dir+'</span><span><span class="kd">'+(r.kl==='Debugger event'?'Event':r.kl)+'</span></span><span class="rt" title="'+esc(r.route)+'">'+esc(r.route.replace(/MCP client/g,'client').replace(/MCP server/g,'server').replace(/Eclipse plugin/g,'plugin').replace(/Target VM/g,'VM')).replace(/ → /g,' &#8594; ')+'</span><span class="m">'+esc(r.m).replace(/_/g,'_<wbr>')+'</span><span class="d">'+r.d+'</span>'+hopLines(r)+'</li>';});
   seenRows=R.length;
   return {h:h+'</ol><div class="notrec">Not recorded, so not shown: the prompt as typed, the agent&#39;s reasoning and other tools, the HTTP request that reached the breakpoint.</div></div></div>',n:R.length};}
 function agentName(){var c=String(D.agent.client||'').trim(),sp=c.indexOf(' '),id=sp>0?c.slice(0,sp):c;
   return {name:id.split(/[-_]/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(' '),ver:sp>0?c.slice(sp+1):''};}
 function chip(k,label,v){return '<span class="ach '+k+'"><span class="k">'+label+'</span><span class="v">'+esc(v)+'</span></span>';}
-function headHTML(){var q=String(D.request||''),long=q.length>420||q.split('\n').length>5,a=agentName();
+function headHTML(){var q=String(D.request||''),long=q.length>150||q.split('\n').length>2,a=agentName();
   return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by the agent</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
     +(long?'<button class="pm" onclick="promptAll=!promptAll;draw(window.__T);return false;">'+(promptAll?'show less &#9652;':'show all &#9662;')+'</button>':'')+'</div>'
-    +'<div class="ainfo"><span class="tag agent rba" title="The agent reported these itself; Eclipse cannot verify them">REPORTED BY THE AGENT'+(a.name?' ('+esc(a.name)+')':'')+'</span>'
-    +'<div class="arow">'+(a.ver?chip('ag','Version',a.ver):'')+(D.agent.model?chip('md','Model',D.agent.model):'')+(D.agent.skill?chip('sk','Skill',D.agent.skill):'')+(D.agent.effort?chip('ef','Effort',D.agent.effort):'')+'</div>'
+    +'<div class="ainfo" title="The agent reported these itself; Eclipse cannot verify them">'
+    +'<div class="arow">'+(a.name?chip('an','Agent',a.name):'')+(a.ver?chip('ag','Version',a.ver):'')+(D.agent.model?chip('md','Model',D.agent.model):'')+(D.agent.skill?chip('sk','Skill',D.agent.skill):'')+(D.agent.effort?chip('ef','Effort',D.agent.effort):'')+'</div>'
     +(M.dropped>0?'<span class="tag" style="color:var(--bad);margin-left:0">'+M.dropped+' EVENTS NOT RECORDED</span>':'')+'</div>';}
 function setTab(t){rightTab=t;draw(window.__T||0);return false;}
 var RPL={on:false,i:-1,timer:null,scope:'all',speed:1400},hlKey=null,lastRowKey=null,animOn=true;
@@ -319,40 +328,82 @@ function blockOf(k){var S=D.steps,s=S[k];if(!s)return null;
   if(pi<0)return 'prep';return 'p'+pi;}
 function rowClick(key,si){var b=si<0?null:blockOf(si);hlKey=b;openD(key);var e=b&&document.getElementById(b);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});return false;}
 function stageHTML(){return '<div class="stage" id="stage"><svg class="wire" id="wire" aria-hidden="true"></svg>'
- +'<div class="lane a"><div class="lh">Agent</div><div class="nd" id="n-agent"><div class="nt">MCP client</div><div class="nv">'+esc(D.agent.client)+'</div><div class="nm">Model: '+esc(D.agent.model)+' <span class="fa">from the agent</span></div><div class="ns" id="st-agent"></div><div class="opaque">Prompt, reasoning and other tools are not visible to the debugger.</div></div></div>'
+ +'<div class="lane a"><div class="lh">Agent</div><div class="nd" id="n-agent"><div class="nt">MCP client</div><div class="nv">'+esc(D.agent.client)+'</div><div class="nm">Model: '+esc(D.agent.model)+' <span class="fa">from the agent</span></div><div class="ns" id="st-agent"></div></div></div>'
  +'<div></div><div class="lane b"><div class="lh">Agentic Debugger for Eclipse</div>'
  +'<div class="nd" id="n-mcp"><div class="nt">MCP server</div><div class="nv">stdio &#183; JSON-RPC</div><div class="ns" id="st-mcp"></div></div>'
  +'<div class="nd" id="n-plugin"><div class="nt">Eclipse plugin</div><div class="nv">Bridge &#183; JDT debugger</div><div class="ns" id="st-plugin"></div></div>'
  +'<div class="nd" id="n-vm"><div class="nt">Target VM</div><div class="nv">'+esc(D.title)+'</div><div class="ns" id="st-vm"></div></div></div>'
- +'<div class="pk" id="pk"></div></div>';}
+ +'<div class="pk" id="pk"></div></div>'
+ +'<div class="mflg"><span>Each message has the colour of the box that sends it:</span><span><i style="background:var(--agent)"></i>MCP client</span><span><i style="background:var(--accent)"></i>MCP server</span><span><i style="background:var(--ok)"></i>Eclipse plugin</span><span><i style="background:var(--warn)"></i>Target VM</span></div>';}
 function ns(id,t,cls,el){var e=document.getElementById('st-'+id);if(e)e.innerHTML='<i class="'+(cls||'')+'"></i><span class="tx">'+esc(t).replace(/([._])/g,'$1<wbr>')+'</span><span class="el">'+(el||'')+'</span>';}
 function rectOf(id,b){var r=document.getElementById('n-'+id).getBoundingClientRect();return {l:r.left-b.left,t:r.top-b.top,r:r.right-b.left,b:r.bottom-b.top,cx:(r.left+r.right)/2-b.left,cy:(r.top+r.bottom)/2-b.top};}
 function edgePt(a,o){var dx=o.cx-a.cx,dy=o.cy-a.cy;if(Math.abs(dx)>Math.abs(dy)*1.2)return {x:dx>0?a.r:a.l,y:Math.max(a.t+8,Math.min(a.b-8,a.cy+dy*0.25))};return {x:Math.max(a.l+8,Math.min(a.r-8,a.cx+dx*0.25)),y:dy>0?a.b:a.t};}
+// ---------- the message on the wire (30 Nov): one hop at a time, each with its own text, in the colour of the box
+// that sends it. The bridge command and whether the program's JVM was used come from the step's technical lines
+// ("Bridge: ...", "TargetVM: used", written by the MCP server from what it actually sent and what Eclipse said).
+// Reports without those lines (before activity-app-23) show the tool name and today's guess for the VM hop.
+var LINK={'agent>mcp':'JSON-RPC','mcp>agent':'JSON-RPC','mcp>plugin':'Bridge','plugin>mcp':'Bridge','plugin>vm':'JDT debugger','vm>plugin':'JDT event'};
+var SCOL={agent:'var(--agent)',mcp:'var(--accent)',plugin:'var(--ok)',vm:'var(--warn)'},HOPN={agent:'client',mcp:'server',plugin:'plugin',vm:'VM'};
+function isLaunchTool(t){return /^(start_debug_session|start_java_application|start_junit_test|restart_debug_session)$/.test(t);}
+function usesVm(s,t){if(!s)return false;var a=s.args||{};if(a.TargetVM)return a.TargetVM==='used';if(a.Bridge)return false;
+  return s.kind==='LAUNCH'||/wait_for_stop|control_debug_session|start_java_application|finish_debug|expand_frame_variable|get_frame_variables|get_stack_frames|evaluate_expression/.test(t);}
+function vmAsk(t,s){var a=(s&&s.args)||{};
+  if(isLaunchTool(t))return ['launch in debug mode',''];
+  if(t==='wait_for_stop')return ['wait for a breakpoint',''];
+  if(t==='control_debug_session'){var x=String(a.action||'').toLowerCase().replace(/_/g,' ');return [!x||x==='resume'?'resume the thread':x,a.threadIndex!=null&&a.threadIndex!==''?'thread '+a.threadIndex:''];}
+  if(t==='expand_frame_variable')return ['read variable',a.path||''];
+  if(t==='get_frame_variables')return ['read variables',''];
+  if(t==='evaluate_expression')return ['evaluate',a.expression||''];
+  if(t==='get_stack_frames')return ['read the call stack',''];
+  if(t==='get_debug_threads')return ['list threads',''];
+  if(t==='finish_debug_investigation')return ['end the program',''];
+  return [t,''];}
+function vmBack(t,s){var a=(s&&s.args)||{};
+  if(t==='control_debug_session')return ['done',''];
+  if(t==='expand_frame_variable')return ['values',a.path||''];
+  if(t==='get_frame_variables')return ['values',''];
+  if(t==='evaluate_expression')return ['value',''];
+  if(t==='finish_debug_investigation')return ['ended',''];
+  return ['done',''];}
+function titleSplit(title){var t=String(title||''),i=t.indexOf(': ');return i>0?[t.slice(0,i),t.slice(i+2)]:[t,''];}
+function hopsFor(r){var s=r.si>=0?D.steps[r.si]:null,t=r.m,H=[],a=(s&&s.args)||{},vm=usesVm(s,t);
+  if(r.k==='req'){H.push(['agent','mcp','request',['tools/call '+t,'']]);H.push(['mcp','plugin','request',[a.Bridge?a.Bridge.split(',')[0].trim():t,'']]);
+    if(vm)H.push(['plugin','vm','request',vmAsk(t,s)]);}
+  else if(r.k==='evt'){if(/Breakpoint/.test(t))H.push(['vm','plugin','event',['breakpoint hit',s&&s.cls?s.cls+':'+s.line:'']]);
+    else if(/launched/.test(t))H.push(['vm','plugin','event',['started',D.title]]);
+    else if(/Cleanup/.test(t)&&D.cleanup.some(function(c){return /^JVM ended: true/.test(c);}))H.push(['plugin','vm','request',['terminate',D.title]]);}
+  else if(r.k==='res'){if(vm&&t!=='wait_for_stop'&&!(s&&s.kind==='LAUNCH')&&!isLaunchTool(t))H.push(['vm','plugin','answer',vmBack(t,s)]);
+    H.push(['plugin','mcp','answer',[s&&s.status==='FAILED'?'FAILED':'OK','']]);var sp=titleSplit(s?s.title:t);H.push(['mcp','agent','answer',['result: '+sp[0],sp[1]]]);}
+  else if(r.k==='nr')H.push(['mcp','agent','answer',['no result','']]);
+  return H;}
+function hopLines(r){var H=hopsFor(r);if(!H.length)return '';
+  return '<div class="hps">'+H.map(function(x){return '<div><b>'+HOPN[x[0]]+' &#8594; '+HOPN[x[1]]+'</b>&nbsp; '+esc(x[3][0])+(x[3][1]?' ('+esc(x[3][1])+')':'')+'</div>';}).join('')+'</div>';}
+var mfKey=null,mfTimer=null;
 function updStage(st,R){var stg=document.getElementById('stage');if(!stg)return;var vn=document.querySelector('#n-vm .nv');if(vn&&vn.textContent!==D.title)vn.textContent=D.title;var P=parts(st);
-  var set=function(id,p,waitCls){var n=document.getElementById('n-'+id);n.classList.remove('busy','wait');if(p[1]==='busy')n.classList.add(waitCls||'busy');};
-  set('agent',P.agent,'wait');set('mcp',P.mcp);set('plugin',P.plugin);set('vm',P.vm);
+  var cls=function(id,c){var n=document.getElementById('n-'+id);n.classList.remove('busy','wait');if(c)n.classList.add(c);},done=st.fin&&!RPL.on,on=st.cur&&!done;
+  cls('agent',done?null:on?'wait':st.seen.length?'busy':null);   // the agent glows while it thinks and waits while its call is out
+  cls('mcp',on?'busy':null);cls('plugin',on?(st.cur.kind==='STOP'?'wait':'busy'):null);cls('vm',P.vm[1]==='busy'?'busy':null);
   if(st.program==='paused'&&!st.fin)document.getElementById('n-vm').classList.add('busy','susp');else document.getElementById('n-vm').classList.remove('susp');
-  ns('agent',P.agent[0],'',P.agent[2]);ns('mcp',P.mcp[0]);ns('plugin',P.plugin[0],'',P.plugin[2]);
-  ns('vm',P.vm[0],st.program==='paused'?'sus':st.program==='running'?'run':st.program==='ended'?'term':'');
-  // the message on the wire: the newest call-log row
-  var r=R.length?R[R.length-1]:null,path=null,kind=null;
-  if(r&&!(st.fin&&!RPL.on)){kind=r.k;var tool=r.m;
-    if(r.k==='req'){var toVm=/wait_for_stop|control_debug_session|start_java_application|finish_debug/.test(tool);path=st.cur||RPL.on?(toVm?['agent','mcp','plugin','vm']:['agent','mcp','plugin']):null;}
-    else if(r.k==='res'&&(st.T-r.at<1500||RPL.on))path=['plugin','mcp','agent'];
-    else if(r.k==='evt')path=/Breakpoint/.test(tool)?['vm','plugin']:['plugin','vm'];
-    else if(r.k==='nr')path=['plugin','agent'];}
-  var b=stg.getBoundingClientRect(),w=document.getElementById('wire'),pk=document.getElementById('pk');
+  // a short status beside each title; the tool itself is on the moving message and in All tool calls
+  ns('agent',done?'Finished':on?'Waiting':st.seen.length?'Thinking':'Starting','',on?dur(st.T-st.cur.start):'');
+  ns('mcp',on?'Forwarding':'Ready');ns('plugin',on?(st.cur.kind==='STOP'?'Waiting for a stop':'Processing'):'Ready','',on&&st.cur.kind==='STOP'?dur(st.T-st.cur.start):'');
+  ns('vm',P.vm[1]==='busy'?'Starting':st.program==='paused'?'Suspended':st.program==='running'?'Running':st.program==='ended'?'Terminated':'Not running',
+    st.program==='paused'?'sus':st.program==='running'?'run':st.program==='ended'?'term':'');
+  var vs=document.getElementById('st-vm');if(vs)vs.title=P.vm[0];
+  var r=R.length?R[R.length-1]:null,w=document.getElementById('wire'),pk=document.getElementById('pk'),b=stg.getBoundingClientRect();
   w.setAttribute('viewBox','0 0 '+b.width+' '+b.height);
-  if(!path){w.innerHTML='';pk.style.opacity=0;lastRowKey=null;return;}
-  var col={req:'var(--accent)',res:'var(--ok)',evt:'var(--warn)',nr:'var(--bad)',idle:'var(--line2)'}[kind],h='',pts=[];
-  for(var k=0;k<path.length-1;k++){var A=rectOf(path[k],b),Z=rectOf(path[k+1],b),p1=edgePt(A,Z),p2=edgePt(Z,A);pts.push([p1,p2]);
-    h+='<line class="flow" x1="'+p1.x+'" y1="'+p1.y+'" x2="'+p2.x+'" y2="'+p2.y+'" style="stroke:'+col+'" stroke-width="3" marker-end="url(#ah)"/>';}
-  w.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:'+col+'"/></marker></defs>'+h;
-  pk.textContent=(r.k==='req'?'→ ':r.k==='res'?'← ':r.k==='nr'?'× ':'')+tool;pk.style.background=col;pk.style.opacity=1;
-  var mid=function(seg){return {x:(seg[0].x+seg[1].x)/2,y:(seg[0].y+seg[1].y)/2};},put=function(p,anim){pk.style.transition=anim?'transform .55s ease-in-out':'none';pk.style.transform='translate('+(p.x-pk.offsetWidth/2)+'px,'+(p.y-pk.offsetHeight/2)+'px)';};
-  var key=r.k+r.at;
-  if(key!==lastRowKey&&animOn){lastRowKey=key;put(mid(pts[0]),false);var hop=1;(function nx(){if(hop>=pts.length||lastRowKey!==key)return;setTimeout(function(){if(lastRowKey!==key)return;put(mid(pts[hop]),true);hop++;nx();},600);})();}
-  else if(key!==lastRowKey){lastRowKey=key;put(mid(pts[pts.length-1]),false);}
+  var H=r&&!done&&(r.k!=='res'||st.T-r.at<4000||RPL.on)&&!(r.k==='req'&&!st.cur&&!RPL.on)?hopsFor(r):[];
+  if(!H.length){w.innerHTML='';pk.style.opacity=0;mfKey=null;clearTimeout(mfTimer);return;}
+  var key=r.k+r.at+'/'+r.si;if(key===mfKey)return;mfKey=key;clearTimeout(mfTimer);
+  var dt=RPL.on?Math.max(380,Math.min(700,RPL.speed/(H.length+.4))):650,i=animOn?0:H.length-1;
+  (function hop(){if(mfKey!==key)return;var h=H[i],A=rectOf(h[0],b),Z=rectOf(h[1],b),p1=edgePt(A,Z),p2=edgePt(Z,A),col=SCOL[h[0]];
+    w.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:'+col+'"/></marker></defs><line class="flow" x1="'+p1.x+'" y1="'+p1.y+'" x2="'+p2.x+'" y2="'+p2.y+'" style="stroke:'+col+'" stroke-width="3" marker-end="url(#ah)"/>';
+    pk.innerHTML='<span class="hop">'+h[2]+' &#183; '+LINK[h[0]+'>'+h[1]]+'</span><span class="m">'+esc(h[3][0])+'</span>'+(h[3][1]?'<span class="d">('+esc(h[3][1])+')</span>':'');
+    pk.style.background=col;pk.style.opacity=1;
+    var put=function(p,an){pk.style.transition=an?'transform '+(dt*0.8/1000)+'s ease-in-out':'none';pk.style.transform='translate('+(p.x-pk.offsetWidth/2)+'px,'+(p.y-pk.offsetHeight/2)+'px)';};
+    if(!animOn){put(p2,false);return;}
+    put(p1,false);void pk.offsetWidth;put(p2,true);
+    mfTimer=setTimeout(function(){var n=document.getElementById('n-'+h[1]);if(n){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit');}i++;if(i<H.length)hop();},dt);})();
 }
 function rplRows(){var R=rows(state(D.finish+10));if(RPL.scope==='pauses')R=R.filter(function(r){return r.k==='evt';});return R;}
 function rplShow(i){var R=rplRows();if(!R.length)return;RPL.i=Math.max(0,Math.min(R.length-1,i));RPL.on=true;var r=R[RPL.i];hlKey=blockOf(r.si);window.__T=r.at+1;draw(r.at+1);
@@ -385,7 +436,7 @@ function draw(T){
   document.getElementById('nowh').innerHTML='<div class="nowbar now '+n.c+(n.what?'':' bare')+'"'+(CHIPC[n.chip]?' style="--kc:'+CHIPC[n.chip]+'"':'')+'><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+n.chip+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
     +'<span class="tools">'+(st.fin||RPL.on||!M.live?'':'<button class="term" onclick="return stopInv()" title="Stops the agent\'s program, removes the agent\'s breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&D.finish!=null?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
   var c=card(st),app=document.getElementById('app');
-  if(!document.getElementById('hd')){app.innerHTML='<div id="hd"></div><div class="cl2"><div class="lcol"><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span></div><div id="p1log"></div></div></div></section><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div><div class="rcol"><section class="part" id="tc"><div class="phd" onclick="tcFolded=!tcFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>All tool calls</b><span class="secsub" id="tcn"></span></div><div id="tcb"></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div></div>';}
+  if(!document.getElementById('hd')){app.innerHTML='<div class="cl2"><div class="lcol"><section class="part" id="tc"><div class="phd" onclick="tcFolded=!tcFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>All tool calls</b><span class="secsub" id="tcn"></span><button id="tcx" class="tcx" onclick="event.stopPropagation();tcAll=!tcAll;draw(window.__T);return false;"></button></div><div id="tcb"></div></section><section class="part" id="dbg"><div class="phd2"><b>Debugging</b><span class="secsub">what the program did</span></div><div id="p2b"></div></section></div><div class="rcol"><div id="hd"></div><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh"><b>Call log</b><span id="p1n" class="n"></span></div><div id="p1log"></div></div></div></section><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section></div></div>';}
   document.getElementById('hd').innerHTML=headHTML();
   // part 1
   var lg=calllog(st,c.det),R=rows(st);
@@ -409,10 +460,11 @@ function draw(T){
   document.querySelectorAll('.blk').forEach(function(b){b.classList.toggle('open',b.id===openId);});
   var _pl=document.querySelector('#ad .p1l');if(_pl)document.documentElement.style.setProperty('--diagh',Math.max(220,_pl.offsetHeight)+'px');
   updStage(st,R);
-  if(M.live&&follow&&!RPL.on&&c.key!==lastKey){
+  if(M.live&&follow&&!RPL.on&&c.key!==lastKey&&window.innerWidth>=880){
     if(c.key==='fin'&&lastKey===null)window.scrollTo(0,0);   // opened on a finished investigation: start at the top
     else{var fe=document.getElementById(c.key);if(fe)fe.scrollIntoView({block:c.key==='fin'?'start':'nearest',behavior:'smooth'});}}
   lastKey=c.key;
+  tcFit();
 }
 function fitAd(){var e=document.getElementById('ad');if(!e)return;if(!window.matchMedia('(min-width:880px)').matches||p1Folded){e.style.maxHeight='';e.style.height='';return;}
   var top=Math.max(e.getBoundingClientRect().top,document.getElementById('top').getBoundingClientRect().bottom+4);var h=Math.max(260,window.innerHeight-top-8);e.style.height=h+'px';e.style.maxHeight=h+'px';}
@@ -482,6 +534,57 @@ function replayBar(){var k=rpKeys(),i=k.indexOf(openId);
    +'<select onchange="RP.speed=+this.value;if(RP.timer){rpStop();rpPlay();}"><option value="4000"'+(RP.speed===4000?' selected':'')+'>Slow</option><option value="2500"'+(RP.speed===2500?' selected':'')+'>Normal</option><option value="1200"'+(RP.speed===1200?' selected':'')+'>Fast</option></select>'
    +'<span class="rpn">'+(i<0?k.length+' '+(RP.scope==='pauses'?'stages':'steps'):(i+1)+' of '+k.length)+'</span><span class="hidden">replay of the finished investigation</span></div>';}
 
+// ---------- end notice (30 Nov): when the investigation ends while Agent Activity is open, the page blurs and a small
+// card says how it ended. Shown once per investigation; never for a report or for a run that had already ended.
+var noticeSeenOpen={},noticeShown={};
+function noticeWatch(m){if(!m||m.none||!m.id||!m.live)return;
+  if(!m.finishedAt){noticeSeenOpen[m.id]=1;return;}
+  if(noticeSeenOpen[m.id]&&!noticeShown[m.id]){noticeShown[m.id]=1;setTimeout(endNotice,350);}}
+function cleanupText(){var out=[],ended=D.cleanup.some(function(c){return /^JVM ended: true/.test(c);}),launch='';
+  D.cleanup.forEach(function(c){var m=c.match(/^Own launch: (.*)$/);if(m)launch=m[1];
+    if(!/^(Action|Own launch|JVM ended|Termination|Finished by the MCP server|Ended by Eclipse)\b/.test(c))out.push(c);});
+  if(ended)out.push((launch||D.title)+' ended');return out;}
+function endNotice(){if(!D||D.finish==null||!M||!M.live)return;var old=document.getElementById('endn');if(old)old.remove();
+  var oc=D.outcome,a=an(),rc=a.rootCause||{},at=new Date(M.finishedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+    took=dur(D.finish),calls=D.steps.length+' tool call'+(D.steps.length===1?'':'s'),cl=cleanupText(),why=D.cleanup[0]||'',c,ic,title,sub,body='',note='',main;
+  var list=cl.length?'<div class="k">Cleaned up</div><ul>'+cl.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';
+  if(!oc||oc==='FINISHED'){c='ok';ic='&#10003;';title='Investigation completed';sub='The agent finished at '+at+' &#183; '+took+' &#183; '+calls;
+    if(rc.file)body='<div class="k">Root cause</div><div class="v"><b>'+esc(rc.file)+(rc.lines?' &#183; line '+esc(rc.lines):'')+'</b></div>'+(a.title?'<div class="v">'+esc(a.title)+'</div>':'');
+    else if(a.title||D.conclusion)body='<div class="k">Conclusion</div><div class="v">'+esc(a.title||String(D.conclusion).split('\n').filter(function(l){return l.trim()&&!/^#/.test(l);})[0]||'')+'</div>';
+    else body='<div class="v">The agent finished without naming a root cause.</div>';
+    note=cl.length?'Cleaned up: '+cl.join(' &#183; ').replace(/Removed own breakpoint /g,'breakpoint '):'';main=['View conclusion','fin'];}
+  else if(oc==='STOPPED'){c='stop';ic='&#9632;';title='Investigation stopped';sub='You stopped it at '+at+' &#183; after '+took+' &#183; '+calls;body=list||'<div class="v">Nothing was left to clean up.</div>';
+    note='The agent may still reply in its terminal, but nothing more happens in Eclipse.';main=['View what was done',null];}
+  else{c='end';ic='&#8856;';title='Investigation ended';var closed=/closed the MCP connection/.test(why),down=/shutting down/.test(why),idle=oc==='EXPIRED';
+    sub=(closed?'The agent closed the connection':down?'The MCP server shut down':idle?'No call from the agent for a while':'Ended without the agent finishing it')+' &#183; '+at+' &#183; '+calls;
+    body='<div class="k">Why</div><div class="v">'+(closed?'The agent session ended before it finished (terminal closed, Ctrl+C or a new session).':down?'The agent&#39;s MCP server stopped before the agent finished.':idle?'The agent stopped calling, so Eclipse ended the investigation and cleaned up.':esc(why))+'</div>'+(list?'<div style="margin-top:8px">'+list+'</div>':'');
+    note='No conclusion: the agent did not finish.';main=['View what was done',null];}
+  var e=document.createElement('div');e.id='endn';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
+  e.innerHTML='<div class="card '+c+'"><button class="x" title="Close (Esc)" onclick="return endClose()">&#215;</button><div class="hd"><div class="ic">'+ic+'</div><div><h2>'+title+'</h2><div class="sub">'+sub+'</div></div></div>'
+    +'<div class="body">'+body+'</div>'+(note?'<p class="note">'+note+'</p>':'')+'<div class="btns"><button onclick="return endClose()">Close</button>'
+    +(M.hasReport?'<button onclick="endClose();return adCall(\'openReport\')">Open report</button>':'')
+    +'<button class="pri" onclick="return endClose('+(main[1]?'\''+main[1]+'\'':'null')+')">'+main[0]+'</button></div></div>';
+  e.addEventListener('click',function(ev){if(ev.target===e)endClose();});document.body.appendChild(e);var p=e.querySelector('.pri');if(p)p.focus();}
+function endClose(to){var e=document.getElementById('endn');if(e)e.remove();
+  if(to==='fin'){finOpen=true;draw(window.__T);var t=document.getElementById('fin');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});}return false;}
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')endClose();});
+// ---------- All tool calls height (30 Nov): grows until its bottom reaches the middle of the agent diagram (wide window,
+// at most half the left column) or half the window (small), then scrolls inside; "Show all" lifts the limit.
+var tcAll=false,tcUser=false;
+function tcFit(){var b=document.getElementById('tcb'),x=document.getElementById('tcx');if(!b)return;
+  var rows=b.querySelectorAll('tr').length,cap;
+  if(window.innerWidth>=880){var s=document.querySelector('.rcol #ad .stage'),rc=document.querySelector('.rcol'),lc=document.querySelector('.lcol');
+    var r=s&&s.offsetParent?s.getBoundingClientRect():null,top=b.getBoundingClientRect().top;
+    cap=r?Math.round(r.top+(rc?rc.scrollTop:0)+r.height/2-top):320;if(lc)cap=Math.min(cap,Math.round((lc.getBoundingClientRect().bottom-top)*0.5));cap=Math.max(cap,160);}
+  else cap=Math.max(200,Math.round(window.innerHeight*0.5));
+  b.style.maxHeight='';var need=b.scrollHeight>cap+4;
+  if(need&&!tcAll){b.style.maxHeight=cap+'px';b.style.overflowY='auto';}else{b.style.overflowY='';}
+  if(x){x.style.display=need?'':'none';x.innerHTML=tcAll?'Show less &#9652;':'Show all '+rows+' &#9662;';}
+  if(need&&!tcAll){var cur=b.querySelector('tr.cur');
+    if(cur){var ct=cur.offsetTop,ch=cur.offsetHeight;if(ct<b.scrollTop||ct+ch>b.scrollTop+b.clientHeight)b.scrollTop=ct-b.clientHeight/2+ch/2;}
+    else if(follow&&!tcUser)b.scrollTop=b.scrollHeight;}}
+document.addEventListener('scroll',function(e){var b=document.getElementById('tcb');if(b&&e.target===b)tcUser=b.scrollTop+b.clientHeight<b.scrollHeight-8;},true);
+window.addEventListener('resize',function(){tcFit();});
 function theme(){var l=!document.body.classList.contains('light');document.body.classList.toggle('light',l);
   if(M&&M.live&&typeof window.adAction==='function'){try{window.adAction('theme',l?'light':'dark','');}catch(x){}}draw(RPL.on?window.__T:nowT());return false;}
 function stopInv(){return adCall('stop');}

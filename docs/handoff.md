@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (28 Nov): unit tests report 64, mcp-server 39, testing 23, eclipse-plugin 127; UI tests 5;
+- Expected (30 Nov, activity-app-23): unit tests report 81, mcp-server 40, testing 23, eclipse-plugin 132; UI tests 10;
   `RegressionSuite` 27, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,71 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-app-23.zip` (30 Nov 13:55, replaces -22, includes everything since the CI branch). Agent Activity and the
+report, from Ayan's 30 Nov mockups (11:10-13:31):
+- Layout: left = All tool calls (grows to the middle of the agent diagram, at most half the column, then scrolls;
+  "Show all") then Debugging; right = prompt (2 lines, "show all"), agent chips (first chip "Agent | Claude Code",
+  "REPORTED BY THE AGENT" removed), Agent and debugger, Runtime sequence. Wide window: the page never scrolls, each
+  column does; Follow never moves the page in a small window.
+- Diagram: style A (dashed sides, white cards with a coloured left edge), status beside each title, the "not visible
+  to the debugger" line removed, agent colour pink (#db2777 light, #f472b6 dark; was purple).
+- Message flow: one hop at a time, in the colour of the box that sends it, tag (REQUEST/ANSWER/EVENT + link), what it
+  is and details in brackets; answers go back hop by hop; MCP client glows while the agent thinks. Each call-log row
+  lists its hops.
+- End notice: when the investigation ends while the window is open, the page blurs and a card says Completed (root
+  cause), Stopped by you (cleanup), or Ended (why). Once per investigation; never in a report.
+- Backend: the MCP server adds "Bridge: <command>" (what it sent) and "TargetVM: used" (Eclipse's bridge marks a
+  command that launched, ended, read or controlled the program's JVM: TargetVmUse, "targetVm":true, removed again
+  before the agent sees the reply) to each step's technical lines; the diagram uses them. Older reports: tool name on
+  hop 2 and the old guess for the VM hop.
+- Tests: SR-U18 (MCP), BR-U14 (plugin), UI-06a..e also check the end notice and the call-log hops.
+Checked here: report tests 40/40 (activity), SR 18/18, BR 14/14, the UI-06 page scripts on all five runs at two widths
+in Chrome; the plugin's EclipseAgentOperations and the MCP server's DebugMcpServer/ReportingTools were not compiled here
+(need Eclipse and the MCP SDK). Not included: the GitHub 2026-09 workflow fixes (no answer yet).
+
+`activity-app-22.zip` (30 Nov 10:30, replaces -21, includes everything since the CI branch): Ayan's local round
+10:11-10:20 on -21: report tests 81/81; UI tests 10 run, **UI-06a..e all skipped** (about 15 s each), UI-01..05 pass;
+debugger tests 26/27 (`BreakpointTests.conditionalStopsOnlyOnMatch` stopped at orderId 1000, not 1057; code it
+exercises unchanged since 27/27, to be re-run alone). Cause of the skips: the test looked for the page with SWTBot's
+finder, which searches only the active window, and Agent Activity opens without taking the keyboard; it found no
+browser and took that for "no embedded browser". `AgentActivityUiTest`: browsers are now collected from every
+window (`Display.getShells()`, recursively); it skips only when the Agent Activity title says "no embedded browser",
+otherwise it fails and lists the open windows. Compiled here against stubs; not run in Eclipse.
+
+`activity-app-21.zip` (30 Nov 09:50, replaces -20, includes everything since the CI branch): Ayan: "simulate this
+kind of scenario … and also the scenarios where this does not happen". Five recorded runs as event files (one
+base64url event per line, as the MCP server sends them, plus the steps they must give): `spring-parallel-and-timeout`
+(v2, 03:36), `spring-wait-ends-program-ended` (v2 with "Program ended"), `java-orderbatch`, `spring-four-pauses` (demo
+v1), `spring-one-pause` (v3); in `report/src/test/resources/activity-runs/` and `eclipse-plugin-ui-tests/src/activity-runs/`
+(same files). Report `ActivityRunsTest`: AR-U1 every run gives each call once, in order, with its status and title,
+nothing left running, a start for every step in the model after every event; AR-U2 the wait keeps its own result;
+AR-U3 the parallel reads get their own results. UI test `AgentActivityUiTest` UI-06a..e: the events through the bridge
+(port 21799) into the real Agent Activity page; after each event the page is drawn and must show the right steps and
+running calls; at the end FINISHED, one row per call, the Conclusion, every replay step and back, and the Timeline's
+wait / "Program ended" lines counted. Checked here: AR-U1..U3 8/8 and ActivityStore/App tests pass, and 3 of 8 fail on
+the old store; the UI-06 page scripts run in Chrome on all five runs at two widths pass, and on the old script the two
+crash runs fail at the wait's result (event 14, "reading '0'"); the UI test compiles against stubs only, not run in
+Eclipse here. No product code changed since -20.
+
+`activity-app-20.zip` (30 Nov 04:30, replaces -19, includes `ci-auto-release-1` and everything since the CI branch),
+Ayan's Spring Boot run 03:36 (DebuggingDemoApplication-v2): the page crashed ("reading '0'") on a wait_for_stop that
+ended without a pause (also on "Program ended"), so Agent Activity stayed at 0:31 under FINISHED and the report's replay
+ended at 0:00. `activity-app.js`: a wait without a pause is one Timeline line (with the resume after it); a failed resume
+reads "Resume refused"; a step without a start takes end minus duration; the root-cause mark goes to the last pause
+inside the agent's lines (else the nearest within 15); pill as wide as its text; source keeps relative indentation.
+`ActivityStore`: a result completes the newest running step of the same kind and title, else same kind, else any, in
+place (parallel calls); every step still running is closed at the end (the agent's cleanup as OK). Tests AS-U12..U14.
+Checked here: report tests 62 (+ the 2 classes the local stub cannot run); a harness on 4 real reports (OrderBatch,
+demo v1, Spring v2, v3) + a program-ended variant, report and live, 2 widths, every replay step, popups, folds, theme,
+and 34 live states call by call: no script errors; the old script crashes on v2, program-ended and the live states.
+
+`ci-auto-release-1.zip` (30 Nov 03:10, includes everything since the CI branch): OPEN-83, the simple CI/CD agreed 30 Nov:
+"Windows tests" on every push to a work branch (required check "All Windows tests passed", docs-only skipped),
+auto-merge, `release.yml` releases every merge into main (pre-release, tag `v<version>-build.<N>`) and rebuilds the
+update site; Linux/macOS only by hand. Order: merge `ci/open-73…` into main first, then this zip on `work/ci-auto-release`,
+then the settings (docs/ci.md "One-time setup"). Local round 30 Nov 02:15-02:29 green (unit 70/39/131/23, UI 5,
+debugger 27, install 27).
 
 `activity-app-18.zip` (30 Nov 02:50, replaces -17; code as -17): OPEN-82 recorded (STATUS.md row,
 [design/verify-conclusion.md](design/verify-conclusion.md), design README row): verify the agent's conclusion and later

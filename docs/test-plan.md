@@ -14,8 +14,8 @@ what is tested, the kind of test and which Eclipse it needs (`-without-eclipse`,
 
 | Kind | What it proves | How many (28 Nov) | Needs | Where it runs |
 |---|---|---|---|---|
-| **Unit tests** (JUnit 5, Maven) | Logic without Eclipse: bridge protocol, rules, registration forms, reports, grader | ~250 (report 64, mcp-server 39, testing 23, eclipse-plugin 127) | JDK 21+, Maven | GitHub: Windows, Linux, macOS (JDK 21 and 25); local |
-| **UI tests** (SWTBot, `-Drun=eclipse-plugin-ui-tests-with-temporary-eclipse`) | What a user sees and clicks: welcome dialog, Preferences pages, setup check, Claude Code Update | 5 (UI-01..UI-05) | An Eclipse that Maven starts; a screen (Linux: virtual screen Xvfb) | GitHub: Windows, Linux, macOS; local |
+| **Unit tests** (JUnit 5, Maven) | Logic without Eclipse: bridge protocol, rules, registration forms, reports, grader | ~260 (report 75, mcp-server 39, testing 23, eclipse-plugin 131) | JDK 21+, Maven | GitHub: Windows, Linux, macOS (JDK 21 and 25); local |
+| **UI tests** (SWTBot, `-Drun=eclipse-plugin-ui-tests-with-temporary-eclipse`) | What a user sees and clicks: welcome dialog, Preferences pages, setup check, Claude Code Update; Agent Activity drawing five recorded runs | 10 (UI-01..UI-05, UI-06a..e) | An Eclipse that Maven starts; a screen (Linux: virtual screen Xvfb) | GitHub: Windows, Linux, macOS; local |
 | **Debugger tests** (`testing` module, Maven profile `integration-tests`) | The installed plugin drives the real Eclipse debugger: start programs and tests, breakpoints, stepping, variables, Spring Boot and HTTP, clean-up, the bridge | `RegressionSuite` 27, `ExtendedSuite` 22, `FullSuite` both | The test Eclipse with the plugin installed (DevE2E) and the fixture projects | GitHub: Windows, Linux, macOS; local |
 | **Install tests** | The built update-site zip installs, uninstalls and reinstalls in a clean Eclipse, then the `RegressionSuite` passes on it; on Windows also on the next Eclipse release (2026-09) | 3 steps + `RegressionSuite` | A clean Eclipse download | GitHub: Windows, Linux, macOS |
 | **Agent trials** | A real agent finds a planted bug with our tools and the skill | Claude: 3 trials (`ClaudeAgentEndToEndTests`), graded automatically; Copilot: by hand | Claude Code signed in (costs usage); Copilot signed in | Local (Claude on GitHub possible with an API key, see §4) |
@@ -25,14 +25,12 @@ what is tested, the kind of test and which Eclipse it needs (`-without-eclipse`,
 
 | Moment | What runs | Where | Required |
 |---|---|---|---|
-| **Push to a work branch** (not docs-only) | Short check on Windows: all unit tests, UI tests | GitHub | No |
-| **Pull request into `main`**, and `main` | "CI and release", Windows: unit tests, UI tests, debugger tests (`FullSuite`), install tests, Eclipse 2026-09, release candidate | GitHub | **Yes** |
-| **Push to a `ci/…` branch** | All four kinds on all three systems (pipeline work; the button exists only once the workflow is on `main`) | GitHub | No |
-| **Run workflow** button, any branch, chosen systems | Unit, UI, debugger and install tests on Windows, Linux and/or macOS | GitHub | No |
-| **Every Sunday** | The same on `main`, all three systems | GitHub | No |
+| **Push to a work branch** (30 Nov; docs-only: skipped) | "Windows tests": unit tests, UI tests, debugger tests (`FullSuite`), install tests, Eclipse 2026-09 | GitHub | **Yes** (its last job, "All Windows tests passed", is the required check of the pull request) |
+| **Merge into `main`** | "Release": build and unit tests, then the release and the update site, by themselves | GitHub | — |
+| **Run workflow** button, any branch, chosen systems | Unit, UI, debugger and install tests on Windows, Linux and/or macOS; **only by hand** (Ayan 30 Nov) | GitHub | No |
 | **Locally, must** | Whatever needs an account or eyes: the Claude agent trial when what the agent reads changed (skill, tool descriptions, server instructions); Copilot run and manual checks of a changed Copilot area or screen | Local | Before the pull request |
-| **Locally, recommended** | The `-Drun` name of the area changed (unit tests of that module; debugger tests of that class, since branch pushes do not run them) | Local | No |
-| **Before publishing a release** | Manual checks of everything changed since the last release; one Claude trial; one Copilot run | Local | Yes (Ayan) |
+| **Locally, recommended** | The `-Drun` name of the area changed (unit tests of that module; debugger tests of that class), for quicker feedback than the hour on GitHub | Local | No |
+| **Before merging a change that is visible to users** | Manual checks of what changed; one Claude trial when the skill or tool descriptions changed; one Copilot run for Copilot areas (every merge is released, 30 Nov) | Local | Yes (Ayan) |
 
 Linux and macOS are not required for a merge. Since 28 Nov 22:25 all four automated kinds pass on all three systems
 (run #6); a release can say **tested on Windows, Linux and macOS** for the commit of a green all-systems run. No separate Linux/macOS branches: the button tests exactly the code chosen, nothing to keep in sync.

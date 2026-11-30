@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * JUnit 5 unit tests for the bridge dispatcher (BR-U1 to BR-U13). No Eclipse needed: run by
+ * JUnit 5 unit tests for the bridge dispatcher (BR-U1 to BR-U14). No Eclipse needed: run by
  * {@code mvn clean package} (maven-surefire-plugin, see eclipse-plugin/pom.xml). The display names
  * keep the BR-U IDs used in the docs and acceptance records.
  *
@@ -73,6 +73,9 @@ public final class BridgeDispatcherTest {
 
     @Test @DisplayName("BR-U13 deadline includes time spent waiting for the lane")
     void brU13() throws Exception { deadlineIncludesQueueTime(); }
+
+    @Test @DisplayName("BR-U14 a reply says when the command used the target JVM, and only then")
+    void brU14() throws Exception { targetVmMark(); }
 
     // ---------------------------------------------------------------- tests
 
@@ -317,6 +320,28 @@ public final class BridgeDispatcherTest {
             holder.get(5, TimeUnit.SECONDS);
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * 30 Nov (Agent Activity message flow): an operation that used the debugged JVM marks it; the reply then starts
+     * with "targetVm":true. The mark never carries over to the next command run on the same worker thread.
+     */
+    private static void targetVmMark() throws Exception {
+        try (BridgeDispatcher d = dispatcher(cmd -> {
+            if (cmd.startsWith("GET_STACK")) TargetVmUse.mark();
+            return ok(cmd);
+        }, null, 5_000, 60_000, false)) {
+            for (int i = 0; i < 3; i++) {
+                String used = d.dispatch("GET_STACK app 0");
+                require(used.startsWith("{\"targetVm\":true,"), "marked reply: " + used);
+                require(used.contains("\"status\":\"success\""), "rest of the reply kept: " + used);
+                String not = d.dispatch("LIST_BREAKPOINTS");
+                require(!not.contains("targetVm"), "no mark for a command that did not use the JVM: " + not);
+            }
+        }
+        require(TargetVmUse.withMark("{}").equals("{\"targetVm\":true}"), "empty object");
+        require(TargetVmUse.withMark("not json").equals("not json"), "other replies unchanged");
+        require(TargetVmUse.withMark("{\"targetVm\":true}").equals("{\"targetVm\":true}"), "never twice");
     }
 
     // ---------------------------------------------------------------- helpers

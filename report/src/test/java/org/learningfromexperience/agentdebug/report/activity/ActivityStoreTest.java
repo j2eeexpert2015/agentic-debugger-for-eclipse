@@ -214,4 +214,62 @@ class ActivityStoreTest {
         assertEquals(OK, store.accept(finished("inv-1")));
         assertEquals(ActivityStore.EXPIRED, store.current().outcome());
     }
+
+    @Test @DisplayName("AS-U12 calls in parallel (30 Nov: two expand_frame_variable at once): each result completes its own running step, in place; none is left running at the end")
+    void asU12() {
+        ActivityStore store = new ActivityStore();
+        store.accept(started("inv-1"));
+        store.accept(stepStarted("inv-1", "Expanded variable: error"));
+        store.accept(stepStarted("inv-1", "Expanded variable: error.cause"));
+        store.accept(stepRecorded("inv-1", "Expanded variable: error.cause", "OK"));   // the second one answers first
+        store.accept(stepRecorded("inv-1", "Expanded variable: error", "OK"));
+        List<ActivityStore.Step> steps = store.current().steps();
+        assertEquals(2, steps.size(), "no extra step without a start");
+        assertEquals("Expanded variable: error", steps.get(0).title(), "order kept: the first call stays first");
+        assertEquals("OK", steps.get(0).status());
+        assertEquals("2026-11-24T10:00:01Z", steps.get(0).startedAt(), "its start time is kept");
+        assertEquals("Expanded variable: error.cause", steps.get(1).title());
+        assertEquals("OK", steps.get(1).status());
+
+        ActivityStore other = new ActivityStore();
+        other.accept(started("inv-2"));
+        other.accept(stepStarted("inv-2", "A"));
+        other.accept(stepStarted("inv-2", "B"));
+        other.accept(stepRecorded("inv-2", "B", "OK"));
+        other.accept(finished("inv-2"));
+        for (ActivityStore.Step step : other.current().steps())
+            assertFalse(step.running(), "no step stays running at the end: " + step.title());
+    }
+
+    private static String event(String type, String id, String at, String kind, String title, String status) {
+        return enc("{\"type\":\"" + type + "\",\"investigationId\":\"" + id + "\",\"at\":\"" + at + "\",\"kind\":\"" + kind
+                + "\",\"title\":\"" + title + "\"" + (status == null ? "" : ",\"status\":\"" + status + "\",\"details\":[],\"durationMs\":5") + "}");
+    }
+
+    @Test @DisplayName("AS-U13 parallel calls whose title changes when done (a wait and a variable read): each result goes to the running step of its own kind")
+    void asU13() {
+        ActivityStore store = new ActivityStore();
+        store.accept(started("inv-1"));
+        store.accept(event("stepStarted", "inv-1", "2026-11-24T10:00:01Z", "STOP", "Waiting for the program to pause", null));
+        store.accept(event("stepStarted", "inv-1", "2026-11-24T10:00:02Z", "INSPECT", "Expanded variable: x", null));
+        store.accept(event("stepRecorded", "inv-1", "2026-11-24T10:00:03Z", "STOP", "Paused at breakpoint: A.b, line 3", "OK"));
+        List<ActivityStore.Step> steps = store.current().steps();
+        assertEquals(2, steps.size());
+        assertEquals("Paused at breakpoint: A.b, line 3", steps.get(0).title(), "the wait's result goes to the wait, not to the newer read");
+        assertEquals("2026-11-24T10:00:01Z", steps.get(0).startedAt());
+        assertTrue(steps.get(1).running(), "the read is still running");
+    }
+
+    @Test @DisplayName("AS-U14 the agent finishes while another call is still running: the cleanup step is completed as OK, the other one UNKNOWN")
+    void asU14() {
+        ActivityStore store = new ActivityStore();
+        store.accept(started("inv-1"));
+        store.accept(event("stepStarted", "inv-1", "2026-11-24T10:00:01Z", "CLEANUP", "Finishing the investigation and cleaning up", null));
+        store.accept(event("stepStarted", "inv-1", "2026-11-24T10:00:02Z", "INSPECT", "Listed threads", null));
+        store.accept(finished("inv-1"));
+        List<ActivityStore.Step> steps = store.current().steps();
+        assertEquals(2, steps.size());
+        assertEquals("OK", steps.get(0).status(), "the agent's own finish is OK even when it is not the last step");
+        assertEquals("UNKNOWN", steps.get(1).status());
+    }
 }

@@ -469,4 +469,32 @@ class SessionReportTest {
         assertEquals(reply, session.withReportFile("inv-2", reply), "another investigation: unchanged");
         assertEquals(reply, new SessionReport(ReportRecorder.off()).withReportFile("inv-1", reply), "reports off: unchanged");
     }
+
+    @Test
+    @DisplayName("SR-U18 what a call sent to Eclipse is added to its technical details: the bridge command and whether it used the program's JVM; the agent's reply loses the plugin's mark (30 Nov)")
+    void srU18() {
+        call("begin_debug_investigation", Map.of(), false, BEGIN);
+        report.toolCalled("claude-code", "wait_for_stop", Map.of("investigationId", "inv-1", "launchName", "Orders"), false,
+                STOP, 12, List.of("Bridge: WAIT_FOR_STOP", "TargetVM: used"));
+        call("set_breakpoint", Map.of("investigationId", "inv-1", "typeName", "a.B", "lineNumber", 5), false,
+                "{\"status\":\"success\",\"created\":true}");
+        List<ReportEvent.StepRecorded> steps = captured.steps();
+        List<String> wait = steps.get(0).details(), bp = steps.get(1).details();
+        int tech = wait.indexOf(ReportEvent.TECHNICAL_DETAILS);
+        assertTrue(tech >= 0, "technical part");
+        assertEquals(List.of("Bridge: WAIT_FOR_STOP", "TargetVM: used"), wait.subList(wait.size() - 2, wait.size()), "added last, in the technical part");
+        assertTrue(bp.stream().noneMatch(l -> l.startsWith("Bridge:") || l.startsWith("TargetVM:")), "nothing added when nothing was passed");
+
+        BridgeTrace.begin();
+        String reply = BridgeTrace.note("GET_STACK Orders 5", "{\"targetVm\":true,\"status\":\"success\"}", true);
+        BridgeTrace.note("GET_STACK Orders 5", "{\"status\":\"success\"}", true);
+        BridgeTrace.note("GET_THREADS Orders", "{\"status\":\"success\"}", true);
+        BridgeTrace.Sent sent = BridgeTrace.end();
+        assertEquals("{\"status\":\"success\"}", reply, "the agent sees the reply without the mark");
+        assertEquals(List.of("Bridge: GET_STACK, GET_THREADS", "TargetVM: used"), sent.lines());
+        assertEquals(List.of(), BridgeTrace.end().lines(), "forgotten after the call");
+        assertEquals("{}", BridgeTrace.strip("{\"targetVm\":true}"));
+        assertEquals("{\"status\":\"success\"}", BridgeTrace.note("X", "{\"targetVm\":true,\"status\":\"success\"}", true),
+                "outside a tool call the mark is still removed");
+    }
 }
