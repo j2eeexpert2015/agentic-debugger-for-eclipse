@@ -783,3 +783,89 @@ body{display:block!important}
 .rcol #cc{margin:0 0 12px}
 .rcol #cc .card.fin{margin:0}
 .tofin{color:var(--accent);text-decoration:none}.tofin:hover{text-decoration:underline}
+/* ===== 1 Dec 2026 (Agent Debug Recorder for IntelliJ; report/ORIGIN.md there), kept after the Eclipse layout of
+   1 Dec (e3d030d) was taken over: the rules for the sizes of an IDE editor tab that the new layout does not cover.
+   (The layout rules of this block, conclusion position and one-column order, gave way to the Eclipse layout.)
+   Checked at 510x418 (split tab, laptop), 1023x418 (tab, laptop), 1363x618 (maximized, laptop), 1580x730 (tab, Full HD)
+   and 1918x968 (maximized, Full HD) with docs/tools/ide-view-simulator.html and browser test BR-04. Nothing is cut off
+   at any of these sizes: text fits, wraps or moves to its own line. ===== */
+/* section titles never wrap */
+.phd b,.phd2 b{white-space:nowrap}
+/* All tool calls: fixed columns; the title wraps, number, status, time and duration never get cut */
+table.c{table-layout:fixed}
+table.c td:nth-child(1){width:2.2em}
+table.c td:nth-child(2){width:4.4em}
+table.c td:nth-child(3){overflow-wrap:anywhere}
+table.c td:nth-child(4){width:3.4em}
+table.c td:nth-child(5){width:5.8em;text-align:right;padding-right:6px}
+/* diagram boxes: in a narrow box the status moves under the title instead of being cut */
+.stage .nd{container-type:inline-size}
+@container (max-width:260px){
+  .stage .nd .ns{grid-column:1/-1!important;grid-row:2!important;justify-self:start!important;margin-top:3px!important;overflow:visible!important}
+  .stage .nd .ns .tx{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .stage .nd .nv{grid-row:3}
+  .stage .nd .nm{grid-row:4}
+}
+/* large windows: the diagram keeps its natural width instead of stretching */
+.rcol #ad .p1l{max-width:820px;width:100%;margin:0 auto}
+/* compact top: the replay bar takes less height */
+#scrub .sb{margin-top:3px;padding:2px 10px}
+/* the agent's write-up: tables and code blocks */
+.md .mdtw{overflow-x:auto;margin:6px 0 10px}
+.md table.mdt{border-collapse:collapse;font-size:var(--f-body);min-width:60%}
+.md table.mdt th{font:600 var(--f-small) var(--sans);color:var(--muted);text-align:left;padding:4px 12px 4px 0;border-bottom:1.5px solid var(--line2)}
+.md table.mdt td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+.md pre.mdc{margin:6px 0 10px}
+/* a narrow tab: the replay controls on fewer rows */
+@media (max-width:700px){.nowbar .ctl label,.nowbar .ctl .cnt2,.nowbar .ctl select:first-of-type{display:none}}
+@media (max-width:600px){.nowbar .ctl button:nth-of-type(4){display:none}}
+.st.bad{background:var(--bad)}
+/* ===== 1 Dec 2026 (Agent Debug Recorder for IntelliJ, parked fix kept after the Eclipse layout): the diagram in a
+   narrow column (a split editor tab, 510 px): the two sides one above the other, so every box gets the full width and
+   the page never scrolls sideways ===== */
+.rcol #ad .p1l,#ad .p1l{container-type:inline-size}
+@container (max-width:560px){
+  .stage{grid-template-columns:minmax(0,1fr)!important;row-gap:12px}
+  .stage>div:nth-child(3):empty{display:none}
+  .stage .lane{gap:12px!important}
+}
+.stage .nd .nv,.stage .nd .ns .tx{word-break:normal!important;overflow-wrap:break-word!important}
+/* ===== 1 Dec 2026 (Ayan 16:30; mockup agent-view-tabs.html): Agent View tabs, one part at a time, full width ===== */
+#avbar{position:sticky;top:var(--avtop,0);z-index:29;display:flex;align-items:stretch;gap:12px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 10px;padding:0 6px;font:13px/1 var(--sans)}
+#avbar .avtabs{display:flex;flex:1;min-width:0;overflow-x:auto}
+#avbar .avt{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px 7px;color:var(--muted);font:500 13px var(--sans);white-space:nowrap;cursor:pointer}
+#avbar .avt:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+#avbar .avt.on{color:var(--text);border-bottom-color:var(--accent)}
+#avbar .avn{margin-left:6px;font:600 11px var(--mono);color:var(--muted)}
+#avbar .avlbl{padding:9px 6px;color:var(--muted)}
+#avbar .avsw{display:flex;align-items:center;gap:0;flex:none}
+#avbar .avsw button{border:1px solid var(--line2);background:var(--panel);color:var(--muted);padding:3px 9px;font:500 12px var(--sans);cursor:pointer}
+#avbar .avsw button:first-child{border-radius:5px 0 0 5px}#avbar .avsw button:last-child{border-radius:0 5px 5px 0;border-left:0}
+#avbar .avsw button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+body.av #app>.cl2{display:block!important}
+body.av .lcol,body.av .rcol{display:contents!important}
+body.av #hd,body.av #cc,body.av #dbg,body.av #rs,body.av #ad{display:none!important}
+body.av-cc #cc{display:block!important}
+body.av-pr #hd,body.av-ag #hd{display:block!important}
+body.av-pr #hd #ag{display:none!important}
+body.av-ag #hd .prompt{display:none!important}
+body.av-ag #ag .phd{pointer-events:none}body.av-ag #ag .phd .fold{display:none}
+body.av-cc #cc:empty::after{content:'The agent has not finished yet; its conclusion appears here.';display:block;padding:14px;color:var(--muted)}
+body.av-cc #cc:empty{display:block!important}
+body.av-tl #dbg{display:block!important}
+body.av-rs #rs{display:block!important}
+/* narrow pages: the tabs wrap onto a second line instead of hiding under the One page | Tabs switch */
+@media (max-width:759px){#avbar{flex-wrap:wrap;gap:0 8px}#avbar .avtabs{flex-wrap:wrap;overflow:visible}#avbar .avt{padding:7px 9px 5px}#avbar .avsw{padding:4px 0 6px}}
+/* Tabs view (Ayan 1 Dec 16:39): the chosen section takes the whole screen, full width, and its diagram grows with it */
+body.av #app{max-width:none}
+body.av #hd,body.av #cc,body.av #dbg,body.av #rs,body.av #ad{min-height:calc(100vh - var(--avtop,0px) - 60px);box-sizing:border-box}
+body.av-rs #rs svg{width:100%!important;max-width:calc(var(--svgw,440px) * 2)!important;height:auto!important;display:block;margin:0 auto}
+/* Tabs, "Communication and call log" (Ayan 16:46): the agent diagram at its One page size on the left, the call log beside it
+   on the right using the rest of the width. The diagram stays in view while the call log scrolls with the page.
+   A fixed 760px column: the diagram is a size container, so it has no width of its own for a minmax() track to use. */
+body.av-ad #ad{display:block!important}
+body.av-ad #ad>.phd{display:none}
+body.av-ad #ad .p1b{display:grid!important;grid-template-columns:760px minmax(0,1fr)!important;grid-template-areas:none!important;gap:14px;align-items:start}
+body.av-ad #ad .p1l{max-width:none!important;width:100%;position:sticky;top:calc(var(--avtop,0px) + 46px);grid-area:auto!important}
+body.av-ad #ad .p1r{grid-area:auto!important;min-width:0}
+@media (max-width:1099px){body.av-ad #ad .p1b{grid-template-columns:minmax(0,1fr)!important}body.av-ad #ad .p1l{position:static}}

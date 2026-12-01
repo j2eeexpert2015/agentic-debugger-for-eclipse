@@ -181,4 +181,24 @@ class ActivityAppTest {
         assertTrue(page.contains("@media (min-width:760px)") && !page.contains("880px") && !page.contains(">=880"),
                 "two columns from 760 px");
     }
+
+    @Test
+    @DisplayName("AA-U11: One page (default) | Tabs; tabs in Ayan's order, each section full width; Communication and call log side by side; the Conclusion jumps open its tab")
+    void aaU11() {
+        String page = ActivityApp.shell(false);
+        assertTrue(page.contains("var AV_TABS=[['tl','Timeline'],['ad','Communication and call log'],['rs','Runtime sequence'],['pr','Prompt'],\n"
+                + "  ['cc','Conclusion'],['ag','Agent details']];"), "the six tabs, in order");
+        assertTrue(page.contains("var avOn=false,avTab='tl';"), "One page is the default; Tabs starts on Timeline");
+        assertTrue(page.contains("function avSet(view,tab){") && page.contains("function avBar(){") && page.contains("tcFit();lgFit();avBar();"),
+                "the bar is drawn with the page");
+        assertTrue(page.contains("if(to==='fin'&&avOn)return avSet(null,'cc');") && page.contains("onclick=\"if(avOn)return avSet(null,\\'cc\\');"),
+                "the end pop-up and the Timeline link open the Conclusion tab");
+        assertTrue(page.indexOf("var AV_TABS=") < page.indexOf("(function(){if(window.AD_MODEL)adUpdate(window.AD_MODEL);else draw(0);})();"),
+                "the page is first drawn after the tab code is there");
+        assertTrue(page.contains("body.av-ad #ad .p1b{display:grid!important;grid-template-columns:760px minmax(0,1fr)!important;"),
+                "diagram at its One page size, call log beside it");
+        assertFalse(page.contains("max-width:1100px"), "no 1100 px cap: each tab is full width");
+        assertTrue(page.contains("body.av #hd,body.av #cc,body.av #dbg,body.av #rs,body.av #ad{display:none!important}"),
+                "Tabs shows one section at a time");
+    }
 }
