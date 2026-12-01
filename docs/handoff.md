@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (1 Dec, theme-and-timeline-2): unit tests report 90, mcp-server 43, testing 23, eclipse-plugin 141; UI tests
+- Expected (1 Dec, agent-view-tabs-1): unit tests report 91, mcp-server 43, testing 23, eclipse-plugin 141; UI tests
   10; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,12 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`agent-view-tabs-no-storage-1.zip` (1 Dec 22:05, branch `work/agent-view-tabs`, on top of -1 and the CI fix): GitHub Actions Stage 2b (UI tests, Windows runner) failed UI-06a..e twice: `Could not prepare the Agent Activity window: SWTException: Waiting for Edge operation to terminate timed out` 5 s after start, then "no Agent Activity page loaded". Earlier branches passed Stage 2b; Ayan's machine passes 10/10 with the new page. The only new thing the page does at load is read the One page | Tabs choice from browser storage (`localStorage`, not used by the old page). Removed: the page no longer reads or writes browser storage, every load starts on One page. AA-U11 checks there is no `localStorage`. Checked here: ActivityAppTest 11/11 with `\n` and `\r\n`, HtmlReportWriterTest 7/7, tabs work in Chrome. Proof is the next Stage 2b run. The window that stays blank after a failed Edge start remains OPEN-91.
+
+`agent-view-tabs-1.zip` (1 Dec 16:55, branch `work/agent-view-tabs` from main after `work/theme-and-timeline` is merged; OPEN-89): Agent View tabs in Agent Activity and the HTML report (Ayan 16:30-16:50, try-outs `DebuggingDemoApplication-v3-TABS.html` 1-4). A bar under the status bar: **One page | Tabs**. One page (default) is the OPEN-87 page unchanged. Tabs: Timeline, Communication and call log, Runtime sequence, Prompt, Conclusion, Agent details; one section at a time, full width (no 1100 px cap, Ayan 16:39), Communication and call log side by side (diagram 760 px on the left, sticky; Ayan 16:46). Nothing is drawn twice: CSS classes on the body (`av`, `av-<tab>`) choose the section. `activity-app.js` is now the IntelliJ copy's (same base, plus md tables/code, FAILED/INFO, `isIJ()` wording for RECORDED models only, the fixed "Go to the Conclusion" text) with its mockup code removed and the tabs added at the end; the start-up `adUpdate`/`draw` call moved to the last line so `draw()` finds the tab list. Test AA-U11. Checked here: ActivityAppTest 11/11 and HtmlReportWriterTest 7/7 (JUnit stand-in, Maven Central not reachable from the sandbox); in Chrome every tab, both conclusion jumps, the remembered choice, dark, 600/1000/1100/1600/1920 px, replay, no script errors. To check by Ayan: the live view in Eclipse (Edge WebView2), both views.
+
+`agent-view-tabs-ci-fix-1.zip` (1 Dec 20:35, same branch): GitHub Actions (Windows runner) failed AA-U11 "the six tabs, in order": with no `.gitattributes` the runner checks `activity-app.js` out with `\r\n`, and that check spans a line break. AA-U11 now compares the page with `\r\n` turned into `\n`. Checked here with both `\n` and `\r\n` files: ActivityAppTest 11/11. Ayan's local run and the live view were fine (report v3 18:30 with tabs).
 
 Results of `theme-and-timeline-2` (Ayan, 1 Dec): Eclipse Dark → Agent Activity dark, Preferences on Like Eclipse;
 Eclipse Light (restart) → light (recording 13:43-13:50). Full local run 14:19 green: unit tests, UI 10/10,
