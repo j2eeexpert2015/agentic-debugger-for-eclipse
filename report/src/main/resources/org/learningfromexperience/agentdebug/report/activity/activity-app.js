@@ -697,17 +697,15 @@ setInterval(function(){if(M&&M.live&&D&&D.finish==null&&!RPL.on&&!document.hidde
 // ---------- Agent View tabs (1 Dec 2026, Ayan 16:30; mockup agent-view-tabs.html, first tried in Agent Debug Recorder
 // for IntelliJ). "Tabs": one part of the page at a time, full width, like IntelliJ's Profiler; "One page": the page as
 // before. Nothing is drawn twice: the tabs only choose which of the page's parts is shown (CSS classes on the body),
-// and open that part if it was folded. The choice and the tab are remembered in this browser when it allows it.
+// and open that part if it was folded. The choice is not stored in the browser: on GitHub's Windows runner the
+// browser storage read at page load made Eclipse's Edge time out (1 Dec 2026, UI-06), so every load starts on One page.
 var AV_TABS=[['tl','Timeline'],['ad','Communication and call log'],['rs','Runtime sequence'],['pr','Prompt'],
   ['cc','Conclusion'],['ag','Agent details']];
 var avOn=false,avTab='tl';  // One page is the default; Tabs is the second view
-(function(){try{var v=localStorage.getItem('adView');if(v)avOn=v==='tabs';var t=localStorage.getItem('adTab');
-  if(t&&AV_TABS.some(function(x){return x[0]===t;}))avTab=t;}catch(x){}})();
 function avOpen(){if(!avOn)return;
   if(avTab==='rs')rsFolded=false;if(avTab==='ad'){p1Folded=false;lgFolded=false;}if(avTab==='ag')agFolded=false;
   if(avTab==='pr')promptAll=true;if(avTab==='cc')finOpen=true;if(avTab==='tl')tlFolded=false;}
 function avSet(view,tab){if(view)avOn=view==='tabs';if(tab)avTab=tab;
-  try{localStorage.setItem('adView',avOn?'tabs':'page');localStorage.setItem('adTab',avTab);}catch(x){}
   // a message still flying was placed for the old layout: stop it, the next one is placed for the new layout
   document.querySelectorAll('.stage .pk').forEach(function(p){try{p.getAnimations().forEach(function(x){x.cancel();});}catch(x){}
     p.style.opacity='0';});

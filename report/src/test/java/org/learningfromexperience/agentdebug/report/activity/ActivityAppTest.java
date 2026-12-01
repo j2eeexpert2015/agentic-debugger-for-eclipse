@@ -200,6 +200,7 @@ class ActivityAppTest {
         assertTrue(page.contains("body.av-ad #ad .p1b{display:grid!important;grid-template-columns:760px minmax(0,1fr)!important;"),
                 "diagram at its One page size, call log beside it");
         assertFalse(page.contains("max-width:1100px"), "no 1100 px cap: each tab is full width");
+        assertFalse(page.contains("localStorage"), "no browser storage: it made Eclipse's Edge time out on the Windows runner");
         assertTrue(page.contains("body.av #hd,body.av #cc,body.av #dbg,body.av #rs,body.av #ad{display:none!important}"),
                 "Tabs shows one section at a time");
     }
