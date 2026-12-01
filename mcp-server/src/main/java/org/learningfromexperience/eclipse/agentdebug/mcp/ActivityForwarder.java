@@ -5,6 +5,7 @@ import java.io.PrintStream;
 
 import org.learningfromexperience.agentdebug.report.ActivityEvents;
 import org.learningfromexperience.agentdebug.report.DebugReportListener;
+import org.learningfromexperience.agentdebug.report.IdeLook;
 import org.learningfromexperience.agentdebug.report.ReportEvent;
 
 /**
@@ -17,6 +18,9 @@ import org.learningfromexperience.agentdebug.report.ReportEvent;
  *
  * <p><b>Wire format.</b> One bridge command per event: {@code ACTIVITY_EVENT <base64url(JSON)>}, authenticated like
  * every bridge command; the JSON is {@link ActivityEvents}, the same the HTML report is built from.
+ *
+ * <p><b>Eclipse's look.</b> Eclipse answers each event with its look ({@code "ideLook":"dark"} or {@code "light"});
+ * it is kept in {@link IdeLook}, so the HTML report opens in the same look (1 Dec 2026).
  *
  * <p><b>Older plugins.</b> A plugin without the Agent Activity view answers "Unknown command": the forwarder then
  * stops sending for the rest of the session and says so once on stderr. When Eclipse cannot be reached the event is
@@ -82,6 +86,7 @@ final class ActivityForwarder implements DebugReportListener {
         String command = COMMAND + " " + ActivityEvents.encode(text);
         try {
             String reply = bridge.send(command);
+            IdeLook.seen(reply);   // Eclipse's look, for the HTML report (1 Dec 2026)
             if (reply != null && reply.contains("Unknown command")) {
                 unsupported = true;
                 log.println("[Eclipse Agentic Debugger] The Eclipse plugin has no Agent Activity view yet; "

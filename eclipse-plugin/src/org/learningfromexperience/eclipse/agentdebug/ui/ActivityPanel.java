@@ -5,7 +5,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTError;
 import org.eclipse.swt.browser.Browser;
@@ -63,6 +62,8 @@ final class ActivityPanel {
     private final Consumer<String> listener = id -> scheduleRefresh();
     /** Polls in a row in which the page was not ready while visible; at 3 the page is loaded again. */
     private int notReady;
+    /** The look the page shows (dark or light); when Eclipse's look changes, the page follows ({@link ActivityLook}). */
+    private boolean shownDark;
 
     /**
      * @param parent where the browser (or the text fallback) is created
@@ -96,7 +97,7 @@ final class ActivityPanel {
                     return action(arguments);
                 }
             };
-            browser.setText(ActivityApp.shell(dark()));
+            browser.setText(ActivityApp.shell(shownDark = ActivityLook.refresh()));
         } catch (SWTError noBrowser) {
             browser = null;
             text = new Text(parent, SWT.MULTI | SWT.READ_ONLY | SWT.WRAP | SWT.V_SCROLL);
@@ -111,8 +112,19 @@ final class ActivityPanel {
     private void poll() {
         Control control = control();
         if (disposed || control == null || control.isDisposed()) return;
+        followLook();
         if (shown != ActivityStore.global().revision()) refresh();
         control.getDisplay().timerExec(POLL_MS, poll);
+    }
+
+    /**
+     * 1 Dec 2026: the page takes Eclipse's look when it changes (Like Eclipse) or the choice changes in Preferences,
+     * without loading again: the scroll position stays.
+     */
+    private void followLook() {
+        boolean dark = ActivityLook.refresh();
+        if (dark == shownDark || browser == null || browser.isDisposed() || !pageReady()) return;
+        if (browser.execute("adLook(" + dark + ");")) shownDark = dark;
     }
 
     private void scheduleRefresh() {
@@ -153,7 +165,7 @@ final class ActivityPanel {
         } else {
             // The script could not run: the page is not (or no longer) there. Load it again; a poll fills it.
             loaded = false;
-            browser.setText(ActivityApp.shell(dark()));
+            browser.setText(ActivityApp.shell(shownDark = ActivityLook.refresh()));
         }
     }
 
@@ -169,7 +181,7 @@ final class ActivityPanel {
         browser.setVisible(false);   // makes Edge take note of its visibility again, so it draws
         browser.setVisible(true);
         browser.getParent().layout(true, true);
-        browser.setText(ActivityApp.shell(dark()));
+        browser.setText(ActivityApp.shell(shownDark = ActivityLook.refresh()));
     }
 
     /**
@@ -188,7 +200,7 @@ final class ActivityPanel {
 
     /**
      * The page's buttons and links: {@code open} (class, line) opens the source at that line, {@code openReport} opens
-     * the HTML report in the system browser, {@code copyReportPath} copies the report's path, {@code theme} ("dark" or "light") keeps the look the user chose.
+     * the HTML report in the system browser, {@code copyReportPath} copies the report's path, {@code theme} ("dark" or "light") keeps the look the user chose ({@link ActivityLook}).
      * Returns a short message the page shows for a moment. Runs on the UI thread; never throws.
      */
     private String action(Object[] arguments) {
@@ -234,11 +246,10 @@ final class ActivityPanel {
                     return "";
                 }
                 case "theme" -> {
-                    // The page has already switched; kept for the next load, in this window and the docked view.
-                    var preferences = InstanceScope.INSTANCE.getNode(PLUGIN_ID);
-                    preferences.put(PerspectivePolicy.ACTIVITY_THEME,
-                            "dark".equals(arguments.length > 1 ? String.valueOf(arguments[1]) : "") ? "dark" : "light");
-                    preferences.flush();
+                    // The page has already switched; kept as the choice (Light or Dark in Preferences), in this window
+                    // and the docked view, and for the HTML report.
+                    shownDark = "dark".equals(arguments.length > 1 ? String.valueOf(arguments[1]) : "");
+                    ActivityLook.choose(shownDark ? ActivityLook.DARK : ActivityLook.LIGHT);
                     return "";
                 }
                 default -> {
@@ -249,8 +260,6 @@ final class ActivityPanel {
             return "Failed: " + failure.getMessage();
         }
     }
-
-    private static final String PLUGIN_ID = "org.learningfromexperience.eclipse.agentdebug";
 
     /** OPEN-62: "Stop and clean up": asks once, then cleans up in the background and marks the run stopped. */
     private static void confirmAndStop() {
@@ -271,15 +280,6 @@ final class ActivityPanel {
         });
         job.setUser(false);
         job.schedule();
-    }
-
-    /** True when the user chose the dark look (the Dark / Light button of the page); light by default. */
-    private static boolean dark() {
-        try {
-            return "dark".equals(InstanceScope.INSTANCE.getNode(PLUGIN_ID).get(PerspectivePolicy.ACTIVITY_THEME, "light"));
-        } catch (RuntimeException unreadable) {
-            return false;
-        }
     }
 
     private static int parseLine(String text) {

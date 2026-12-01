@@ -67,6 +67,7 @@ Watch the Agent Activity window during the runs above, and do these extra cases:
 | D4 | Agent stops | press Stop in the Copilot chat in the middle of a run | after 2 minutes the warning "no agent activity"; the agent's own program and breakpoints are cleaned up at the latest after 10 minutes (banner: ended without the agent finishing it) |
 | D5 | Reports off | close the test Eclipse, `set AGENTDEBUG_REPORT=off` in the cmd window, start it from that window with `java dev-e2e/DevE2E.java start`, run C2 | no report file is written and Open HTML Report has nothing to open (not checked how it shows that; I think Copilot passes the variable on to our server, also not checked) |
 | D6 | Copilot Chat comes along (OPEN-59) | start any of C1 to C3 from the Java or Resource perspective with the Copilot Chat open | Eclipse switches to Debug and the Copilot Chat is there with the same conversation, still running; typing in it works |
+| D7 | Look follows Eclipse (1 Dec 2026) | Preferences > Agentic Debugger > Look of Agent Activity: Like Eclipse; run any of C1 to C3 once with Eclipse's Light theme and once with its Dark theme (Window > Preferences > Appearance, restart) | Agent Activity and the HTML report are light, then dark; choosing Light or Dark in Preferences changes the open page within a second; the page's button sets the Preferences row |
 
 Send: a screenshot per case, and anything that looked wrong.
 

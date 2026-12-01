@@ -131,7 +131,10 @@ public class AgentActivityUiTest {
         for (int k = 0; k < run.events.size(); k++) {
             String event = run.events.get(k);
             String type = type(event);
-            assertEquals("{\"status\":\"success\"}", send(token, event), name + " event " + k + " (" + type + ")");
+            // Since 1 Dec 2026 the answer also carries Eclipse's look, for the HTML report.
+            String answer = send(token, event);
+            assertTrue(answer.matches("\\{\"status\":\"success\",\"ideLook\":\"(dark|light)\"\\}"),
+                    name + " event " + k + " (" + type + "): " + answer);
             if (type.equals("stepStarted")) started++;
             if (type.equals("stepRecorded")) recorded++;
             boolean finished = type.equals("investigationFinished");

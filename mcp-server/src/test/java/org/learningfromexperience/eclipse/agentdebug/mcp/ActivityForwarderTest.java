@@ -23,7 +23,7 @@ import org.learningfromexperience.agentdebug.report.ReportEvent.StepKind;
 import org.learningfromexperience.agentdebug.report.ReportEvent.StepStatus;
 
 /**
- * Unit tests (JUnit 5) for {@link ActivityForwarder} (AF-U1 to AF-U4, OPEN-36): the events for the Agent Activity view
+ * Unit tests (JUnit 5) for {@link ActivityForwarder} (AF-U1 to AF-U5, OPEN-36): the events for the Agent Activity view
  * become one authenticated bridge command each, as JSON; an older plugin or an unreachable Eclipse never breaks
  * anything. No Eclipse needed; run by {@code mvn clean package}.
  *
@@ -110,5 +110,19 @@ class ActivityForwarderTest {
         forwarder.stepRecorded(new ReportEvent.StepRecorded("inv-1", Instant.now(), StepKind.INSPECT, StepStatus.OK,
                 "Read program output", List.of("x".repeat(ActivityForwarder.MAX_JSON_CHARS)), List.of(), 1));
         assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    @DisplayName("AF-U5 Eclipse's look in its answer is kept for the HTML report (IdeLook)")
+    void afU5() {
+        try {
+            org.learningfromexperience.agentdebug.report.IdeLook.reset();
+            ActivityForwarder forwarder = new ActivityForwarder(
+                    command -> "{\"status\":\"success\",\"ideLook\":\"dark\"}", log);
+            forwarder.eventsDropped(1);
+            assertTrue(org.learningfromexperience.agentdebug.report.IdeLook.dark());
+        } finally {
+            org.learningfromexperience.agentdebug.report.IdeLook.reset();
+        }
     }
 }
