@@ -140,9 +140,11 @@ plain. When a problem was found, the check runs again when the page is shown aga
 
 ## Status bar (all pages)
 
-When the setup check found something and no investigation is shown: "⚠ Agentic Debugger: 1 thing to fix" (or "N
-things to fix") at the **left** of the bottom bar, just before Eclipse's message area (Ayan 28 Nov 10:25: not next to
-Copilot's items on the right). The tooltip lists the problems, numbered, and "Click to open the setup check."; a
+When the setup check found something and no investigation is shown: a small amber dot, then "Agentic Debugger: 1
+setup item to review" (or "N setup items to review") in the bar's own colour, no warning sign (OPEN-92, Ayan 1 Dec 23:45,
+mockup `status-bar-note-mockup.html`, option 2), at the **left** of the bottom bar, just before Eclipse's message area
+(Ayan 28 Nov 10:25: not next to Copilot's items on the right). The tooltip has the title "Agentic Debugger setup", one
+bulleted line per problem, and "Click to open the setup check."; a
 click opens the main page. It follows a fix made anywhere: a change to Copilot's settings or ours runs the quiet
 check again two seconds later, and while a problem is shown the quiet check runs every minute (it only reads files
 and settings). The main page link reads "GitHub Copilot (not installed)" when Copilot is missing.

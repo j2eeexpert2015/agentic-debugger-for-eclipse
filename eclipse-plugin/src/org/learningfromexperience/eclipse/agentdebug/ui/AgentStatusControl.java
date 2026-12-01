@@ -24,7 +24,7 @@ import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
  * "● Agent: thinking · 8 s" when the agent works without the debugger and red "● Agent: waiting for a pause · 12 s"
  * (running, paused) while it debugs, the same colours as the Agent Activity banner (OPEN-48); green "finished" or
  * yellow "ended without finish" with the time taken at the end, empty when no agent has debugged yet (OPEN-61: then
- * "Agentic Debugger: 1 thing to fix" in amber when the setup check found a problem; a click opens the preferences). A click opens the Agent Activity view. Added to the bottom trim by {@link StatusTrim}.
+ * a small amber dot and "Agentic Debugger: 1 setup item to review" in the bar's own colour (OPEN-92) when the setup check found a problem; a click opens the preferences). A click opens the Agent Activity view. Added to the bottom trim by {@link StatusTrim}.
  *
  * @author Ayan Dutta
  */
@@ -36,6 +36,9 @@ public final class AgentStatusControl {
     private static final Color ENDED = new Color(0xa1, 0x62, 0x07);
 
     private Label label;
+    /** OPEN-92: the small amber dot before the setup note; hidden (and taking no space) otherwise. */
+    private Label dot;
+    private Color dotColour;
     private boolean blink;
     private final Consumer<String> listener = id -> schedule();
     private final Runnable tick = this::tick;
@@ -59,7 +62,7 @@ public final class AgentStatusControl {
 
     private Control createControl(Composite parent) {
         Composite box = new Composite(parent, SWT.NONE);
-        GridLayout layout = new GridLayout(1, false);
+        GridLayout layout = new GridLayout(2, false);
         layout.marginHeight = 0;
         layout.marginWidth = 0;
         box.setLayout(layout);
@@ -71,6 +74,14 @@ public final class AgentStatusControl {
         }
         LIVE.put(shell, this);
         layout.marginWidth = 4;
+        layout.horizontalSpacing = 5;
+        dot = new Label(box, SWT.NONE);
+        dot.setText("\u25CF");
+        GridData dotData = new GridData(SWT.LEFT, SWT.CENTER, false, true);
+        dotData.exclude = true;
+        dot.setLayoutData(dotData);
+        dot.setVisible(false);
+        dot.addListener(SWT.MouseUp, event -> openView());
         label = new Label(box, SWT.NONE);
         GridData data = new GridData(SWT.FILL, SWT.CENTER, true, true);
         data.widthHint = 270;   // the label keeps its width even while empty, so a later text is not clipped to nothing
@@ -90,6 +101,7 @@ public final class AgentStatusControl {
             ActivityStore.global().removeListener(listener);
             SetupCheckRunner.removeListener(setupListener);
             if (LIVE.get(shell) == this) LIVE.remove(shell);
+            if (dotColour != null) dotColour.dispose();
         });
         refresh();
         return box;
@@ -115,15 +127,16 @@ public final class AgentStatusControl {
         if (showingSetup) {
             // OPEN-61: no investigation to show, but the setup check found something: a quiet note, never a popup.
             // OPEN-69: says how many, lists them in the tooltip, and goes away by itself after a fix.
-            label.setText("\u26A0 Agentic Debugger: " + problems + (problems == 1 ? " thing to fix" : " things to fix"));
-            StringBuilder tip = new StringBuilder();
-            int n = 0;
-            for (String line : SetupCheckRunner.problemLines()) tip.append(++n).append(". ").append(line).append('\n');
-            label.setToolTipText(tip + "Click to open the setup check.");
-            label.setForeground(ENDED);
+            // OPEN-92 (Ayan 1 Dec 23:45): no warning sign; a small amber dot, the text in the bar's own colour.
+            String tip = StatusNote.tooltip(SetupCheckRunner.problemLines());
+            label.setText(StatusNote.text(problems));
+            label.setToolTipText(tip);
+            label.setForeground(null);
+            showDot(tip);
             label.getParent().layout(true);
             return;
         }
+        hideDot();
         label.setToolTipText("Agent Activity: click to open the view");
         label.setText(text == null ? "" : (running && !blink ? "\u25CB " : "\u25CF ") + text);
         String phase = ActivityPage.phase(inv);
@@ -137,6 +150,26 @@ public final class AgentStatusControl {
         Display display = label.getDisplay();
         display.timerExec(-1, tick);
         if (inv != null && !inv.finished()) display.timerExec(1000, tick);
+    }
+
+    /** Shows the dot, in an amber that suits the bar's background (light or dark). */
+    private void showDot(String tip) {
+        if (dot == null || dot.isDisposed()) return;
+        if (dotColour == null) {
+            org.eclipse.swt.graphics.RGB bar = dot.getBackground().getRGB();
+            int[] c = StatusNote.dotColour(ActivityLook.darkColour(bar.red, bar.green, bar.blue));
+            dotColour = new Color(dot.getDisplay(), c[0], c[1], c[2]);
+        }
+        dot.setForeground(dotColour);
+        dot.setToolTipText(tip);
+        ((GridData) dot.getLayoutData()).exclude = false;
+        dot.setVisible(true);
+    }
+
+    private void hideDot() {
+        if (dot == null || dot.isDisposed() || !dot.getVisible()) return;
+        ((GridData) dot.getLayoutData()).exclude = true;
+        dot.setVisible(false);
     }
 
     private void tick() {
