@@ -185,7 +185,9 @@ class ActivityAppTest {
     @Test
     @DisplayName("AA-U11: One page (default) | Tabs; tabs in Ayan's order, each section full width; Communication and call log side by side; the Conclusion jumps open its tab")
     void aaU11() {
-        String page = ActivityApp.shell(false);
+        // Windows line endings: GitHub's Windows runner checks the page out with \r\n (no .gitattributes), and one
+        // check below spans a line break (1 Dec 2026, CI failure after agent-view-tabs-1)
+        String page = ActivityApp.shell(false).replace("\r\n", "\n");
         assertTrue(page.contains("var AV_TABS=[['tl','Timeline'],['ad','Communication and call log'],['rs','Runtime sequence'],['pr','Prompt'],\n"
                 + "  ['cc','Conclusion'],['ag','Agent details']];"), "the six tabs, in order");
         assertTrue(page.contains("var avOn=false,avTab='tl';"), "One page is the default; Tabs starts on Timeline");
