@@ -44,8 +44,14 @@ public final class PerspectivePolicy {
      */
     public static final String FLOATING_ACTIVITY_VIEW = "activityViewFloating";
 
-    /** Preference key: the look of the Agent Activity page, "dark" or "light" (default); set by its Dark / Light button. */
-    public static final String ACTIVITY_THEME = "activityTheme";
+    /**
+     * Preference key: the look of the Agent Activity page and the HTML report: "auto" (Like Eclipse, default, also when
+     * nothing is stored), "light" or "dark"; set in Preferences or by the page's Light / Dark button ({@link ActivityLook}).
+     *
+     * <p>A new key since 1 Dec 2026: the old key {@code activityTheme} (light by default, saved by any click on the page's
+     * button) is no longer read, so an old click does not stop the page from following Eclipse (Ayan's run 13:24).
+     */
+    public static final String ACTIVITY_THEME = "activityLook";
 
     /**
      * Preference key: open Agent Activity by itself when an agent investigation starts (Ayan, 30 Nov 00:05); on unless

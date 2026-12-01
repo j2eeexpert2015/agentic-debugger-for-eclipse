@@ -76,6 +76,7 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
             save(settings, PerspectivePolicy.OPEN_ACTIVITY_ON_START, onStart.getSelection());
             if (onStart.getSelection()) ActivityViewOpener.prepareIfKeptReady();
         });
+        look(debugs);
 
         // OPEN-58/OPEN-60: whether Eclipse asks before the agent runs code in the program; off by default.
         Composite code = PrefUi.group(root, "Code the agent runs", null);
@@ -86,6 +87,36 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
 
         setupCheck(root);
         return root;
+    }
+
+    /**
+     * 1 Dec 2026 (Ayan; mockup follow-eclipse-theme-mockup.html): "Look of Agent Activity: Like Eclipse / Light / Dark".
+     * Also the look of the HTML report. The page's Light / Dark button sets Light or Dark here.
+     */
+    private static void look(Composite debugs) {
+        Composite row = new Composite(debugs, SWT.NONE);
+        GridLayout layout = new GridLayout(4, false);
+        layout.marginWidth = 0;
+        layout.marginHeight = 0;
+        row.setLayout(layout);
+        Label label = new Label(row, SWT.NONE);
+        label.setText("Look of Agent Activity:  ⓘ");
+        String tip = "Like Eclipse (default): dark when Eclipse's theme is dark, light otherwise; it follows when Eclipse's"
+                + " look changes. Also the look of the HTML report. The Light / Dark button in Agent Activity sets Light"
+                + " or Dark here.";
+        label.setToolTipText(tip);
+        String chosen = ActivityLook.choice();
+        String[][] choices = {{ActivityLook.LIKE_ECLIPSE, "Like Eclipse"}, {ActivityLook.LIGHT, "Light"},
+                {ActivityLook.DARK, "Dark"}};
+        for (String[] choice : choices) {
+            Button radio = new Button(row, SWT.RADIO);
+            radio.setText(choice[1]);
+            radio.setToolTipText(tip);
+            radio.setSelection(choice[0].equals(chosen));
+            radio.addListener(SWT.Selection, event -> {
+                if (radio.getSelection()) ActivityLook.choose(choice[0]);
+            });
+        }
     }
 
     private void save(IEclipsePreferences settings, String key, boolean value) {

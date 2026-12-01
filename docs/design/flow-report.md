@@ -62,7 +62,7 @@ arrive, unless the user opened or closed one by hand (kept across updates, like 
 now pulses red in its node ("Evaluated expression: percent / 100"). Breakpoints never hit and "No stop was reached" appear
 only once the investigation is over (while it runs a breakpoint may still be hit). The toolbar has Flow (default) and
 Steps (the earlier step list with the current stop and the analysis; Expand All and Collapse All show only there);
-Follow works in both. Both looks here too: a Dark / Light button in the toolbar switches in place; Eclipse keeps the choice (preference `activityTheme`, light by default) for the window and the docked view.
+Follow works in both. Both looks here too: a Dark / Light button in the toolbar switches in place; Eclipse keeps the choice (preference `activityTheme`) for the window and the docked view. Since 1 Dec 2026 the default is **Like Eclipse**: dark when Eclipse's theme engine applies a dark theme (its preference `org.eclipse.e4.ui.css.swt.theme/themeid`) or the background of Eclipse's window is dark, light otherwise (also when it can't be told); the choice is kept under the key `activityLook` (the old `activityTheme`, saved by any click on the old button, is not read); Preferences > Agentic Debugger > "Look of Agent Activity" offers Like Eclipse, Light and Dark, and the button sets Light or Dark. The HTML report opens in the same look: Eclipse adds `"ideLook"` to its answer to each live event, and the MCP server writes the report with it (light when Eclipse said nothing).
 
 ## Phase 2 step 1 (implemented)
 
@@ -170,3 +170,7 @@ agent's (tagged).
 2. `purpose` arguments and their display.
 3. Value tracker and mismatch note.
 4. Skill text and the grader metric; one Claude trial with `--report` to see what the agent fills.
+
+## Layout since 1 Dec 2026 (OPEN-87)
+
+Left: one **Timeline** box: each step (Preparation, each pause, Program ended) holds the tool calls made in it (a call belongs to the last step begun before it; a pause's own wait call to that pause; at the end everything from the program's end or the clean-up on), each step's calls fold by its "N calls" chip, and By step | All calls switches to the flat list. Left, above the Timeline: the prompt and Agent details. Right: the Conclusion on top once the run ends (the Timeline ends with a link to it), Runtime sequence, Agent and debugger with its Call log. Every section folds; Runtime sequence and Agent details (agent, model, skill, effort, under the prompt) start folded. No section has a scroll bar of its own: they take the height they need and the page scrolls, with the status bar sticky at the top. Two columns from 760 px; below that one column: prompt, Agent details, Conclusion, Timeline, Runtime sequence, Agent and debugger.

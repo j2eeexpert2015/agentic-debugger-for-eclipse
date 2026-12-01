@@ -137,13 +137,48 @@ class ActivityAppTest {
     }
 
     @Test
-    @DisplayName("AA-U8: the call log is at most 440 px with its own scroll bar; Show all opens it to full length")
+    @DisplayName("AA-U8: no small scroll bars: the call log and every other section take the height they need, the page scrolls")
     void aaU8() {
         String page = ActivityApp.shell(false);
-        assertTrue(page.contains(".rcol #p1log #logsc{max-height:440px!important;overflow-y:auto!important"),
-                "440 px, scrolls inside");
-        assertTrue(page.contains(".rcol #ad .p1r.lgall #p1log #logsc{max-height:none!important;overflow:visible!important}"),
-                "Show all: full length");
+        assertTrue(page.contains(".rcol #p1log #logsc{max-height:none!important;overflow:visible!important}"), "call log full length");
+        assertFalse(page.contains("max-height:440px"), "no 440 px window any more");
+        assertTrue(page.contains("html,body{height:auto!important;overflow:visible!important}"), "the page scrolls");
+        assertTrue(page.contains(".lcol #dbg,#tcb,.flowcol{max-height:none!important;overflow:visible!important"), "timeline");
+        assertTrue(page.contains("#top{position:sticky!important;top:0"), "the status bar stays in view");
         assertFalse(page.contains("LG_MAX"), "no fixed window cut to whole entries any more");
+    }
+
+    @Test
+    @DisplayName("AA-U9: the report opens light or dark as asked; the page can follow a new look in place (adLook)")
+    void aaU9() {
+        ActivityStore.Investigation done = inv(true, List.of());
+        assertTrue(ActivityApp.report(done, 0, ZONE, "P").contains("</head><body class=\"light\">"), "light by default");
+        assertTrue(ActivityApp.report(done, 0, ZONE, "P", false).contains("</head><body class=\"light\">"));
+        assertTrue(ActivityApp.report(done, 0, ZONE, "P", true).contains("</head><body>"), "dark");
+        assertTrue(ActivityApp.shell(false).contains("function adLook(dark){"), "the live page follows without loading again");
+    }
+
+    @Test
+    @DisplayName("AA-U10: one Timeline box holds the tool calls by step (All calls: the flat list); every section folds (Runtime sequence and Agent details start folded); two columns from 760 px")
+    void aaU10() {
+        String page = ActivityApp.shell(false);
+        assertFalse(page.contains("id=\"tc\""), "no separate All tool calls box");
+        assertTrue(page.contains("<b>Timeline</b><span class=\"secsub\">what the agent asked and what the program did, step by step"));
+        assertTrue(page.contains("function timeline(st,c)") && page.contains("function groupOf(s,A)") && page.contains(">By step</button>")
+                && page.contains(">All calls</button>"), "calls inside their step, or all in one list");
+        assertTrue(page.contains("id=\"tcb\""), "the rows stay in #tcb (the UI test counts them there)");
+        assertTrue(page.contains("tlFolded=!tlFolded") && page.contains("lgFolded=!lgFolded") && page.contains("p1Folded=!p1Folded")
+                && page.contains("rsFolded=!rsFolded"), "Timeline, Call log, Agent and debugger, Runtime sequence fold");
+        assertTrue(page.indexOf("id=\"rs\"") < page.indexOf("id=\"ad\""), "Runtime sequence above Agent and debugger");
+        assertTrue(page.contains("rsFolded=true") && page.contains("agFolded=true"), "Runtime sequence and Agent details start folded");
+        assertTrue(page.contains("<b>Agent details</b>") && page.contains("function agentDetails(a)"), "the agent's facts in a section of their own");
+        assertTrue(page.contains("<div class=\"lcol\"><div id=\"hd\"></div><section class=\"part\" id=\"dbg\">"),
+                "left: prompt and Agent details on top, then the Timeline");
+        assertTrue(page.contains("<div class=\"rcol\"><div id=\"cc\"></div><section class=\"part\" id=\"rs\">"),
+                "right: the Conclusion on top, then Runtime sequence");
+        assertTrue(page.contains("finCard='<div class=\"card fin'") && page.contains("Go to the Conclusion"),
+                "the Conclusion is drawn on the right; the Timeline points to it");
+        assertTrue(page.contains("@media (min-width:760px)") && !page.contains("880px") && !page.contains(">=880"),
+                "two columns from 760 px");
     }
 }

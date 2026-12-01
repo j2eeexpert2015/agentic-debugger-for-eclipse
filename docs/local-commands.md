@@ -89,7 +89,7 @@ cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call mvn verify -Dru
 ```
 One class of unit tests: add `-Dtest=ClaudeRegistrationTest -Dsurefire.failIfNoSpecifiedTests=false`.
 Before the `-with-test-eclipse` names: Run → Remove All Breakpoints in the test Eclipse (until the tests clean the
-test projects themselves). Expected (1 Dec, spring-proxy-and-latest-row-4): unit tests report 85, mcp-server 42, testing 23, eclipse-plugin 135; UI
+test projects themselves). Expected (1 Dec, theme-and-timeline-2): unit tests report 90, mcp-server 43, testing 23, eclipse-plugin 141; UI
 tests 10; `RegressionSuite` 28.
 
 By hand only: the Copilot agent run and the manual checks ([release-checks.md](release-checks.md)).

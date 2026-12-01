@@ -113,6 +113,13 @@ public class AgentDebugStartup implements IStartup {
                         System.err.println("[Eclipse Agentic Debugger] Breakpoint filter not registered: " + failure);
                     }
 
+                    // 1 Dec 2026: Eclipse's look (light or dark) for the HTML report, known before the first live
+                    // event even when Agent Activity is not open. Worked out on the UI thread; never throws.
+                    org.eclipse.swt.widgets.Display uiDisplay = org.eclipse.ui.PlatformUI.isWorkbenchRunning()
+                            ? org.eclipse.ui.PlatformUI.getWorkbench().getDisplay() : null;
+                    if (uiDisplay != null && !uiDisplay.isDisposed())
+                        uiDisplay.asyncExec(org.learningfromexperience.eclipse.agentdebug.ui.ActivityLook::refresh);
+
                 } catch (Exception e) {
 
                     return new Status(

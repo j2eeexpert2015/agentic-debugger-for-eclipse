@@ -24,6 +24,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import org.learningfromexperience.agentdebug.report.activity.ActivityStore;
+import org.learningfromexperience.eclipse.agentdebug.ui.ActivityLook;
 import org.learningfromexperience.eclipse.agentdebug.debug.EclipseDebugService;
 import org.learningfromexperience.eclipse.agentdebug.debug.EclipseDebugService.DebugSessionInfo;
 import org.learningfromexperience.eclipse.agentdebug.debug.EclipseAgentOperations;
@@ -223,8 +224,10 @@ public class EclipseBridgeServer implements AutoCloseable {
 
             // Agent Activity (OPEN-36): outside the READ/MUTATE lanes, so live events never wait
             // behind a debugger operation and never delay one. Memory update only; never throws.
+            // The answer carries Eclipse's look, so the MCP server writes the HTML report in it (1 Dec 2026).
             if (command.startsWith(ACTIVITY_EVENT_PREFIX)) {
-                writer.println(ActivityStore.global().accept(command.substring(ACTIVITY_EVENT_PREFIX.length())));
+                writer.println(ActivityLook.withLook(
+                        ActivityStore.global().accept(command.substring(ACTIVITY_EVENT_PREFIX.length()))));
                 return;
             }
 

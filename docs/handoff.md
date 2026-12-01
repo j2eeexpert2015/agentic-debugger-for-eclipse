@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (1 Dec, spring-proxy-and-latest-row-4): unit tests report 85, mcp-server 42, testing 23, eclipse-plugin 135; UI tests
+- Expected (1 Dec, theme-and-timeline-2): unit tests report 90, mcp-server 43, testing 23, eclipse-plugin 141; UI tests
   10; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,6 +312,48 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+Results of `theme-and-timeline-2` (Ayan, 1 Dec): Eclipse Dark → Agent Activity dark, Preferences on Like Eclipse;
+Eclipse Light (restart) → light (recording 13:43-13:50). Full local run 14:19 green: unit tests, UI 10/10,
+RegressionSuite 28/28, FullSuite, install test (install/uninstall/reinstall PASS, then 28/28), Claude trial boot-quote
+VERDICT PASS and REPORT CHECK PASS ($0.20). Eclipse build 1.0.0.202612010846. Parked the same day: recording the
+user's follow-up messages and the agent's questions (OPEN-88; project doc `parked-items.md`).
+
+`theme-and-timeline-2.zip` (1 Dec 13:35, same branch `work/theme-and-timeline`, replaces -1): Ayan's runs 11:42 (light
+Eclipse: layout right, report light) and 13:24 (Eclipse Dark theme, Agent Activity still light): Preferences showed
+"Light" selected, saved by an old click on the page's button under the old key `activityTheme`. Fixes: the choice now
+has a new key `activityLook` (`PerspectivePolicy.ACTIVITY_THEME`), so old clicks are not read; Like Eclipse also reads
+Eclipse's theme engine preference (`org.eclipse.e4.ui.css.swt.theme/themeid`, dark when it names a dark theme) besides
+the window colour; either saying dark is enough. Tests LK-U5, LK-U6.
+
+`theme-and-timeline-1.zip` (1 Dec 11:15, branch `work/theme-and-timeline` from main after the spring-proxy PR; the theme
+delivery below and this layout in one zip, Ayan 11:12; replaces `follow-eclipse-theme-1` and `timeline-layout-1..3`), layout part:
+Agent Activity and the HTML report, layout (Ayan 09:39-10:58; IntelliJ tab video, mockups `report-layout-mockup.html`,
+`tool-calls-in-timeline-mockup.html`, try-outs `DebuggingDemoApplication-v2-NEW-timeline-1..4.html`). (1) One box
+**Timeline** on the left ("what the agent asked and what the program did, step by step"): each step (Preparation, each
+pause, Program ended) holds the calls made in it, folded by its "N calls" chip; By step | All calls (the flat list of
+before). The separate All tool calls box and the Debugging/Timeline double heading are gone; the rows stay in `#tcb`.
+(2) Left column: prompt, Agent details, Timeline; right column: the Conclusion on top once the run ends (the Timeline
+ends with "Go to the Conclusion"), Runtime sequence, then Agent and debugger with its call log (Ayan 11:07; try-out `-6`). (3) Every section folds
+(Timeline and Call log added); Runtime sequence and the new **Agent details** section (agent, model,
+skill, effort, under the prompt; folded it says them in one line) start folded (Ayan 11:03; try-out `-5`). (4) No small scroll bars: every section takes the height it needs and the page scrolls;
+the status bar is sticky (the 440 px call log of `spring-proxy-and-latest-row-3` is undone, Ayan 10:58). (5) Two
+columns from 760 px (was 880; an IntelliJ editor tab was 850 px and got one 2,566 px column); below, one column in
+reading order. (6) Agent box only as tall as its card; call-log labels fit DEBUGGER; badge, time and duration columns
+sized. Tests AA-U8 (rewritten), AA-U10. Ayan's open choices left as proposed: Runtime sequence first also live,
+finished steps open.
+
+Theme part of `theme-and-timeline-1.zip` (first delivered alone as `follow-eclipse-theme-1.zip`, 1 Dec 10:30):
+Agent Activity and the HTML report follow Eclipse's light or dark look (Ayan 09:52/10:10; mockup
+`follow-eclipse-theme-mockup.html`, the report part included, not a follow-up). `ActivityLook` (plugin, ui): choice
+Like Eclipse (default, also nothing stored) / Light / Dark in Preferences > Agentic Debugger > While an agent debugs;
+Like Eclipse = the background of Eclipse's workbench window darker than half brightness, light when unknown; no theme
+names. The page follows within a second without loading again (`adLook` in `activity-app.js`); its button sets Light
+or Dark. The bridge adds `"ideLook"` to its answer to each `ACTIVITY_EVENT`; the MCP server's `ActivityForwarder`
+keeps it in `IdeLook` (report module) and `HtmlReportWriter` writes the report in that look (light when nothing was
+said: older plugin, live events off). Look worked out at Eclipse start too. Tests LK-U1..U4, IL-U1..U2, HW-U7, AA-U9,
+AF-U5; UI test UI-0x now expects the answer with `ideLook`. Manual check D7 in `release-checks.md`. Not verified here:
+whether every theme colours the workbench window (Eclipse's Dark theme does); D7 checks it.
 
 `spring-proxy-and-latest-row-4.zip` (1 Dec 02:05, same branch, replaces -3): Ayan's run with Claude 01:57
 (`DebuggingDemoApplication-v1.html`): no dialog, stops at `ConfirmationService:33`, the 440 px call log in place. Two
