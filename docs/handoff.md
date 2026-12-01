@@ -313,6 +313,12 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 
 ## 7. Last delivery
 
+Results of `theme-and-timeline-2` (Ayan, 1 Dec): Eclipse Dark → Agent Activity dark, Preferences on Like Eclipse;
+Eclipse Light (restart) → light (recording 13:43-13:50). Full local run 14:19 green: unit tests, UI 10/10,
+RegressionSuite 28/28, FullSuite, install test (install/uninstall/reinstall PASS, then 28/28), Claude trial boot-quote
+VERDICT PASS and REPORT CHECK PASS ($0.20). Eclipse build 1.0.0.202612010846. Parked the same day: recording the
+user's follow-up messages and the agent's questions (OPEN-88; project doc `parked-items.md`).
+
 `theme-and-timeline-2.zip` (1 Dec 13:35, same branch `work/theme-and-timeline`, replaces -1): Ayan's runs 11:42 (light
 Eclipse: layout right, report light) and 13:24 (Eclipse Dark theme, Agent Activity still light): Preferences showed
 "Light" selected, saved by an old click on the page's button under the old key `activityTheme`. Fixes: the choice now
