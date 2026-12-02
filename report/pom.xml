@@ -50,6 +50,31 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
             </plugin>
+            <!-- OPEN-95: the build stamp (git commit, "+ changes" when tracked files differ from it), written into the
+                 classes before they are compiled. BuildStamp.java runs as a single source file (JDK only, no git
+                 program needed) and never fails the build: without a git folder the stamp is "unknown". Both the
+                 Eclipse plugin (lib/report.jar) and the MCP server jar carry this module, so both carry the stamp. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>build-stamp</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>${java.home}/bin/java</executable>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <arguments>
+                                <argument>${project.basedir}/src/main/java/org/learningfromexperience/agentdebug/report/BuildStamp.java</argument>
+                                <argument>${project.basedir}/..</argument>
+                                <argument>${project.build.outputDirectory}/org/learningfromexperience/agentdebug/report/build-stamp.properties</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
     <!-- What to test (-Drun=..., root pom.xml): skip this module's unit tests unless the name asks for them -->

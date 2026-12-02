@@ -1,5 +1,7 @@
 package org.learningfromexperience.agentdebug.report;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,5 +40,19 @@ class IdeLookTest {
         assertTrue(IdeLook.dark(), "kept");
         IdeLook.seen("{\"status\":\"success\",\"ideLook\":\"light\"}");
         assertFalse(IdeLook.dark());
+    }
+
+    @Test
+    @DisplayName("IL-U3 the plugin's build stamp (OPEN-95): taken from the answer, kept when an answer has none, odd text ignored")
+    void ilU3() {
+        assertNull(IdeLook.build());
+        IdeLook.seen("{\"status\":\"success\",\"ideLook\":\"dark\",\"ideBuild\":\"3f2c1a9 + changes\"}");
+        assertEquals("3f2c1a9 + changes", IdeLook.build());
+        IdeLook.seen("{\"status\":\"success\",\"ideLook\":\"dark\"}");
+        assertEquals("3f2c1a9 + changes", IdeLook.build(), "kept");
+        IdeLook.seen("{\"ideBuild\":\"<script>\"}");
+        assertEquals("3f2c1a9 + changes", IdeLook.build(), "not a stamp: ignored");
+        IdeLook.seen("{\"ideBuild\":\"unknown\"}");
+        assertEquals("unknown", IdeLook.build());
     }
 }

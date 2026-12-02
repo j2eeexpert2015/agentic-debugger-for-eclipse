@@ -108,6 +108,17 @@ final class ActivityPanel {
         parent.getDisplay().timerExec(POLL_MS, poll);
     }
 
+    /** OPEN-95: the line under the page naming the plugin and MCP server builds; read when the page loads. */
+    private String builds;
+
+    private static String buildsLine() {
+        try {
+            return Builds.line();
+        } catch (RuntimeException | LinkageError unknown) {
+            return null;
+        }
+    }
+
     /** Once a second: brings the page up to date if the store changed since, then again in a second. */
     private void poll() {
         Control control = control();
@@ -160,7 +171,8 @@ final class ActivityPanel {
             return;
         }
         notReady = 0;
-        if (browser.execute(ActivityApp.update(current, store.droppedEvents(), zone))) {
+        if (builds == null) builds = buildsLine();
+        if (browser.execute(ActivityApp.update(current, store.droppedEvents(), zone, builds))) {
             shown = revision;
         } else {
             // The script could not run: the page is not (or no longer) there. Load it again; a poll fills it.
@@ -175,6 +187,7 @@ final class ActivityPanel {
      */
     void reload() {
         if (disposed || browser == null || browser.isDisposed()) return;
+        builds = buildsLine();
         loaded = false;
         shown = -1;
         notReady = 0;

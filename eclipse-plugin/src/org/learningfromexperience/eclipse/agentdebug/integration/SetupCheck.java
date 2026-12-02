@@ -53,34 +53,74 @@ public final class SetupCheck {
      * @param isolatedAtStart true when this Eclipse start switched our tools off for Copilot's Agent mode
      *                       ({@link CopilotIntegration#isolatedThisSession()}); a later "on" then comes from an approval
      *                       in this session and a restart fixes it
+     * @param jarCurrent     OPEN-94: false when the staged server jar differs from this plugin's (not replaced at the
+     *                       start because a Claude Code session was using it)
+     * @param pluginVersion  OPEN-95: this plugin's version ("1.0.0.202612021405"), null when unknown
+     * @param pluginBuild    OPEN-95: this plugin's build stamp ("3f2c1a9", "3f2c1a9 + changes", "unknown"), null: no row
+     * @param serverBuild    OPEN-95: the staged server jar's build stamp, null when not asked
      */
     public record Snapshot(int port, boolean bridgeListening, boolean jarStaged, String template,
                            boolean copilotInstalled, String copilotVersion, boolean agentOnly,
                            CopilotSettings.Store copilot, String pluginId, Path launcher,
                            Map<String, Path> agentFiles, boolean claudeConfigured, String claudeSkill,
                            String bundledSkill, String claudeStatus, Probe probe,
-                           boolean isolatedAtStart) { }
+                           boolean isolatedAtStart, boolean jarCurrent, String pluginVersion, String pluginBuild,
+                           String serverBuild) {
+
+        /** A snapshot whose staged jar is current, without build stamps (the checks written before OPEN-94). */
+        public Snapshot(int port, boolean bridgeListening, boolean jarStaged, String template,
+                        boolean copilotInstalled, String copilotVersion, boolean agentOnly,
+                        CopilotSettings.Store copilot, String pluginId, Path launcher,
+                        Map<String, Path> agentFiles, boolean claudeConfigured, String claudeSkill,
+                        String bundledSkill, String claudeStatus, Probe probe, boolean isolatedAtStart) {
+            this(port, bridgeListening, jarStaged, template, copilotInstalled, copilotVersion, agentOnly, copilot,
+                    pluginId, launcher, agentFiles, claudeConfigured, claudeSkill, bundledSkill, claudeStatus, probe,
+                    isolatedAtStart, true, null, null, null);
+        }
+    }
 
     /** Copilot versions the isolation was checked with (docs/release-checks.md). */
     static final List<String> TESTED_COPILOT = List.of("0.22.");
 
     private SetupCheck() { }
 
+    /** OPEN-95: a build stamp that names a commit. */
+    private static boolean known(String stamp) {
+        return stamp != null && !stamp.isBlank() && !stamp.equals("unknown");
+    }
+
     public static List<Row> rows(Snapshot s) {
         List<Row> rows = new ArrayList<>();
         List<String> agentTools = CopilotAgentTools.mcpToolNames(s.template());
-        boolean copilotInUse = s.copilotInstalled() && (anyAgent(s.agentFiles()) || approval(s).approved() != null);
+        // OPEN-93 (Ayan 2 Dec): Copilot counts as used with this plugin only when the user installed our agent. Copilot
+        // offering our server by itself, or the user denying it there, no longer makes the quiet check report Copilot.
+        boolean copilotInUse = s.copilotInstalled() && anyAgent(s.agentFiles());
         boolean quiet = s.probe() == null && s.claudeStatus() == null;
         // The quiet start-up check says nothing to users who use neither integration.
         if (quiet && !copilotInUse && !s.claudeConfigured()) return rows;
+        if (s.pluginBuild() != null) {
+            rows.add(new Row("Eclipse", Level.OK, "Plugin " + (s.pluginVersion() == null ? "" : s.pluginVersion() + ", ")
+                    + "build " + s.pluginBuild() + ".", ""));
+        }
         rows.add(s.bridgeListening()
                 ? new Row("Eclipse", Level.OK, "Bridge running on port " + s.port() + ".", "")
                 : new Row("Eclipse", Level.FAIL, "Bridge not running (port " + s.port() + ").",
                         "Restart Eclipse; if it stays, see the Error Log (another program may use the port)."));
         rows.add(s.jarStaged()
-                ? new Row("MCP server", Level.OK, "Server jar staged.", "")
+                ? new Row("MCP server", Level.OK, s.serverBuild() == null ? "Server jar staged."
+                        : "Server jar staged, build " + s.serverBuild() + (known(s.serverBuild())
+                        && s.serverBuild().equals(s.pluginBuild()) ? " (the same as the plugin)." : "."), "")
                 : new Row("MCP server", Level.WARN, "Server jar not staged yet.",
                         "It is staged when Claude Code or GitHub Copilot is set up (their pages under Agentic Debugger), or at the next Eclipse start."));
+        // OPEN-94: the start-up refresh could not replace an older jar (a Claude Code session held it); before, this
+        // was only a line in Eclipse's console. The full check (Check again) tries again and reports in Claude Code's row.
+        if (s.jarStaged() && !s.jarCurrent() && s.claudeConfigured() && s.claudeStatus() == null) {
+            String builds = known(s.serverBuild()) && known(s.pluginBuild())
+                    ? " (build " + s.serverBuild() + "; the plugin is build " + s.pluginBuild() + ")" : "";
+            rows.add(new Row("MCP server", Level.WARN, "Claude Code still starts an older MCP server" + builds
+                    + ": its jar could not be replaced when Eclipse started (a Claude Code session was using it).",
+                    "Exit every Claude Code session (claude), then click Check again on this page."));
+        }
         if (s.probe() != null) {
             if (s.probe().error() != null) {
                 rows.add(new Row("MCP server", Level.FAIL, "Could not start the server: " + s.probe().error(),
@@ -109,9 +149,11 @@ public final class SetupCheck {
     private static void copilotRows(Snapshot s, List<String> agentTools, List<Row> rows) {
         String version = s.copilotVersion() == null ? "unknown" : s.copilotVersion();
         boolean tested = s.copilotVersion() != null && TESTED_COPILOT.stream().anyMatch(s.copilotVersion()::startsWith);
+        // OPEN-93: a Copilot version we have not checked yet is information, not something for the user to fix.
+        int first = rows.size();
         rows.add(tested
                 ? new Row("GitHub Copilot", Level.OK, "Copilot " + version + " (tested).", "")
-                : new Row("GitHub Copilot", Level.WARN, "Copilot " + version + " has not been verified with this plugin.",
+                : new Row("GitHub Copilot", Level.INFO, "Copilot " + version + " has not been verified with this plugin.",
                         "Run the short Copilot check in docs/release-checks.md (Agent mode must not use our tools)."));
         CopilotSettings.Approval approval = approval(s);
         if (Boolean.TRUE.equals(approval.approved())) {
@@ -203,6 +245,16 @@ public final class SetupCheck {
             if (autoApproved) rows.add(new Row("GitHub Copilot", Level.WARN,
                     "Our tools are auto-approved in every mode, so Agent mode runs them without asking.",
                     "Turn the preference on, or remove our server from Copilot's Tool Auto Approve list."));
+        }
+        // OPEN-93 (Ayan 2 Dec): without our Copilot agent the user does not use Copilot with this plugin, so its
+        // warnings are information (the status bar only counts WARN and FAIL). A FAIL stays: our tools auto-approved
+        // while Copilot's Agent mode can use them is a risk whether or not our agent is installed.
+        if (!anyAgent(s.agentFiles())) {
+            for (int i = first; i < rows.size(); i++) {
+                Row row = rows.get(i);
+                if (row.level() == Level.WARN) rows.set(i, new Row(row.area(), Level.INFO,
+                        row.text() + " Only needed if you use our Copilot agent.", row.fix()));
+            }
         }
     }
 

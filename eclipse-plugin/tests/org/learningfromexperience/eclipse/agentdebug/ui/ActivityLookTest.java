@@ -65,4 +65,15 @@ class ActivityLookTest {
     void lkU6() {
         assertEquals("activityLook", PerspectivePolicy.ACTIVITY_THEME);
     }
+
+    @Test
+    @DisplayName("LK-U7 the plugin's build stamp added to the answer (OPEN-95), only to a JSON answer and only a plain stamp")
+    void lkU7() {
+        assertEquals("{\"status\":\"success\",\"ideLook\":\"dark\",\"ideBuild\":\"3f2c1a9 + changes\"}",
+                ActivityLook.withBuild("{\"status\":\"success\",\"ideLook\":\"dark\"}", "3f2c1a9 + changes"));
+        assertEquals("{\"ideBuild\":\"unknown\"}", ActivityLook.withBuild("{}", "unknown"));
+        assertEquals("Unknown command", ActivityLook.withBuild("Unknown command", "3f2c1a9"));
+        assertEquals("{\"status\":\"success\"}", ActivityLook.withBuild("{\"status\":\"success\"}", null));
+        assertEquals("{\"status\":\"success\"}", ActivityLook.withBuild("{\"status\":\"success\"}", "a\"b"));
+    }
 }

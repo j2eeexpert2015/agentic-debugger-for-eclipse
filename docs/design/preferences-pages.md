@@ -140,6 +140,8 @@ plain. When a problem was found, the check runs again when the page is shown aga
 
 ## Status bar (all pages)
 
+Which problems count (OPEN-93, Ayan 2 Dec): GitHub Copilot counts as used with this plugin only when our Copilot agent is installed. Without it, Copilot's offer of our server, a Denied, an untested Copilot version and the other Copilot warnings are information on the setup check page ("… Only needed if you use our Copilot agent."), never a status bar note. One exception stays a FAIL: our tools auto-approved while Copilot's Agent mode can use them. Claude Code counts only when it was set up through this plugin.
+
 When the setup check found something and no investigation is shown: a small amber dot, then "Agentic Debugger: 1
 setup item to review" (or "N setup items to review") in the bar's own colour, no warning sign (OPEN-92, Ayan 1 Dec 23:45,
 mockup `status-bar-note-mockup.html`, option 2), at the **left** of the bottom bar, just before Eclipse's message area

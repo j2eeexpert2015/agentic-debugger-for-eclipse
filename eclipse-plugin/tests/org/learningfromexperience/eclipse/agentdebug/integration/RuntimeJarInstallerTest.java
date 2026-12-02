@@ -78,4 +78,15 @@ class RuntimeJarInstallerTest {
         Files.delete(target);
         assertTrue(install(), "missing restore");
     }
+
+    @Test
+    @DisplayName("RJ-U5 sameContent: true for the installed copy, false for an older or missing one (OPEN-94)")
+    void rjU5() throws Exception {
+        writeSource((byte) 7);
+        assertFalse(RuntimeJarInstaller.sameContent(source.toUri().toURL(), target), "missing");
+        install();
+        assertTrue(RuntimeJarInstaller.sameContent(source.toUri().toURL(), target), "just installed");
+        Files.write(source, new byte[1500]);   // the plugin was updated, the staged copy was not
+        assertFalse(RuntimeJarInstaller.sameContent(source.toUri().toURL(), target), "older copy");
+    }
 }
