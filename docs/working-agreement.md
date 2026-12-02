@@ -35,6 +35,22 @@ complements [development-workflow.md](development-workflow.md) (the engineering 
 5. **What the assistant checked and what it could not.**
 6. Update `docs/handoff.md` (a "Last delivery" section) and the tracking table in `STATUS.md` with each delivery.
 
+**Making sure the delivered code is what runs** (1 Dec 2026: an hour was lost because a zip had not been unpacked,
+a later build reused older files, and a guess was delivered as a second zip):
+
+- The command **unpacks the zip itself** and then checks, with `find /c "<text>" <file>`, a piece of text that only
+  this delivery has. `find` fails when the text is missing, so the line stops before building.
+- After unpacking, always build with **`clean`**: `tar` keeps the zip's time stamps, which are older than the files
+  of the last build, so without `clean` Maven reuses the old classes and resources.
+- **One version per zip.** A new version only when Ayan's result shows a real problem in it, never to test a guess.
+  When something looks wrong, first check that the delivered text is in the source, the build and the installed copy
+  (plugin, and the MCP server jar in `%USERPROFILE%\.eclipse-agentdebug`), before any theory.
+- After installing, **exit every claude session before Eclipse starts**: a running session keeps the MCP server jar
+  open, and Windows then blocks the update of that jar without a message.
+- **Tests do not depend on line endings**: a check never spans a line break, or the text is compared with `\r\n`
+  turned into `\n`. The assistant runs the changed tests with both `\n` and `\r\n` files before delivering.
+  (`.gitattributes` gives every checkout `\n`; `.cmd`/`.bat` keep `\r\n`.)
+
 Never in a delivery: `dev-e2e/e2e.properties` (machine-specific, never committed), anything under `examples/` (the
 buggy fixtures stay unchanged), generated files, secrets.
 
@@ -46,8 +62,9 @@ scenario are in **[local-commands.md](local-commands.md)**; take them from there
 
 - Start with `cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse`, join the steps with `&&` (the line stops
   at the first failure). A step that may fail without stopping the rest uses `&`.
-- Maven as `call mvn ...` (without `call`, the line ends after Maven). Install into the test Eclipse and start it
-  with `java dev-e2e/DevE2E.java deploy`; start only with `java dev-e2e/DevE2E.java start`.
+- Maven as `call mvn ...` (without `call`, the line ends after Maven). Install into Ayan's Eclipse with
+  `java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse` (Ayan 1 Dec: not `deploy`, which also starts the
+  test Eclipse and once left the bridge port taken); start only with `java dev-e2e/DevE2E.java start`.
 - Unpack a zip with `tar -xf "%USERPROFILE%\Downloads\<zip>" -C .`.
 - When the test Eclipse must be closed (deploy, file locks), the line starts (after `cd`) with
   `call dev-e2e\close-test-eclipse.cmd`: it closes **only** the test Eclipse, gracefully, and stops when a dialog is
@@ -59,10 +76,10 @@ scenario are in **[local-commands.md](local-commands.md)**; take them from there
 - No git commands. Deletions only with `del /q` / `rmdir /s /q`, and only when the delivery says so.
 - For a Copilot or Claude check inside Eclipse, give the exact prompt to paste.
 
-Typical round (code change), local-commands.md 1a:
+Typical round (code change; exit claude first):
 
 ```
-cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && call mvn clean package -DskipTests && java dev-e2e/DevE2E.java deploy
+cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && find /c "<text only this delivery has>" <file> && call mvn clean verify -Drun=<the tests the change touches> && call mvn clean package -DskipTests && java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse
 ```
 
 ## 5. Recording

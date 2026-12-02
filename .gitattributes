@@ -1,0 +1,8 @@
+# Line endings: the same files on every machine (OPEN-90, 1 Dec 2026).
+# Without this, Git for Windows (and the Windows runners of GitHub Actions) checked text files out with \r\n,
+# while the Ubuntu release jobs and the delivered zips had \n: a test passed locally and failed in CI.
+# The repository already stores \n; this only fixes what a checkout writes. Files committed with \r\n stay as they are.
+* text=auto eol=lf
+# cmd.exe needs Windows line endings
+*.cmd text eol=crlf
+*.bat text eol=crlf
