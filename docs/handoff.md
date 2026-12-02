@@ -34,8 +34,8 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (1 Dec, agent-view-tabs-1): unit tests report 91, mcp-server 43, testing 23, eclipse-plugin 141; UI tests
-  10; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
+- Expected (2 Dec, reliability-and-setup-1): unit tests report 98, mcp-server 43, testing 23, eclipse-plugin 150; UI tests
+  11; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
 
@@ -312,6 +312,12 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`reliability-and-setup-1.zip` (2 Dec, branch `work/reliability-and-setup` from main after status-note and line-endings are merged; OPEN-91, OPEN-93, OPEN-94, OPEN-95; contains `setup-note-scope-1`, which is not applied separately). OPEN-93 as in `setup-note-scope-1` below. OPEN-91: `ActivityWindow.create` disposes and forgets a window whose browser could not be made (`discard`), so the next opening makes a new one; UI-06f (system property `agentdebug.test.failActivityWindowOnce`). OPEN-94: quiet setup check WARN when the staged MCP jar differs from the plugin's (Claude Code users only; the full check already reports it in Claude Code's row). OPEN-95: build stamp (`BuildStamp`, report module, run at `generate-resources`), shown in the setup check, under the Agent Activity page and the HTML report (plugin build via `ideBuild` in the live-event answer), and on the console. Checked here (JUnit stand-in): report tests 90/90 without the parameterized ActivityRunsTest (98 with it), SetupCheckTest 12/12, RuntimeJarInstallerTest 5/5; BuildStamp against real git repositories (index versions 3 and 4, packed refs, detached HEAD, a changed and a touched file); the report with the line in Chrome, light, dark and Tabs. Not compiled here (no Eclipse libraries): `ActivityWindow`, `ActivityPanel`, `ActivityLook`, `Builds`, `SetupCheckRunner`, `AgentDebugStartup`, `ClaudeIntegration`, the UI test. Expected counts: report 98, eclipse-plugin 150, UI tests 11.
+
+`setup-note-scope-1.zip` (2 Dec 10:05, branch `work/setup-note-scope` from main after the status-note and line-endings commits are merged; OPEN-93): `SetupCheck.rows`: `copilotInUse` = Copilot installed and our agent installed (the approval decision no longer counts); `copilotRows` ends by turning every Copilot WARN into INFO ("… Only needed if you use our Copilot agent.") when no agent is installed, FAIL rows kept; the untested-version row is INFO. Checked here: SetupCheckTest 10/10 (JUnit stand-in), and the two new tests fail on the old `SetupCheck`. To check by Ayan: Copilot Denied, no agent: no note after start, none after Preferences > Check setup.
+
+`status-note-1.zip` (1 Dec 23:58, branch `work/status-note` from main after `work/line-endings` is merged; OPEN-92): the status bar's setup note without the warning sign: a small amber dot (`dot` label in `AgentStatusControl`, colour from `StatusNote.dotColour`, chosen by the bar's background with `ActivityLook.darkColour`), then `StatusNote.text` ("Agentic Debugger: N setup item(s) to review") in the bar's own colour; tooltip from `StatusNote.tooltip`. The dot is excluded from the layout when no note shows, so the run status ("● Agent: …") sits where it did. Look only: which problems count is unchanged. Checked here: StatusNoteTest 3/3 (JUnit stand-in); `AgentStatusControl` not compiled here (needs SWT): Ayan's build compiles it. To check by Ayan: the note in light and dark Eclipse.
 
 `line-endings-2.zip` (1 Dec 23:50, rebuilt on main after the no-storage change; replaces line-endings-1; branch `work/line-endings` from main; OPEN-90): new `.gitattributes` (`* text=auto eol=lf`, `.cmd`/`.bat` `eol=crlf`) so every checkout, local, Windows CI and Ubuntu release, has the same files; working-agreement §3 gets the delivery rules learned on 1 Dec (the command unpacks the zip and checks a marker, `clean` after unpacking, one version per zip, check source/build/installed copy before any theory, exit claude before Eclipse starts, tests independent of line endings) and §4 uses `install-into` instead of `deploy`. No code changes. Checked on repo copies (status clean, fresh clones clean); see the OPEN-90 row.
 

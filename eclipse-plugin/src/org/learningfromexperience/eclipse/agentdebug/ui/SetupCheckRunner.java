@@ -17,6 +17,7 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.learningfromexperience.agentdebug.report.BuildStamp;
 import org.learningfromexperience.eclipse.agentdebug.Activator;
 import org.learningfromexperience.eclipse.agentdebug.integration.ClaudeIntegration;
 import org.learningfromexperience.eclipse.agentdebug.integration.CopilotAgentInstaller;
@@ -214,6 +215,9 @@ public final class SetupCheckRunner {
                 CopilotIntegration.copilotVersion(), CopilotIntegration.agentOnly(),
                 copilot ? CopilotIntegration.copilotStore() : null, CopilotIntegration.PLUGIN_ID, copilot ? launcher : null,
                 agents, claudeConfigured, claudeSkill, ClaudeIntegration.bundledSkillVersion(), claudeStatus, probe,
-                CopilotIntegration.isolatedThisSession());
+                CopilotIntegration.isolatedThisSession(), ClaudeIntegration.stagedJarCurrent(jar),
+                Platform.getBundle(CopilotIntegration.PLUGIN_ID) == null ? null
+                        : Platform.getBundle(CopilotIntegration.PLUGIN_ID).getVersion().toString(),
+                Builds.PLUGIN, Files.isRegularFile(jar) ? BuildStamp.of(jar) : null);
     }
 }

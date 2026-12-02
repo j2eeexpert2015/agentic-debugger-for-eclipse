@@ -7,6 +7,8 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.SWTError;
+import org.eclipse.swt.SWTException;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Display;
@@ -46,6 +48,11 @@ final class ActivityWindow {
     private static boolean parked;
     /** Off-screen place of a parked window: far outside every screen. */
     private static final int PARK = -32000;
+    /**
+     * OPEN-91, for the UI test only (UI-06f): when this system property is "true", the next window creation fails once
+     * the way a slow Edge start does, and the property is cleared. Never set in normal use.
+     */
+    static final String FAIL_ONCE = "agentdebug.test.failActivityWindowOnce";
 
     private ActivityWindow() {
     }
@@ -95,7 +102,7 @@ final class ActivityWindow {
             } else if (before != null && !before.isDisposed() && before != created) {
                 before.setActive();     // Eclipse was the active program: give the keyboard back to where it was
             }
-        } catch (Exception | LinkageError | org.eclipse.swt.SWTError unavailable) {
+        } catch (Exception | LinkageError | SWTError unavailable) {
             Platform.getLog(ActivityWindow.class).warn("[Agentic Debugger] Could not open the Agent Activity window: "
                     + unavailable);
         }
@@ -118,7 +125,7 @@ final class ActivityWindow {
             if (created == null) return;
             park(created);
             if (before != null && !before.isDisposed() && before != created) before.setActive();
-        } catch (Exception | LinkageError | org.eclipse.swt.SWTError unavailable) {
+        } catch (Exception | LinkageError | SWTError unavailable) {
             Platform.getLog(ActivityWindow.class).warn("[Agentic Debugger] Could not prepare the Agent Activity window: "
                     + unavailable);
         }
@@ -143,24 +150,58 @@ final class ActivityWindow {
         Display display = owner.getDisplay();
         Shell created = new Shell(owner, SWT.TITLE | SWT.CLOSE | SWT.MAX | SWT.RESIZE | SWT.MODELESS);
         shell = created;
-        created.setText("Agent Activity");
-        created.setImages(owner.getImages());
-        created.setLayout(new FillLayout());
-        panel = new ActivityPanel(created, () -> page(window),
-                reason -> created.setText("Agent Activity - " + reason));
-        int[] at = firstPlace(owner, display);
-        created.setBounds(at[0], at[1], at[2], at[3]);
-        created.addListener(SWT.Move, event -> remember(created));
-        created.addListener(SWT.Resize, event -> remember(created));
-        created.addListener(SWT.Dispose, event -> closed(created));
-        // Kept ready: closing only hides it, so the next start shows it at once (no new browser).
-        created.addListener(SWT.Close, event -> {
-            if (keptReady()) {
-                event.doit = false;
-                park(created);
+        try {
+            created.setText("Agent Activity");
+            created.setImages(owner.getImages());
+            created.setLayout(new FillLayout());
+            if (Boolean.getBoolean(FAIL_ONCE)) {
+                System.clearProperty(FAIL_ONCE);
+                throw new SWTException("Simulated failure to start the browser (" + FAIL_ONCE + ")");
             }
-        });
-        return created;
+            panel = new ActivityPanel(created, () -> page(window),
+                    reason -> created.setText("Agent Activity - " + reason));
+            int[] at = firstPlace(owner, display);
+            created.setBounds(at[0], at[1], at[2], at[3]);
+            created.addListener(SWT.Move, event -> remember(created));
+            created.addListener(SWT.Resize, event -> remember(created));
+            created.addListener(SWT.Dispose, event -> closed(created));
+            // Kept ready: closing only hides it, so the next start shows it at once (no new browser).
+            created.addListener(SWT.Close, event -> {
+                if (keptReady()) {
+                    event.doit = false;
+                    park(created);
+                }
+            });
+            return created;
+        } catch (RuntimeException | LinkageError | SWTError failed) {
+            discard(created);
+            throw failed;
+        }
+    }
+
+    /**
+     * OPEN-91: forgets a window whose creation failed (Edge, WebView2, did not start in time: "Waiting for Edge
+     * operation to terminate timed out"). Before, the half-made window was kept: {@link #isOpen} stayed true, so every
+     * later opening showed that window without a page. Now the next opening (the next investigation, or a click on the
+     * status bar's agent status) creates a new window.
+     */
+    private static void discard(Shell failed) {
+        ActivityPanel made = shell == failed ? panel : null;
+        if (shell == failed) {
+            shell = null;
+            panel = null;
+            parked = false;
+        }
+        try {
+            if (made != null) made.dispose();   // stops its listener and timer when it was made before the failure
+        } catch (RuntimeException | SWTError ignored) {
+            // Disposing the window below is what matters.
+        }
+        try {
+            if (!failed.isDisposed()) failed.dispose();
+        } catch (RuntimeException | SWTError ignored) {
+            // Already forgotten; nothing more to do.
+        }
     }
 
     /** Moves the window off-screen and keeps it visible there, so its browser stays alive and drawn. */

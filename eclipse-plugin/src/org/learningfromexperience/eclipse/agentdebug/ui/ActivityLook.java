@@ -65,9 +65,25 @@ public final class ActivityLook {
                 + "\"ideLook\":\"" + (dark ? DARK : LIGHT) + "\"}";
     }
 
-    /** The answer to a live activity event with the current look added (any thread). */
+    /**
+     * The answer to a live activity event with the current look added (any thread), and (OPEN-95) this plugin's build
+     * stamp, so the MCP server's report can name the plugin build: {@code ...,"ideBuild":"3f2c1a9"}.
+     */
     public static String withLook(String answer) {
-        return withLook(answer, dark);
+        String stamp;
+        try {
+            stamp = Builds.PLUGIN;
+        } catch (RuntimeException | LinkageError unknown) {
+            stamp = null;
+        }
+        return withBuild(withLook(answer, dark), stamp);
+    }
+
+    /** OPEN-95: {@code {"status":"success","ideLook":"dark"}} becomes {@code {...,"ideBuild":"3f2c1a9"}}. */
+    static String withBuild(String answer, String stamp) {
+        if (answer == null || !answer.endsWith("}") || stamp == null || !stamp.matches("[0-9a-z +]+")) return answer;
+        return answer.substring(0, answer.length() - 1) + (answer.length() > 2 ? "," : "") + "\"ideBuild\":\"" + stamp
+                + "\"}";
     }
 
     /** The current look, as last worked out on the UI thread (any thread). */

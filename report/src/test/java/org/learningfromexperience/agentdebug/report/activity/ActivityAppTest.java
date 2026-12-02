@@ -204,4 +204,25 @@ class ActivityAppTest {
         assertTrue(page.contains("body.av #hd,body.av #cc,body.av #dbg,body.av #rs,body.av #ad{display:none!important}"),
                 "Tabs shows one section at a time");
     }
+
+    @Test
+    @DisplayName("AA-U12 the builds line (OPEN-95): the live page gets what Eclipse passes; the report names the plugin build Eclipse reported and its own")
+    void aaU12() {
+        assertTrue(ActivityApp.update(inv(false, steps(true)), 0, ZONE, "plugin build 3f2c1a9 line").contains("\"builds\":\"plugin build 3f2c1a9 line\""));
+        assertFalse(ActivityApp.update(inv(false, steps(true)), 0, ZONE).contains("\"builds\""), "no line unless Eclipse passes one");
+        assertFalse(ActivityApp.update(null, 0, ZONE, "x").contains("builds"), "no investigation, no line");
+        org.learningfromexperience.agentdebug.report.IdeLook.reset();
+        try {
+            String before = ActivityApp.report(inv(true, steps(false)), 0, ZONE, "Demo");
+            assertTrue(before.contains("plugin build unknown"), "Eclipse said nothing yet");
+            assertTrue(before.contains("MCP server build " + org.learningfromexperience.agentdebug.report.BuildStamp.current()));
+            org.learningfromexperience.agentdebug.report.IdeLook.seen("{\"status\":\"success\",\"ideLook\":\"dark\",\"ideBuild\":\"3f2c1a9 + changes\"}");
+            assertTrue(ActivityApp.report(inv(true, steps(false)), 0, ZONE, "Demo").contains("plugin build 3f2c1a9 + changes"));
+        } finally {
+            org.learningfromexperience.agentdebug.report.IdeLook.reset();
+        }
+        String script = ActivityApp.shell(false).replace("\r\n", "\n");
+        assertTrue(script.contains("bstamp();\n  tcFit();lgFit();avBar();"), "drawn with the page");
+        assertTrue(script.contains("#bst{"), "its style");
+    }
 }

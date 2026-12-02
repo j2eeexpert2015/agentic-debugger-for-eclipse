@@ -162,6 +162,22 @@ public final class ClaudeIntegration {
     /** OPEN-23: the Java executable that runs the MCP server, Eclipse's own runtime (as for Claude). */
     public static Path javaExecutable() throws IOException { return locateJava(); }
 
+    /**
+     * OPEN-94: false only when the server jar at {@code jar} exists and differs from this plugin's (the start-up
+     * refresh could not replace it). True when it matches, is missing (another row says so) or cannot be read: the
+     * check then says nothing rather than something unsure. Never throws.
+     */
+    public static boolean stagedJarCurrent(Path jar) {
+        try {
+            if (!Files.isRegularFile(jar)) return true;
+            Bundle bundle = FrameworkUtil.getBundle(ClaudeIntegration.class);
+            URL resource = bundle == null ? null : bundle.getEntry(PAYLOAD);
+            return resource == null || RuntimeJarInstaller.sameContent(resource, jar);
+        } catch (Exception | LinkageError unknown) {
+            return true;
+        }
+    }
+
     private void stageJar() throws Exception {
         Bundle bundle = FrameworkUtil.getBundle(ClaudeIntegration.class);
         if (bundle == null) throw new IOException("Eclipse OSGi bundle is unavailable");

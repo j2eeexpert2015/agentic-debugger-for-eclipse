@@ -59,6 +59,17 @@ final class RuntimeJarInstaller {
         }
     }
 
+    /**
+     * OPEN-94: true when the staged jar has the bundled jar's bytes. The start-up refresh replaces a different jar,
+     * but on Windows it cannot while a Claude Code session runs the old one; this says whether it is still older.
+     */
+    static boolean sameContent(URL bundled, Path destination) throws IOException {
+        if (!Files.isRegularFile(destination)) return false;
+        try (InputStream a = bundled.openStream(); InputStream b = Files.newInputStream(destination)) {
+            return MessageDigest.isEqual(digest(a), digest(b));
+        }
+    }
+
     static String sha256(Path path) throws IOException {
         try (InputStream in = Files.newInputStream(path)) {
             return HexFormat.of().formatHex(digest(in));

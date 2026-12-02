@@ -186,4 +186,91 @@ class SetupCheckTest {
         assertEquals(1, rows.stream().filter(r -> r.level() == SetupCheck.Level.WARN || r.level() == SetupCheck.Level.FAIL)
                 .count(), "one row, not two: " + rows);
     }
+
+    private MapStore denied() {
+        MapStore store = new MapStore();
+        store.values.put("mcpExtensionPointContrib", "{\"p\":{\"isApproved\":false,\"mcpServers\":{\"eclipse-debugger\":"
+                + "{\"command\":\"" + home.resolve("start-mcp-server.cmd").toString().replace("\\", "\\\\") + "\"}}}}");
+        return store;
+    }
+
+    @Test @DisplayName("SC-U9 Copilot installed, our agent never installed, server Denied in Copilot: the quiet check says nothing about Copilot")
+    void scU9() {
+        Map<String, Path> agents = Map.of("all workspaces", CopilotAgentInstaller.userAgentFile(home));
+        assertEquals(List.of(), SetupCheck.rows(snapshot(true, denied(), true, agents, false, null)),
+                "Copilot only: denying Copilot's offer is not a problem when our agent is not used (OPEN-93)");
+        List<SetupCheck.Row> claudeUser = SetupCheck.rows(snapshot(true, denied(), true, agents, true, null));
+        assertTrue(claudeUser.stream().noneMatch(r -> r.area().equals("GitHub Copilot")), SetupCheck.report(claudeUser, "rows"));
+        assertTrue(claudeUser.stream().noneMatch(r -> r.level() == SetupCheck.Level.WARN || r.level() == SetupCheck.Level.FAIL),
+                "nothing for the status bar: " + claudeUser);
+    }
+
+    @Test @DisplayName("SC-U10 full check without our agent: Copilot warnings are information, the auto-approve FAIL stays; with our agent Denied is a WARN")
+    void scU10() throws Exception {
+        Map<String, Path> agents = Map.of("all workspaces", CopilotAgentInstaller.userAgentFile(home));
+        SetupCheck.Probe same = new SetupCheck.Probe(List.of("eclipse_ping", "wait_for_stop"), null);
+        SetupCheck.Snapshot untested = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, true, "0.99.0.v1", true, denied(),
+                "p", null, agents, false, null, "0.1.7", null, same, false);
+        List<SetupCheck.Row> rows = SetupCheck.rows(untested);
+        assertTrue(has(rows, SetupCheck.Level.INFO, "Server not approved (Denied) in Copilot. Only needed if you use our Copilot agent."),
+                SetupCheck.report(rows, "rows"));
+        assertTrue(has(rows, SetupCheck.Level.INFO, "Copilot 0.99.0.v1 has not been verified"), SetupCheck.report(rows, "rows"));
+        assertTrue(rows.stream().noneMatch(r -> r.area().equals("GitHub Copilot") && r.level() == SetupCheck.Level.WARN),
+                "no Copilot warning without our agent, so 'Check setup' does not bring the status bar note back: "
+                        + SetupCheck.report(rows, "rows"));
+        MapStore leaky = approved();
+        CopilotSettings.autoApprove(leaky, SERVER);
+        List<SetupCheck.Row> risky = SetupCheck.rows(new SetupCheck.Snapshot(8765, true, true, TEMPLATE, true, "0.22.0.v1", true,
+                leaky, "p", null, agents, false, null, "0.1.7", null, same, false));
+        assertTrue(has(risky, SetupCheck.Level.FAIL, "auto-approved while Agent mode"),
+                "the safety FAIL stays without our agent: " + SetupCheck.report(risky, "rows"));
+        CopilotAgentInstaller.installForUser(home, TEMPLATE);
+        rows = SetupCheck.rows(snapshot(true, denied(), true, agents, false, null));
+        assertTrue(has(rows, SetupCheck.Level.WARN, "Server not approved (Denied) in Copilot."), SetupCheck.report(rows, "rows"));
+        assertTrue(rows.stream().noneMatch(r -> r.text().contains("Only needed if")), "our agent is used: no 'only needed' note");
+    }
+
+    @Test @DisplayName("SC-U11 quiet check, Claude Code set up, the staged jar is older than the plugin's: a WARN that says how to fix it")
+    void scU11() {
+        SetupCheck.Snapshot older = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", null, null, false, false, null, null, null);
+        List<SetupCheck.Row> rows = SetupCheck.rows(older);
+        assertTrue(has(rows, SetupCheck.Level.WARN, "Claude Code still starts an older MCP server"), SetupCheck.report(rows, "rows"));
+        assertTrue(rows.stream().anyMatch(r -> r.fix().startsWith("Exit every Claude Code session (claude), then click Check again")),
+                SetupCheck.report(rows, "rows"));
+        SetupCheck.Snapshot current = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", null, null, false, true, null, null, null);
+        assertTrue(SetupCheck.rows(current).stream().noneMatch(r -> r.text().contains("older MCP server")), "current jar: no row");
+        SetupCheck.Snapshot noClaude = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), false, null, "0.1.7", null, null, false, false, null, null, null);
+        assertEquals(List.of(), SetupCheck.rows(noClaude), "Claude Code not set up by the plugin: the quiet check says nothing");
+        SetupCheck.Snapshot full = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", "Needs an update: the jar could not be replaced", null, false, false, null, null, null);
+        List<SetupCheck.Row> deep = SetupCheck.rows(full);
+        assertTrue(deep.stream().noneMatch(r -> r.text().contains("older MCP server")),
+                "the full check reports it once, in Claude Code's row: " + SetupCheck.report(deep, "rows"));
+        assertTrue(has(deep, SetupCheck.Level.WARN, "Needs an update"), SetupCheck.report(deep, "rows"));
+    }
+
+    @Test @DisplayName("SC-U12 build stamps (OPEN-95): the plugin's build, the server jar's build, the same or older")
+    void scU12() {
+        SetupCheck.Snapshot same = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", null, null, false, true, "1.0.0.202612021405", "3f2c1a9", "3f2c1a9");
+        List<SetupCheck.Row> rows = SetupCheck.rows(same);
+        assertTrue(has(rows, SetupCheck.Level.OK, "Plugin 1.0.0.202612021405, build 3f2c1a9."), SetupCheck.report(rows, "rows"));
+        assertTrue(has(rows, SetupCheck.Level.OK, "Server jar staged, build 3f2c1a9 (the same as the plugin)."),
+                SetupCheck.report(rows, "rows"));
+        SetupCheck.Snapshot older = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", null, null, false, false, null, "3f2c1a9 + changes", "1b7e004");
+        rows = SetupCheck.rows(older);
+        assertTrue(has(rows, SetupCheck.Level.OK, "Plugin build 3f2c1a9 + changes."), SetupCheck.report(rows, "rows"));
+        assertTrue(has(rows, SetupCheck.Level.OK, "Server jar staged, build 1b7e004."), SetupCheck.report(rows, "rows"));
+        assertTrue(has(rows, SetupCheck.Level.WARN, "Claude Code still starts an older MCP server (build 1b7e004; the plugin"
+                + " is build 3f2c1a9 + changes): its jar"), SetupCheck.report(rows, "rows"));
+        SetupCheck.Snapshot unknown = new SetupCheck.Snapshot(8765, true, true, TEMPLATE, false, null, true, null, "p", null,
+                Map.of(), true, "0.1.7", "0.1.7", null, null, false, true, null, "unknown", "unknown");
+        rows = SetupCheck.rows(unknown);
+        assertTrue(has(rows, SetupCheck.Level.OK, "Server jar staged, build unknown."), "never 'the same' when unknown: "
+                + SetupCheck.report(rows, "rows"));
+    }
 }

@@ -550,8 +550,15 @@ function draw(T){
     if(c.key==='fin'&&lastKey===null)window.scrollTo(0,0);   // opened on a finished investigation: start at the top
     else{var fe=document.getElementById(c.key);if(fe)fe.scrollIntoView({block:c.key==='fin'?'start':'nearest',behavior:'smooth'});}}
   lastKey=c.key;
+  bstamp();
   tcFit();lgFit();avBar();
 }
+// OPEN-95 (Ayan 2 Dec): one quiet line under the page naming the plugin and MCP server builds. Eclipse's own fact, so
+// not in Agent details (what the agent reported about itself). No line when the model has none (older pages).
+function bstamp(){var app=document.getElementById('app'),b=document.getElementById('bst');
+  if(!M||!M.builds){if(b)b.parentNode.removeChild(b);return;}
+  if(!b){b=document.createElement('div');b.id='bst';app.parentNode.insertBefore(b,app.nextSibling);}
+  if(b.textContent!==M.builds)b.textContent=M.builds;}
 // 1 Dec 10:58 (Ayan: no small scroll bars): the diagram is no longer sized to the window; it takes the height it needs.
 function fitAd(){var e=document.getElementById('ad');if(!e)return;if(true){e.style.maxHeight='';e.style.height='';return;}
   var top=Math.max(e.getBoundingClientRect().top,document.getElementById('top').getBoundingClientRect().bottom+4);var h=Math.max(260,window.innerHeight-top-8);e.style.height=h+'px';e.style.maxHeight=h+'px';}

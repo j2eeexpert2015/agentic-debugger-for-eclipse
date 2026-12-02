@@ -75,6 +75,13 @@ public class AgentDebugStartup implements IStartup {
                 System.out.println(
                         "[Eclipse Agentic Debugger] Background initialization successful."
                 );
+                // OPEN-95: which build runs, in the console too (the setup check and Agent Activity show it as well).
+                try {
+                    System.out.println("[Eclipse Agentic Debugger] Plugin build "
+                            + org.learningfromexperience.eclipse.agentdebug.ui.Builds.PLUGIN);
+                } catch (RuntimeException | LinkageError unknown) {
+                    // Only information.
+                }
 
                 // Refresh an already-configured MCP runtime only when its contents have changed. Also in the test
                 // Eclipse (fixture set): skipping it there left Claude Code starting an older server (bug, 29 Nov).

@@ -9,6 +9,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
+import org.learningfromexperience.agentdebug.report.BuildStamp;
+import org.learningfromexperience.agentdebug.report.IdeLook;
 import org.learningfromexperience.agentdebug.report.format.Json;
 
 /**
@@ -48,7 +50,14 @@ public final class ActivityApp {
 
     /** The script call that shows this state of the investigation (no investigation yet: a waiting page). */
     public static String update(ActivityStore.Investigation inv, long droppedEvents, ZoneId zone) {
-        return "adUpdate(" + model(inv, droppedEvents, true, null) + ");";
+        return update(inv, droppedEvents, zone, null);
+    }
+
+    /**
+     * The same, with the line under the page that names the builds (OPEN-95, {@link BuildStamp#line}); null: no line.
+     */
+    public static String update(ActivityStore.Investigation inv, long droppedEvents, ZoneId zone, String builds) {
+        return "adUpdate(" + model(inv, droppedEvents, true, null, builds) + ");";
     }
 
     /**
@@ -76,7 +85,8 @@ public final class ActivityApp {
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + title + "</title>"
                 + "<style>" + CSS + "</style></head><body" + (dark ? "" : " class=\"light\"") + ">" + body()
                 + "<noscript><style>" + legacyCss + "</style><div class=\"report dark\">" + legacyBody + "</div></noscript>"
-                + "<script>window.AD_MODEL=" + model(inv, droppedEvents, false, product) + ";" + SCRIPT + "</script>"
+                + "<script>window.AD_MODEL=" + model(inv, droppedEvents, false, product,
+                        BuildStamp.line(IdeLook.build(), BuildStamp.current())) + ";" + SCRIPT + "</script>"
                 + "</body></html>";
     }
 
@@ -91,6 +101,12 @@ public final class ActivityApp {
      * structured findings, and what Eclipse sees of the program now.
      */
     static String model(ActivityStore.Investigation inv, long droppedEvents, boolean live, String product) {
+        return model(inv, droppedEvents, live, product, null);
+    }
+
+    /** @param builds OPEN-95: the line under the page naming the plugin and MCP server builds; null: none */
+    static String model(ActivityStore.Investigation inv, long droppedEvents, boolean live, String product,
+                        String builds) {
         StringBuilder o = new StringBuilder("{");
         field(o, "live", live);
         field(o, "dropped", droppedEvents);
@@ -100,6 +116,7 @@ public final class ActivityApp {
             return close(o);
         }
         field(o, "id", inv.id());
+        if (builds != null) field(o, "builds", builds);
         field(o, "mode", inv.mode());
         field(o, "client", inv.client());
         field(o, "request", inv.request());

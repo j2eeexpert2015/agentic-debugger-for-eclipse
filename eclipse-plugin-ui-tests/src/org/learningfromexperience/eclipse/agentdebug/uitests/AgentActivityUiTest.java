@@ -57,6 +57,8 @@ public class AgentActivityUiTest {
     private static final long WAIT_MS = 30_000;
     private static final String NO_BROWSER = "no embedded browser";
     private static SWTWorkbenchBot bot;
+    /** The same name as ActivityWindow.FAIL_ONCE (the plugin exports no packages). */
+    private static final String FAIL_ONCE = "agentdebug.test.failActivityWindowOnce";
 
     // The checks the page runs; the same text is used by the browser check outside Eclipse (docs/handoff.md, -21).
     // JS-CHECK-BEGIN
@@ -121,19 +123,56 @@ public class AgentActivityUiTest {
         assertEquals("wait=0 ended=2", play("spring-wait-ends-program-ended"), "the program ends during the wait, and again at the cleanup");
     }
 
+    /**
+     * UI-06f (OPEN-91): the Agent Activity window could not be made once (Edge started too slowly: "Waiting for Edge
+     * operation to terminate timed out", GitHub runner 1-2 Dec). A whole run is sent while it fails; the next run must
+     * open a new window with its page. Before OPEN-91 the half-made window was kept and showed no page from then on.
+     */
+    @Test
+    public void ui06fWindowOpensAgainAfterFailedStart() throws Exception {
+        // The window of the earlier runs is closed for good, so the next investigation creates a new one.
+        UIThreadRunnable.syncExec(() -> {
+            for (Shell shell : Display.getDefault().getShells())
+                if (!shell.isDisposed() && shell.getText().startsWith("Agent Activity")) shell.dispose();
+        });
+        System.setProperty(FAIL_ONCE, "true");
+        try {
+            // New investigation ids: the store adds to an investigation it already knows (UI-06a/c played these runs).
+            Run run = Run.load("java-orderbatch").withId("ui06f-failed");
+            String token = token();
+            for (int k = 0; k < run.events.size(); k++) {
+                String answer = send(token, run.events.get(k));
+                assertTrue(answer.startsWith("{\"status\":\"success\""), "event " + k + " while the window fails: " + answer);
+            }
+            long deadline = System.currentTimeMillis() + WAIT_MS;
+            while (System.getProperty(FAIL_ONCE) != null && System.currentTimeMillis() < deadline) Thread.sleep(150);
+            assertEquals(null, System.getProperty(FAIL_ONCE), "the window was tried, and failed once, during the run");
+            Thread.sleep(500);
+            assertTrue(!windows().contains("\"Agent Activity"), "the failed window is not kept: " + windows());
+        } finally {
+            System.clearProperty(FAIL_ONCE);
+        }
+        assertEquals("wait=0 ended=1", play(Run.load("spring-one-pause").withId("ui06f-again"), "spring-one-pause again"),
+                "the next run opens a new window with its page");
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
 
     /** Plays one run into Eclipse and checks the page after every event and at the end. Returns what the page says. */
     private static String play(String name) throws Exception {
-        Run run = Run.load(name);
+        return play(Run.load(name), name);
+    }
+
+    private static String play(Run run, String name) throws Exception {
         String token = token();
         int started = 0, recorded = 0;
         for (int k = 0; k < run.events.size(); k++) {
             String event = run.events.get(k);
             String type = type(event);
-            // Since 1 Dec 2026 the answer also carries Eclipse's look, for the HTML report.
+            // Since 1 Dec 2026 the answer also carries Eclipse's look, and since 2 Dec (OPEN-95) the plugin's build
+            // stamp, for the HTML report.
             String answer = send(token, event);
-            assertTrue(answer.matches("\\{\"status\":\"success\",\"ideLook\":\"(dark|light)\"\\}"),
+            assertTrue(answer.matches("\\{\"status\":\"success\",\"ideLook\":\"(dark|light)\",\"ideBuild\":\"(unknown|[0-9a-f]{7}( \\+ changes)?)\"\\}"),
                     name + " event " + k + " (" + type + "): " + answer);
             if (type.equals("stepStarted")) started++;
             if (type.equals("stepRecorded")) recorded++;
@@ -165,6 +204,9 @@ public class AgentActivityUiTest {
         assertEquals("true", end[3], name + ": the Conclusion card");
         assertTrue(Integer.parseInt(end[4]) >= run.calls, name + ": replay steps " + end[4]);
         assertEquals(run.outcome, end[5], name + ": after the replay, back at the finish");
+        // OPEN-95: the line under the page names the plugin and MCP server builds.
+        String builds = page("var b=document.getElementById('bst');return b?b.textContent:'-';");
+        assertTrue(builds.startsWith("Agentic Debugger for Eclipse \u00b7 plugin build "), name + ": the builds line: " + builds);
         return end[6];
     }
 
@@ -279,6 +321,17 @@ public class AgentActivityUiTest {
 
     /** One recorded run: its events and what it must give (see the notes at the top of each file). */
     private record Run(List<String> events, int calls, String outcome, String id) {
+        /** The same run under another investigation id (UI-06f plays runs the earlier tests played). */
+        Run withId(String newId) {
+            List<String> renamed = new ArrayList<>();
+            for (String event : events) {
+                String json = new String(Base64.getUrlDecoder().decode(event), StandardCharsets.UTF_8)
+                        .replace("\"" + id + "\"", "\"" + newId + "\"");
+                renamed.add(Base64.getUrlEncoder().withoutPadding().encodeToString(json.getBytes(StandardCharsets.UTF_8)));
+            }
+            return new Run(renamed, calls, outcome, newId);
+        }
+
         static Run load(String name) throws IOException {
             List<String> events = new ArrayList<>();
             int calls = -1;
