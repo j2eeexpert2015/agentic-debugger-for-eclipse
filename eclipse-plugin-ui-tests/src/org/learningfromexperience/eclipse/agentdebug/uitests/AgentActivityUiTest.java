@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -154,6 +155,31 @@ public class AgentActivityUiTest {
         }
         assertEquals("wait=0 ended=1", play(Run.load("spring-one-pause").withId("ui06f-again"), "spring-one-pause again"),
                 "the next run opens a new window with its page");
+    }
+
+    /**
+     * UI-06g (OPEN-99, Ayan 2 Dec 18:22): the window has a minimize button, and a minimized window comes back by
+     * itself when the next investigation starts.
+     */
+    @Test
+    public void ui06gMinimizedWindowComesBack() throws Exception {
+        String[] state = new String[1];
+        UIThreadRunnable.syncExec(() -> {
+            for (Shell shell : Display.getDefault().getShells()) {
+                if (shell.isDisposed() || !shell.getText().startsWith("Agent Activity")) continue;
+                boolean button = (shell.getStyle() & SWT.MIN) != 0;
+                shell.setMinimized(true);
+                state[0] = button + " " + shell.getMinimized();
+            }
+        });
+        assertEquals("true true", state[0], "a minimize button, and the window minimized");
+        assertEquals("wait=0 ended=1", play(Run.load("spring-one-pause").withId("ui06g-minimized"), "spring-one-pause minimized"),
+                "the next run shows its page");
+        UIThreadRunnable.syncExec(() -> {
+            for (Shell shell : Display.getDefault().getShells())
+                if (!shell.isDisposed() && shell.getText().startsWith("Agent Activity")) state[0] = "minimized " + shell.getMinimized();
+        });
+        assertEquals("minimized false", state[0], "restored by the new investigation");
     }
 
     // ---------------------------------------------------------------------------------------------------------------

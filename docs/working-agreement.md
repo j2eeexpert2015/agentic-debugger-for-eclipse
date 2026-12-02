@@ -47,6 +47,10 @@ a later build reused older files, and a guess was delivered as a second zip):
   (plugin, and the MCP server jar in `%USERPROFILE%\.eclipse-agentdebug`), before any theory.
 - After installing, **exit every claude session before Eclipse starts**: a running session keeps the MCP server jar
   open, and Windows then blocks the update of that jar without a message.
+- **Before every commit, the full round** (Ayan 1 Dec): all unit tests, the UI tests and the debugger
+  `RegressionSuite`, each with `clean`; Run > Remove All Breakpoints in the test Eclipse before it. The debugger tests
+  leave the test Eclipse running, and it is the Eclipse `install-into` installs into, so the line **closes it again
+  before `install-into`** (2 Dec 15:26: the install stopped with "The Eclipse at … is running").
 - **Tests do not depend on line endings**: a check never spans a line break, or the text is compared with `\r\n`
   turned into `\n`. The assistant runs the changed tests with both `\n` and `\r\n` files before delivering.
   (`.gitattributes` gives every checkout `\n`; `.cmd`/`.bat` keep `\r\n`.)
@@ -80,6 +84,12 @@ Typical round (code change; exit claude first):
 
 ```
 cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && find /c "<text only this delivery has>" <file> && call mvn clean verify -Drun=<the tests the change touches> && call mvn clean package -DskipTests && java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse
+```
+
+Full round before a commit (all tests; Remove All Breakpoints in the test Eclipse first; exit claude first):
+
+```
+cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && find /c "<text only this delivery has>" <file> && call mvn clean verify -Drun=all-unit-tests-without-eclipse && call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse && call mvn clean verify -Drun=eclipse-plugin-debugger-tests-with-test-eclipse && call mvn clean package -DskipTests && call dev-e2e\close-test-eclipse.cmd && java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse
 ```
 
 ## 5. Recording

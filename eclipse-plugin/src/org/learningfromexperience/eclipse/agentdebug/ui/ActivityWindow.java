@@ -148,7 +148,10 @@ final class ActivityWindow {
         Shell owner = window.getShell();
         if (owner == null || owner.isDisposed()) return null;
         Display display = owner.getDisplay();
-        Shell created = new Shell(owner, SWT.TITLE | SWT.CLOSE | SWT.MAX | SWT.RESIZE | SWT.MODELESS);
+        // 2 Dec (Ayan 18:22, "go for 1"): a minimize button too. The window stays owned by Eclipse (above it, hidden
+        // with it), so Windows shows it minimized as a small title bar at the bottom left, not on the taskbar; open()
+        // (a new investigation, the status bar click) restores it.
+        Shell created = new Shell(owner, SWT.TITLE | SWT.CLOSE | SWT.MIN | SWT.MAX | SWT.RESIZE | SWT.MODELESS);
         shell = created;
         try {
             created.setText("Agent Activity");
@@ -211,6 +214,8 @@ final class ActivityWindow {
         Rectangle b = window.getBounds();
         window.setBounds(PARK, PARK, Math.max(b.width, PerspectivePolicy.FLOATING_MIN_WIDTH),
                 Math.max(b.height, PerspectivePolicy.FLOATING_MIN_HEIGHT));
+        // Closed while minimized (2 Dec, minimize button): restored off-screen, so the browser stays drawn as before.
+        if (window.getMinimized()) window.setMinimized(false);
         if (!window.getVisible()) window.setVisible(true);
     }
 

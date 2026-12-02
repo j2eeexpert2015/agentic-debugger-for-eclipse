@@ -34,8 +34,8 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (2 Dec, reliability-and-setup-1): unit tests report 98, mcp-server 43, testing 23, eclipse-plugin 150; UI tests
-  11; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
+- Expected (2 Dec, activity-minimize-1): unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI tests
+  12; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
 
@@ -312,6 +312,10 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
+
+`activity-minimize-1.zip` (2 Dec, branch `work/activity-minimize` from main after `work/agent-name-and-tabs` is merged; OPEN-99): the Agent Activity window gets a minimize button (`SWT.MIN` in `ActivityWindow.create`); `park()` restores a minimized window off-screen when it is closed while kept ready; UI-06g minimizes the window and checks the next investigation restores it. Not compiled here (no Eclipse libraries). Expected: UI tests 12.
+
+`agent-name-and-tabs-1.zip` (2 Dec, branch `work/agent-name-and-tabs` from main after `work/reliability-and-setup` is merged; OPEN-96, OPEN-97, OPEN-98; mockup `agent-name-and-tabs-mockup.html` OK 17:42). OPEN-96: the agent's name in brackets in every text about a running investigation (`agWho`/`agt`/`Agt`/`AgD`/`AGT` in activity-app.js, `AgentName` in Java for the status bar); the "AGENT WORKING" chip keeps its colour key and shows a `label`. OPEN-97: Tabs on Timeline by default and for every new investigation. OPEN-98: builds on the "Checked at" line, durations, tab row wraps, separator-only skip in the variables table, `DevE2E` message, the full round before a commit in working-agreement and local-commands. STATUS: OPEN-91/93/94/95 done; tested-and-merged rows marked done, OPEN-63/65/66 superseded; hook-related port items parked under OPEN-88. Checked here (JUnit stand-in): report tests 92/92 without the parameterized ActivityRunsTest (100 with it), ActivityAppTest also with `\r\n`, SetupCheckTest 13/13; the report in Chrome: opens in Tabs on Timeline, names "the agent (Claude)", no sideways scroll at 620 px, the UI test's end check (FINISHED, 10 calls, Conclusion, replay) unchanged. Not compiled here: `ClaudeIntegrationPreferences`. Expected counts: report 100, eclipse-plugin 151, UI tests 11.
 
 `reliability-and-setup-1.zip` (2 Dec, branch `work/reliability-and-setup` from main after status-note and line-endings are merged; OPEN-91, OPEN-93, OPEN-94, OPEN-95; contains `setup-note-scope-1`, which is not applied separately). OPEN-93 as in `setup-note-scope-1` below. OPEN-91: `ActivityWindow.create` disposes and forgets a window whose browser could not be made (`discard`), so the next opening makes a new one; UI-06f (system property `agentdebug.test.failActivityWindowOnce`). OPEN-94: quiet setup check WARN when the staged MCP jar differs from the plugin's (Claude Code users only; the full check already reports it in Claude Code's row). OPEN-95: build stamp (`BuildStamp`, report module, run at `generate-resources`), shown in the setup check, under the Agent Activity page and the HTML report (plugin build via `ideBuild` in the live-event answer), and on the console. Checked here (JUnit stand-in): report tests 90/90 without the parameterized ActivityRunsTest (98 with it), SetupCheckTest 12/12, RuntimeJarInstallerTest 5/5; BuildStamp against real git repositories (index versions 3 and 4, packed refs, detached HEAD, a changed and a touched file); the report with the line in Chrome, light, dark and Tabs. Not compiled here (no Eclipse libraries): `ActivityWindow`, `ActivityPanel`, `ActivityLook`, `Builds`, `SetupCheckRunner`, `AgentDebugStartup`, `ClaudeIntegration`, the UI test. Expected counts: report 98, eclipse-plugin 150, UI tests 11.
 

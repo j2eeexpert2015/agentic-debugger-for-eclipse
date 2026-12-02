@@ -355,8 +355,10 @@ public class DevE2E {
             try { return !c.isBlank() && Path.of(c).toAbsolutePath().normalize().toString().equalsIgnoreCase(expected); }
             catch (Exception e) { return false; }
         });
-        if (running) throw new SetupProblem("The Eclipse at " + eclipse + " is running. Close it (File > Exit), then run"
-            + " this again; this tool never closes or kills an Eclipse.");
+        // 2 Dec (Ayan 15:26): the debugger tests leave the test Eclipse running, and the message did not say how to close it.
+        if (running) throw new SetupProblem("The Eclipse at " + eclipse + " is running. If the tests started it, run"
+            + " call dev-e2e\\close-test-eclipse.cmd; otherwise close it (File > Exit). Then run this again; this tool"
+            + " never closes or kills an Eclipse.");
         System.out.println("Repository: " + repo);
         System.out.println("Eclipse:    " + eclipse);
         installLastBuild();

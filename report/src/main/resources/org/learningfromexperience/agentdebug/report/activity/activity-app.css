@@ -773,7 +773,7 @@ body{display:block!important}
 #ag.folded .ainfo{display:none}
 #ag.folded .phd{margin-bottom:0!important}
 #ag .phd b{white-space:nowrap}#ag.folded .phd .secsub{display:none}
-#ag .p1sum{flex:1;min-width:0;margin-left:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
+#ag .p1sum{flex:1;min-width:0;width:0;margin-left:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
 #ag{display:block;box-sizing:border-box;flex:1 1 100%;width:100%}
 /* 1 Dec 11:07 (Ayan): left = prompt, Agent details, Timeline; right = Conclusion on top (once the run ends), Runtime
    sequence, Agent and debugger */
@@ -832,7 +832,7 @@ table.c td:nth-child(5){width:5.8em;text-align:right;padding-right:6px}
 .stage .nd .nv,.stage .nd .ns .tx{word-break:normal!important;overflow-wrap:break-word!important}
 /* ===== 1 Dec 2026 (Ayan 16:30; mockup agent-view-tabs.html): Agent View tabs, one part at a time, full width ===== */
 #avbar{position:sticky;top:var(--avtop,0);z-index:29;display:flex;align-items:stretch;gap:12px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 10px;padding:0 6px;font:13px/1 var(--sans)}
-#avbar .avtabs{display:flex;flex:1;min-width:0;overflow-x:auto}
+#avbar .avtabs{display:flex;flex:1;min-width:0;flex-wrap:wrap;overflow:visible}   /* 2 Dec: wraps, no sideways scroll */
 #avbar .avt{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px 7px;color:var(--muted);font:500 13px var(--sans);white-space:nowrap;cursor:pointer}
 #avbar .avt:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
 #avbar .avt.on{color:var(--text);border-bottom-color:var(--accent)}
