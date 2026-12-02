@@ -34,7 +34,7 @@ Modules: `report`, `mcp-server` (shaded jar), `testing` (grader, Claude trial ru
   plugin stays in the saved window layout (28 Nov 10:43-11:00).
 - **Remove all breakpoints** in the test Eclipse before a `-with-test-eclipse` run (OPEN-47 guard), until the suite
   cleans the two disposable test projects itself (planned).
-- Expected (1 Dec, status-note-1): unit tests report 91, mcp-server 43, testing 23, eclipse-plugin 144; UI tests
+- Expected (1 Dec, agent-view-tabs-1): unit tests report 91, mcp-server 43, testing 23, eclipse-plugin 141; UI tests
   10; `RegressionSuite` 28, 0 failures. A Claude trial only when the delivery says "Trial needed: yes".
 
 ## 3. Done recently (all checked by Ayan, details in the STATUS.md rows)
@@ -312,8 +312,6 @@ by the assistant: any workflow (YAML parsed, the composite-site script run local
 | CI | `.github/workflows/ci.yml`, `integration-windows.yml`, `docs/ci.md` (branch `ci/github-actions` until merged) |
 
 ## 7. Last delivery
-
-`status-note-1.zip` (1 Dec 23:58, branch `work/status-note` from main after `work/line-endings` is merged; OPEN-92): the status bar's setup note without the warning sign: a small amber dot (`dot` label in `AgentStatusControl`, colour from `StatusNote.dotColour`, chosen by the bar's background with `ActivityLook.darkColour`), then `StatusNote.text` ("Agentic Debugger: N setup item(s) to review") in the bar's own colour; tooltip from `StatusNote.tooltip`. The dot is excluded from the layout when no note shows, so the run status ("● Agent: …") sits where it did. Look only: which problems count is unchanged. Checked here: StatusNoteTest 3/3 (JUnit stand-in); `AgentStatusControl` not compiled here (needs SWT): Ayan's build compiles it. To check by Ayan: the note in light and dark Eclipse.
 
 `line-endings-2.zip` (1 Dec 23:50, rebuilt on main after the no-storage change; replaces line-endings-1; branch `work/line-endings` from main; OPEN-90): new `.gitattributes` (`* text=auto eol=lf`, `.cmd`/`.bat` `eol=crlf`) so every checkout, local, Windows CI and Ubuntu release, has the same files; working-agreement §3 gets the delivery rules learned on 1 Dec (the command unpacks the zip and checks a marker, `clean` after unpacking, one version per zip, check source/build/installed copy before any theory, exit claude before Eclipse starts, tests independent of line endings) and §4 uses `install-into` instead of `deploy`. No code changes. Checked on repo copies (status clean, fresh clones clean); see the OPEN-90 row.
 
