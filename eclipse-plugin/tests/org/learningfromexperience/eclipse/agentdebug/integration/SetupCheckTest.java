@@ -273,4 +273,15 @@ class SetupCheckTest {
         assertTrue(has(rows, SetupCheck.Level.OK, "Server jar staged, build unknown."), "never 'the same' when unknown: "
                 + SetupCheck.report(rows, "rows"));
     }
+
+    @Test @DisplayName("SC-U13 the builds on the Checked at line (2 Dec): the same, different, unknown, none")
+    void scU13() {
+        assertEquals("Checked at 15:51 · plugin build 8a57d2c · MCP server build 8a57d2c",
+                SetupCheck.checkedAt("15:51", "8a57d2c", "8a57d2c"));
+        assertEquals("Checked at 15:51 · plugin build 3f2c1a9 · MCP server build 1b7e004 (different)",
+                SetupCheck.checkedAt("15:51", "3f2c1a9", "1b7e004"));
+        assertEquals("Checked at 15:51 · plugin build 8a57d2c + changes · MCP server build unknown",
+                SetupCheck.checkedAt("15:51", "8a57d2c + changes", "unknown"), "unknown is never 'different'");
+        assertEquals("Checked at 15:51", SetupCheck.checkedAt("15:51", null, null));
+    }
 }

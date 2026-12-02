@@ -185,7 +185,7 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
             report = SetupCheckRunner.report(last);
             problems = last.stream().anyMatch(r -> r.level() == SetupCheck.Level.WARN || r.level() == SetupCheck.Level.FAIL);
             show(SetupCheck.summary(last));
-            checkedAt.setText("Checked at " + SetupCheckRunner.lastDeepAt());
+            checkedAt.setText(checkedLine());
         }
         check.addListener(SWT.Selection, event -> runCheck());
         runCheck();
@@ -198,6 +198,20 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
                 clipboard.dispose();
             }
         });
+    }
+
+    /** "Checked at 15:51 · plugin build … · MCP server build …" (2 Dec: the builds always in sight). */
+    private static String checkedLine() {
+        String plugin;
+        String server;
+        try {
+            plugin = Builds.PLUGIN;
+            server = Builds.server();
+        } catch (RuntimeException | LinkageError unknown) {
+            plugin = null;
+            server = null;
+        }
+        return SetupCheck.checkedAt(SetupCheckRunner.lastDeepAt(), plugin, server);
     }
 
     private void runCheck() {
@@ -216,7 +230,7 @@ public final class ClaudeIntegrationPreferences extends PreferencePage implement
                 report = full;
                 problems = found;
                 show(summary);
-                checkedAt.setText("Checked at " + SetupCheckRunner.lastDeepAt());
+                checkedAt.setText(checkedLine());
                 check.setEnabled(true);
                 copy.setEnabled(true);
             });

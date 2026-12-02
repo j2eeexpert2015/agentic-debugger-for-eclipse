@@ -7,7 +7,7 @@ var TECH='--- technical details ---';
 function epochOf(s){var t=s?Date.parse(s):NaN;return isNaN(t)?0:t;}
 function table(lines){var rows=[],hdr=null;
   for(var i=0;i<lines.length;i++){var l=lines[i];
-    if(/^Variable\s+Type\s+Value/.test(l)){hdr=[l.indexOf('Type'),l.indexOf('Value')];i++;continue;}
+    if(/^Variable\s+Type\s+Value/.test(l)){hdr=[l.indexOf('Type'),l.indexOf('Value')];if(/^[\s\-=|+]+$/.test(lines[i+1]||'')&&/[-=]/.test(lines[i+1]||''))i++;continue;}   // skip only a separator line (2 Dec, from IntelliJ)
     if(!hdr||!l.trim())continue;
     if(/^[A-Za-z_$][\w$.\[\]]*\s{2,}/.test(l))rows.push([l.slice(0,hdr[0]).trim(),l.slice(hdr[0],hdr[1]).trim(),l.slice(hdr[1]).trim()]);
     else if(rows.length)rows[rows.length-1][2]+='\n'+l;}
@@ -59,6 +59,15 @@ function bpCount(L){var n=0;L.forEach(function(s){var m=/^Breakpoints at start: 
   [s.title].concat((s.reader||[]).map(function(l){return String(l).trim();})).forEach(function(t){
     if(/^Breakpoint added/.test(t))n++;else if(/^Breakpoint removed/.test(t))n=Math.max(0,n-1);});});return n;}
 function realLaunch(s){return s.kind==='LAUNCH'&&s.status!=='FAILED'&&(!isIJ()||!agentCall(s));}
+// The agent's name in brackets (Ayan 2 Dec 17:42, mockup agent-name-and-tabs-mockup.html): "the agent (Claude)",
+// "the agent (GitHub Copilot)", from the MCP client Eclipse knows (Agent details). Same rule as AgentName.java. Unknown
+// client: plain "the agent". Every text about this investigation uses these; setup texts stay generic.
+function agWho(){var c=String((D&&D.agent&&D.agent.client)||'').trim(),l=c.toLowerCase();
+  return /claude/.test(l)?'Claude':/copilot/.test(l)?'GitHub Copilot':c?agentName().name:'';}
+function agt(){var w=agWho();return w?'the agent ('+w+')':'the agent';}
+function Agt(){var w=agWho();return w?'The agent ('+w+')':'The agent';}
+function AgD(){var w=agWho();return w?'Agent ('+w+')':'Agent';}
+function AGT(){return AgD().toUpperCase();}
 function hostText(t){if(!isIJ())return t;return String(t).replace(/Agentic Debugger for Eclipse/g,'IntelliJ IDEA')
   .replace(/Bridge &#183; JDT debugger/g,'IntelliJ IDEA debugger').replace(/stdio (&#183;|\u00b7) JSON-RPC/g,'built-in &#183; HTTP')
   .replace(/Eclipse plugin/g,'Debugger').replace(/JDT debugger/g,'debugger');}
@@ -68,13 +77,16 @@ function adUpdate(m){lastModel=m;noticeWatch(m);
   if(clearedId&&!m.none&&m.id===clearedId){M=m;D=null;draw(0);return;}   // cleared: wait for the next investigation
   clearedId=null;
   var newId=!M||M.id!==m.id;M=m;hostLinks();D=m.none?null:build(m);
-  if(newId){endClose();finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
+  if(newId){avOn=true;avTab='tl';avOpen();endClose();finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
   if(!RPL.on)draw(nowT());}
 
 function il(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function clk(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
-function dur(ms){ms=Math.round(ms);if(ms<1000)return ms+' ms';var s=ms/1000;if(s<60)return (s<10?s.toFixed(1):Math.round(s))+' s';return Math.floor(s/60)+' min '+Math.round(s%60)+' s';}
+// 2 Dec (from IntelliJ): seconds are rounded before minutes are split off (it read "2 min 60 s"); an hour or more reads
+// "18 h 14 min".
+function dur(ms){ms=Math.round(ms);if(ms<1000)return ms+' ms';var s=ms/1000;if(s<59.5)return (s<9.95?s.toFixed(1):Math.round(s))+' s';
+  s=Math.round(s);if(s<3600)return Math.floor(s/60)+' min '+s%60+' s';var m=Math.round(s/60);return Math.floor(m/60)+' h '+m%60+' min';}
 function bpKey(a){return (a.typeName||'').split('.').pop()+':'+a.lineNumber;}
 // OPEN-85 (30 Nov): the agent's breakpoints that Eclipse kept out of a class generated at runtime (a Spring proxy has
 // no line numbers). The MCP server writes one reader line per class into the step whose reply carried it
@@ -128,8 +140,8 @@ var CHIPC={'STARTED':'#4f46e5','SETTING UP':'#0d9488','STARTING':'#0284c7','WAIT
 function nowLine(st){
   var bpl=Object.keys(st.bps).join(' or ')||'its breakpoints';
   if(st.fin){var oc=D.outcome;
-    if(oc==='STOPPED')return {c:'done',chip:'STOPPED',what:'Stopped in Eclipse and cleaned up',why:'The agent\'s breakpoints were removed and its launch stopped.'};
-    if(oc&&oc!=='FINISHED')return {c:'done',chip:'ENDED',what:'Ended without the agent finishing it',why:(D.cleanup[0]||(isIJ()?String(D.conclusion||''):'Cleaned up automatically.'))};
+    if(oc==='STOPPED')return {c:'done',chip:'STOPPED',what:'Stopped in Eclipse and cleaned up',why:'The breakpoints of '+agt()+' were removed and its launch stopped.'};
+    if(oc&&oc!=='FINISHED')return {c:'done',chip:'ENDED',what:'Ended without '+agt()+' finishing it',why:(D.cleanup[0]||(isIJ()?String(D.conclusion||''):'Cleaned up automatically.'))};
     return {c:'done',chip:'FINISHED',what:'',why:''};}   // the badge says it all; the Conclusion has the result
   var c=st.cur;
   if(c){
@@ -137,14 +149,14 @@ function nowLine(st){
       why:'It pauses when the code reaches a breakpoint ('+bpl+'). Waiting '+dur(st.T-c.start)+'.'};
     if(c.kind==='BREAKPOINT')return {c:'work',chip:'SETTING UP',live:1,what:c.title,why:c.args.purpose?'Why: '+c.args.purpose:''};
     if(c.kind==='LAUNCH')return {c:'work',chip:'STARTING',live:1,what:'Starting '+D.title+' in debug mode',why:'Starting for '+dur(st.T-c.start)+'.'};
-    if(c.kind==='INSPECT')return {c:'paused',chip:'PAUSED',live:1,what:'Reading '+(c.args.path||'a variable')+' at '+st.where,why:'The program stays paused while the agent looks.'};
+    if(c.kind==='INSPECT')return {c:'paused',chip:'PAUSED',live:1,what:'Reading '+(c.args.path||'a variable')+' at '+st.where,why:'The program stays paused while '+agt()+' looks.'};
     if(c.kind==='STEP')return {c:'work',chip:'RESUMING',live:1,what:'Resuming the program',why:c.args.purpose?'Why: '+c.args.purpose:''};
     if(c.kind==='CLEANUP')return {c:'work',chip:'FINISHING',live:1,what:'Finishing and cleaning up',why:''};
     return {c:'work',chip:'WORKING',live:1,what:c.title,why:c.args.purpose?'Why: '+c.args.purpose:'Running for '+dur(st.T-c.start)+'.'};
   }
-  if(!st.seen.length)return {c:'work',chip:'STARTED',live:1,what:'The agent is planning its first step',why:''};
-  if(st.program==='paused')return {c:'paused',chip:'PAUSED',what:'Paused at '+st.where+'. The agent is reading what it found',why:'No tool call for '+dur(st.idle)+'.'};
-  return {c:'work',chip:'AGENT WORKING',what:'The agent is working on its next step',why:'No tool call for '+dur(st.idle)+(st.program==='running'?'. Program running.':'.')};
+  if(!st.seen.length)return {c:'work',chip:'STARTED',live:1,what:Agt()+' is planning its first step',why:''};
+  if(st.program==='paused')return {c:'paused',chip:'PAUSED',what:'Paused at '+st.where+'. '+Agt()+' is reading what it found',why:'No tool call for '+dur(st.idle)+'.'};
+  return {c:'work',chip:'AGENT WORKING',label:AGT()+' WORKING',what:Agt()+' is working on its next step',why:'No tool call for '+dur(st.idle)+(st.program==='running'?'. Program running.':'.')};
 }
 // ---------- pieces ----------
 var CC=[["#2563eb","#dbeafe","#1e3a8a"],["#db2777","#fce7f3","#831843"],["#d97706","#fef3c7","#78350f"],["#0d9488","#ccfbf1","#134e4a"],["#16a34a","#dcfce7","#14532d"],["#ea580c","#ffedd5","#7c2d12"],["#4f46e5","#e0e7ff","#312e81"]];
@@ -179,7 +191,7 @@ function callMap(st){
   (function walk(n,d){n.kids.forEach(function(c){
     if(c.pause!==null){var i=c.pause,p=P[i],cur=st.program==='paused'&&i===P.length-1&&!st.fin,rt=isRoot(st,p);
       h+='<div class="cp hit'+(cur?' cur':'')+(rt?' root':'')+(openId==='p'+i?' sel':'')+'" style="--d:'+d+';'+laneColour(st,p.cls)+'" data-o="p'+i+'" onclick="openD(\'p'+i+'\')"><span class="cpn">'+(i<9?'0':'')+(i+1)+'</span><span class="cpk">'+esc(c.k)+'</span>'
-        +(rt?'<span class="here" style="--cc:#b91c1c">ROOT CAUSE &#183; AGENT</span>':cur?'<span class="ldot" style="--d:var(--cc)"></span><span class="here">PAUSED HERE</span>':'<span class="cps">pause '+(i+1)+'</span>')+'</div>';}
+        +(rt?'<span class="here" style="--cc:#b91c1c">ROOT CAUSE &#183; '+esc(AGT())+'</span>':cur?'<span class="ldot" style="--d:var(--cc)"></span><span class="here">PAUSED HERE</span>':'<span class="cps">pause '+(i+1)+'</span>')+'</div>';}
     else h+='<div class="cp" style="--d:'+d+'"><span class="cpk">'+esc(c.k)+'</span><span class="cps">in the call stack, no pause here</span></div>';
     walk(c,d+1);});})(root,0);
   var more=P.map(function(p){return (p.frames.join(' ').match(/\((\d+) more\)/)||[])[1];}).filter(Boolean)[0];
@@ -206,12 +218,12 @@ function map(st){
     sv+='<g class="box'+(cur?' cur':'')+(root?' root':'')+(openId==='p'+i?' sel':'')+'" style="'+laneColour(st,p.cls)+'" data-o="p'+i+'" onclick="openD(\'p'+i+'\')"><rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="6"/>'
       +'<text class="n" x="'+(cx-bw/2+7)+'" y="'+(y+13)+'">'+(i<9?'0':'')+(i+1)+'</text><text class="l" x="'+(cx+bw/2-7)+'" y="'+(y+13)+'" text-anchor="end">line '+p.line+'</text>'
       +'<text class="m" x="'+(cx-bw/2+7)+'" y="'+(y+28)+'">'+esc(p.method)+'()</text></g>';
-    if(root){var pt='ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' \u00b7 LINE '+rootLine():' \u00b7 AGENT'),pw=Math.max(bw,pt.length*6.6+16);
+    if(root){var pt='ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' \u00b7 LINE '+rootLine():' \u00b7 '+AGT()),pw=Math.max(bw,pt.length*6.6+16);
       sv+='<g class="pill"><rect x="'+(cx-pw/2)+'" y="'+(y+bh+4)+'" width="'+pw+'" height="15" rx="7"/><text x="'+cx+'" y="'+(y+bh+15)+'" text-anchor="middle">'+esc(pt)+'</text></g>';}});
   if(tail){var l=P[P.length-1],lx=x(l.cls),ly=y0+(P.length-1)*dy+bh;sv+='<path class="tail" d="M'+lx+' '+ly+'V'+(ly+28)+'"/><text class="tl" x="'+(lx+8)+'" y="'+(ly+22)+'">running…</text>';}
   var leg='',names={entry:['#e11d48','first pause'],ret:['#7c3aed','back in the caller'],call:['#0891b2','a call'],step:['#16a34a','same method'],next:['#94a3b8','next pause']};
   Object.keys(kinds).forEach(function(k){leg+='<span style="color:'+names[k][0]+'"><i></i>'+names[k][1]+'</span>';});
-  if(st.fin&&P.some(function(p){return isRoot(st,p);}))leg+='<span style="color:#dc2626">&#9632; root cause (the agent&#39;s conclusion)</span>';
+  if(st.fin&&P.some(function(p){return isRoot(st,p);}))leg+='<span style="color:#dc2626">&#9632; root cause (the conclusion of '+esc(agt())+')</span>';
   return '<div class="map">'+sv+'</svg><div class="leg">'+leg+'</div></div>';
 }
 function inspections(st,p){ // expands done while paused at p
@@ -245,7 +257,7 @@ function card(st){
       if(at>=0)notes[at]=(notes[at]||'')+skipNote(k,n);});
     det.prep={t:'Preparation',h:'<ul class="list">'+prep.map(function(s,j){
       var t=s.kind==='LAUNCH'?'Started <span class="m">'+esc(D.title)+'</span> in debug mode':'Breakpoint <span class="m">'+esc(bpKey(s.args))+'</span>';
-      return '<li>'+(st.done(s)?'&#10003; ':'<span class="spin"></span>')+t+(s.args.purpose?'<span class="p">'+esc(s.args.purpose)+' <span class="tag agent">AGENT</span></span>':'')+(notes[j]||'')+'</li>';}).join('')+'</ul>'+callList(st,prep)};
+      return '<li>'+(st.done(s)?'&#10003; ':'<span class="spin"></span>')+t+(s.args.purpose?'<span class="p">'+esc(s.args.purpose)+' <span class="tag agent">'+esc(AGT())+'</span></span>':'')+(notes[j]||'')+'</li>';}).join('')+'</ul>'+callList(st,prep)};
     if(busy)curKey='prep';}
   var stops=S.filter(function(s){return s.kind==='STOP';});
   stops.forEach(function(w,i){
@@ -254,7 +266,7 @@ function card(st){
     // A wait that ended without a pause (the agent's timeout ran out, or the program ended): one line, no block.
     if(!w.cls){h+='<div class="conn">'+(w.ended?'&#9632; <b>Program ended</b>':'Waited <b>'+dur(w.ms)+'</b> &#183; no breakpoint reached (the program was still running)')+'</div>';
       var k2=S.indexOf(w)+1;while(k2<S.length&&S[k2].kind==='INSPECT')k2++;var r2=S[k2];
-      if(r2&&r2.kind==='STEP'&&r2.start<=st.T)h+='<div class="conn">'+(st.done(r2)?(r2.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r2.args.purpose?' &#183; '+esc(r2.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
+      if(r2&&r2.kind==='STEP'&&r2.start<=st.T)h+='<div class="conn">'+(st.done(r2)?(r2.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r2.args.purpose?' &#183; '+esc(r2.args.purpose)+' <span class="tag agent">'+esc(AGT())+'</span>':'')+'</div>';
       return;}
     var p=w,pi=P.indexOf(p),isCur=st.program==='paused'&&pi===P.length-1&&!st.fin;
     var ranFrom=null;for(var q=S.indexOf(p)-1;q>=0;q--){var sq=S[q];if((sq.kind==='LAUNCH'||sq.kind==='STEP')&&sq.end!=null){ranFrom=sq.end;break;}if(sq.kind==='STOP'&&sq.cls)break;}
@@ -265,43 +277,43 @@ function card(st){
     var root=isRoot(st,p);
     h+='<div class="blk'+(isCur?' cur':'')+'" id="p'+pi+'" style="'+laneColour(st,p.cls)+'" onclick="openD(\'p'+pi+'\')"><span class="ic">&#10073;&#10073;</span><span class="tt">'+(pi+1)+'&nbsp;&#183;&nbsp;<span class="m">'+esc(p.cls+'.'+p.method+':'+p.line).replace(/\./g,'.<wbr>')+'</span>'
       +' <span class="ch">&#183; '+p.vars.length+' variables'+(exc?' &#183; exception':'')+(reading?' &#183; reading '+esc(reading.args.path||'')+'…':'')+'</span></span>'
-      +(root?'<span class="here" style="--cc:#b91c1c" title="The agent&#39;s root cause: line '+esc(rootLine())+'">ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' &#183; LINE '+esc(rootLine()):'')+'</span>':isCur?'<span class="ldot" style="--d:var(--cc)"></span><span class="here">PAUSED HERE</span>':'')+GMARK('p'+pi)+'<span class="at">'+clk(p.start)+' – '+clk(p.end)+'</span></div>'+GSLOT('p'+pi);anchors.push({g:'p'+pi,t:p.end,own:p});
+      +(root?'<span class="here" style="--cc:#b91c1c" title="Root cause of '+esc(agt())+': line '+esc(rootLine())+'">ROOT CAUSE'+(rootLine()&&rootLine()!==String(p.line)?' &#183; LINE '+esc(rootLine()):'')+'</span>':isCur?'<span class="ldot" style="--d:var(--cc)"></span><span class="here">PAUSED HERE</span>':'')+GMARK('p'+pi)+'<span class="at">'+clk(p.start)+' – '+clk(p.end)+'</span></div>'+GSLOT('p'+pi);anchors.push({g:'p'+pi,t:p.end,own:p});
     var bpPurpose=st.bps[p.cls+':'+p.line]||'',f=st.fin&&an().findings?an().findings.filter(function(f){return f.at===p.cls+'.'+p.method+':'+p.line;})[0]:null;
     det['p'+pi]={t:'Pause '+(pi+1)+' &#183; <span style="font-family:var(--mono)">'+srcLink(p.cls,p.line,p.cls+'.'+p.method+':'+p.line)+'</span>',h:
       '<div class="sub">waited '+clk(p.start)+' – '+clk(p.end)+' &#183; called from '+esc(p.frames[1]||'')+' &#183; thread '+esc((p.thread||'').replace(/ \(index.*\)/,''))+'</div>'
-      +(bpPurpose?'<h3>Why the agent paused here <span class="tag agent">AGENT</span></h3><div class="prose agenttext">'+il(bpPurpose)+'</div>':'')
-      +(f?'<h3>What the agent found here <span class="tag agent">AGENT</span></h3><div class="prose agenttext">'+il(f.text)+'</div>':'')
+      +(bpPurpose?'<h3>Why '+esc(agt())+' paused here <span class="tag agent">'+esc(AGT())+'</span></h3><div class="prose agenttext">'+il(bpPurpose)+'</div>':'')
+      +(f?'<h3>What '+esc(agt())+' found here <span class="tag agent">'+esc(AGT())+'</span></h3><div class="prose agenttext">'+il(f.text)+'</div>':'')
       +'<h3>Variables <span class="tag obs">OBSERVED</span></h3><table class="v"><tr><th>Name</th><th>Type</th><th>Value</th></tr>'+p.vars.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join('')+'</table>'
       +inspections(st,p)+callList(st,[p].concat(ins))};
     if(isCur)curKey='p'+pi;
-    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?(r.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">AGENT</span>':'')+'</div>';
-      if(i===stops.length-1&&st.done(r)&&!st.fin){h+='<div class="conn live" id="after"><span class="spin"></span><b>Program running</b> &#183; the agent has not asked to wait for another pause &#183; '+dur(st.T-r.end)+'</div>';curKey='after';}}
+    var r=S[end];if(r&&r.kind==='STEP'&&r.start<=st.T){h+='<div class="conn">'+(st.done(r)?(r.status==='FAILED'?'&#9888; <b>Resume refused</b>':'&#9654; <b>Resumed</b>'):'<span class="spin"></span><b>Resuming</b>')+(r.args.purpose?' &#183; '+esc(r.args.purpose)+' <span class="tag agent">'+esc(AGT())+'</span>':'')+'</div>';
+      if(i===stops.length-1&&st.done(r)&&!st.fin){h+='<div class="conn live" id="after"><span class="spin"></span><b>Program running</b> &#183; '+esc(agt())+' has not asked to wait for another pause &#183; '+dur(st.T-r.end)+'</div>';curKey='after';}}
   });
   if(st.fin){curKey='fin';var a=an(),oc=D.outcome,fin='';
     anchors.push({g:'end',t:endAt(st,anchors)});h+='<div class="conn gend">&#9632; '+(oc&&oc!=='FINISHED'?'Investigation ended':isIJ()?'The agent finished its turn':'Program ended &#183; cleaned up')+GMARK('end')+'</div>'+GSLOT('end');
     var tv=a.trackedValue,seenAt=[];
     if(tv&&tv.name){var key=String(tv.name).split('.').pop();st.pauses.forEach(function(p,pi){(p.vars||[]).forEach(function(v){if(v[0]===tv.name||v[0]===key)seenAt.push([pi,v[0],v[2]]);});});}
-    if(oc&&oc!=='FINISHED')fin+='<div class="prose" style="font-weight:600">'+(oc==='STOPPED'?'Stopped in Eclipse':'Ended without the agent finishing it')+'</div>';
+    if(oc&&oc!=='FINISHED')fin+='<div class="prose" style="font-weight:600">'+(oc==='STOPPED'?'Stopped in Eclipse':'Ended without '+agt()+' finishing it')+'</div>';
     if(a.title)fin+='<div class="prose" style="font-weight:600">'+esc(a.title)+'</div>';
     if(tv&&tv.name){var wrongSeen=seenAt.filter(function(x){return tv.actual!=null&&String(x[2])===String(tv.actual);});
       fin+='<h3>Value followed</h3><div class="vf"><span class="k">value</span><span style="font-family:var(--mono)">'+esc(tv.name)+'</span>'
        +(tv.expected!=null?'<span class="k">expected</span><span>'+esc(tv.expected)+'</span>':'')
        +'<span class="k">recorded</span><span>'+(seenAt.length?seenAt.map(function(x){return esc(x[1]+' = '+x[2])+' at pause '+(x[0]+1);}).join('; ')+' <span class="tag obs">OBSERVED</span>':'not read at any pause')+'</span>'
-       +(tv.actual!=null?'<span class="k">wrong value</span><span>'+esc(tv.actual)+' &#8212; '+(wrongSeen.length?'seen at pause '+(wrongSeen[0][0]+1)+' <span class="tag obs">OBSERVED</span>':'not seen at any pause; this is the agent&#39;s reading')+'</span>':'')+'</div>';}
-    var rc=a.rootCause;if(rc&&(rc.explanation||rc.file))fin+='<h3>Root cause <span class="tag agent">AGENT</span></h3><div class="prose">'+il(rc.explanation||'')+'</div>';
+       +(tv.actual!=null?'<span class="k">wrong value</span><span>'+esc(tv.actual)+' &#8212; '+(wrongSeen.length?'seen at pause '+(wrongSeen[0][0]+1)+' <span class="tag obs">OBSERVED</span>':'not seen at any pause; this is the reading of '+esc(agt()))+'</span>':'')+'</div>';}
+    var rc=a.rootCause;if(rc&&(rc.explanation||rc.file))fin+='<h3>Root cause <span class="tag agent">'+esc(AGT())+'</span></h3><div class="prose">'+il(rc.explanation||'')+'</div>';
     var src=a.source;if(src&&src.lines&&src.lines.length)fin+='<div class="sub" style="margin-top:4px">'+esc(String(src.path||'').split('/').pop())+' <span class="tag obs">SOURCE READ BY THE TOOL</span></div><div class="src">'+(function(){var L=src.lines.map(function(l){return String(l).replace(/\t/g,'    ');}),ind=L.filter(function(l){return l.trim();}).reduce(function(m,l){return Math.min(m,l.match(/^ */)[0].length);},99);
       return L.map(function(l,j){var n=(src.from||1)+j;return '<div class="'+(n>=src.highlightFrom&&n<=src.highlightTo?'hl':'')+'"><span class="ln">'+n+'</span>'+esc(l.slice(Math.min(ind,l.match(/^ */)[0].length)))+'</div>';}).join('');})()+'</div>';
     else if(a.sourceNote)fin+='<div class="sub">'+esc(a.sourceNote)+'</div>';
     if(a.fix)fin+='<h3>Suggested fix (not applied)</h3><div class="prose">'+il(a.fix)+'</div>';
     if(a.notObserved&&a.notObserved.length)fin+='<h3>Not observed</h3><div class="prose">'+il([].concat(a.notObserved).join(' '))+'</div>';
     if(D.cleanup.length)fin+='<h3>Cleanup</h3><ul class="list">'+D.cleanup.filter(function(c){return !/^Action:/.test(c);}).map(function(c){return '<li>&#10003; '+esc(c)+'</li>';}).join('')+'</ul>';
-    if(D.conclusion)fin+=(a.title?'<details class="more" data-k="md"><summary>The agent\'s full write-up</summary><div class="md">'+md(D.conclusion)+'</div></details>':'<div class="md">'+md(D.conclusion)+'</div>');
+    if(D.conclusion)fin+=(a.title?'<details class="more" data-k="md"><summary>The full write-up of '+esc(agt())+'</summary><div class="md">'+md(D.conclusion)+'</div></details>':'<div class="md">'+md(D.conclusion)+'</div>');
     if(M&&M.live&&M.hasReport)fin+='<div style="margin-top:8px"><button class="xbtn" onclick="return adCall(\'openReport\')">Open report</button></div>';
     var ttl=oc==='STOPPED'?'Stopped':oc&&oc!=='FINISHED'?'Ended':'Conclusion';
-    det.fin={t:ttl+(a.title||D.conclusion?' <span class="tag agent">AGENT</span>':''),h:fin};
-    finCard='<div class="card fin'+(finOpen?'':' shut')+'" id="fin"><h2 class="fh" onclick="finOpen=!finOpen;draw(window.__T);return false;" title="Click to '+(finOpen?'fold':'open')+'"><span class="fold">&#9662;</span>&#10003; '+ttl+(a.title||D.conclusion?' <span class="tag agent">AGENT</span>':'')+'<span class="at">'+clk(D.finish)+'</span></h2>'+(finOpen?fin:'<div class="sub">'+esc(a.title||'')+'</div>')+'</div>';
+    det.fin={t:ttl+(a.title||D.conclusion?' <span class="tag agent">'+esc(AGT())+'</span>':''),h:fin};
+    finCard='<div class="card fin'+(finOpen?'':' shut')+'" id="fin"><h2 class="fh" onclick="finOpen=!finOpen;draw(window.__T);return false;" title="Click to '+(finOpen?'fold':'open')+'"><span class="fold">&#9662;</span>&#10003; '+ttl+(a.title||D.conclusion?' <span class="tag agent">'+esc(AGT())+'</span>':'')+'<span class="at">'+clk(D.finish)+'</span></h2>'+(finOpen?fin:'<div class="sub">'+esc(a.title||'')+'</div>')+'</div>';
     h+='<div class="conn"><a href="#" class="tofin" onclick="if(avOn)return avSet(null,\'cc\');var f=document.getElementById(\'fin\');if(f)f.scrollIntoView({block:\'start\',behavior:\'smooth\'});return false;">&#8599; Go to the Conclusion</a></div>';}
-  st.seen.forEach(function(s){det['s'+s.n]={t:'Step '+s.n+' &#183; '+esc(s.title),h:'<div class="sub">'+esc(s.tool||'')+' &#183; '+clk(s.start)+(st.done(s)?' – '+clk(s.end)+' &#183; '+dur(s.ms):' &#183; no result')+'</div>'+(s.args.purpose?'<h3>Why <span class="tag agent">AGENT</span></h3><div class="prose agenttext">'+esc(s.args.purpose)+'</div>':'')+(st.done(s)&&s.reader.length?'<h3>Result <span class="tag obs">OBSERVED</span></h3><pre>'+esc(s.reader.join('\n'))+'</pre>':'')};});
+  st.seen.forEach(function(s){det['s'+s.n]={t:'Step '+s.n+' &#183; '+esc(s.title),h:'<div class="sub">'+esc(s.tool||'')+' &#183; '+clk(s.start)+(st.done(s)?' – '+clk(s.end)+' &#183; '+dur(s.ms):' &#183; no result')+'</div>'+(s.args.purpose?'<h3>Why <span class="tag agent">'+esc(AGT())+'</span></h3><div class="prose agenttext">'+esc(s.args.purpose)+'</div>':'')+(st.done(s)&&s.reader.length?'<h3>Result <span class="tag obs">OBSERVED</span></h3><pre>'+esc(s.reader.join('\n'))+'</pre>':'')};});
   return {h:h,key:curKey,det:det,anchors:anchors,fin:finCard};
 }
 function calls(st){var L=st.seen;if(!L.length)return '';
@@ -354,12 +366,12 @@ function facts(st){var bps=st.fin?[]:Object.keys(st.bps),v={bp:bps.length?bps.jo
   var h='<div class="facts">'+f('bp','Agent breakpoints')+' &#183; '+f('inv','Investigation')+' &#183; '+f('rep','Report')+'</div>';prevFacts=v;return h;}
 function rows(st){var R=[],S=D.steps,mm=D.model||{};
   if(mm.id&&!isIJ()){var ba=[];['mode','skill','model','effort'].forEach(function(x){if(mm[x])ba.push(x+': '+mm[x]);});if(mm.request)ba.push('request: '+mm.request);
-    R.push({si:-1,at:-0.5,k:'req',dir:'&#8594;',kl:'Request',m:'begin_debug_investigation',route:'MCP client → MCP server → Eclipse plugin',src:'<span class="tag obs">OBSERVED</span> <span class="tag agent">FROM THE AGENT: request, skill, model, effort</span>',body:ba.join('\n'),d:''});
+    R.push({si:-1,at:-0.5,k:'req',dir:'&#8594;',kl:'Request',m:'begin_debug_investigation',route:'MCP client → MCP server → Eclipse plugin',src:'<span class="tag obs">OBSERVED</span> <span class="tag agent">FROM THE '+esc(AGT())+': request, skill, model, effort</span>',body:ba.join('\n'),d:''});
     R.push({si:-1,at:-0.25,k:'res',dir:'&#8592;',kl:'Response',m:'begin_debug_investigation',route:'Eclipse plugin → MCP server → MCP client',src:'<span class="tag obs">OBSERVED</span>',body:'investigationId: '+mm.id,d:''});}
   S.forEach(function(s,k){if(s.start>st.T)return;var tool=toolOf(s),args=s.args,a=[];
     Object.keys(args).forEach(function(x){if(x!=='Tool'&&x!=='Result')a.push(x+': '+args[x]);});
     var ag=Object.keys(args).filter(function(x){return ['purpose','title','rootCause','fix','notObserved'].indexOf(x)>=0;});
-    R.push({si:k,at:s.start,k:'req',dir:'&#8594;',kl:'Request',m:tool,route:'MCP client → MCP server → Eclipse plugin',src:'<span class="tag obs">OBSERVED</span>'+(ag.length?' <span class="tag agent">FROM THE AGENT: '+ag.join(', ')+'</span>':''),body:a.join('\n')||'(no arguments recorded)',d:''});
+    R.push({si:k,at:s.start,k:'req',dir:'&#8594;',kl:'Request',m:tool,route:'MCP client → MCP server → Eclipse plugin',src:'<span class="tag obs">OBSERVED</span>'+(ag.length?' <span class="tag agent">FROM THE '+esc(AGT())+': '+ag.join(', ')+'</span>':''),body:a.join('\n')||'(no arguments recorded)',d:''});
     if(st.done(s)){
       if(realLaunch(s))R.push({si:k,at:s.end-1,k:'evt',dir:'&#8226;',kl:'Debugger event',m:'Target VM launched',route:'Eclipse plugin → Target VM',src:'<span class="tag obs">OBSERVED</span>',body:'launch: '+D.title+' (debug)',d:''});
       if(s.kind==='STOP'&&s.cls)R.push({si:k,at:s.end-1,k:'evt',dir:'&#8226;',kl:'Debugger event',m:'Breakpoint hit · '+s.cls+'.'+s.method+':'+s.line,route:'Target VM → Eclipse plugin',src:'<span class="tag obs">OBSERVED</span> <span class="tag meas">TIME: WHEN THE TOOL REPORTED IT</span>',body:'location: '+s.cls+'.'+s.method+':'+s.line+'\nthread: '+(s.thread||''),d:''});
@@ -367,7 +379,7 @@ function rows(st){var R=[],S=D.steps,mm=D.model||{};
       if(s.kind==='CLEANUP')R.push({si:k,at:s.end,k:'evt',dir:'&#8226;',kl:'Debugger event',m:'Cleanup',route:'Eclipse plugin → Target VM',src:'<span class="tag obs">OBSERVED</span>',body:D.cleanup.join('\n'),d:''});}
     else if(st.cur!==s)R.push({si:k,at:(S[k+1]?S[k+1].start:st.T)-1,k:'nr',dir:'&#215;',kl:'No response',m:tool,route:'Eclipse plugin → MCP server → MCP client',src:'<span class="tag obs">OBSERVED</span>',body:'This call never returned a result. A later call started while it was open.',d:''});
     var nx=S[k+1],gapEnd=nx?Math.min(nx.start,st.T):st.T;
-    if(st.done(s)&&(!nx||nx.start>s.end)&&gapEnd-s.end>=3000&&!(st.fin&&!nx))R.push({si:k,at:s.end+1,k:'idle',dir:'&#8230;',kl:'Idle',m:'no request from the agent',route:'MCP client',src:'<span class="tag meas">MEASURED</span>',body:'No request for '+dur(gapEnd-s.end)+'.',d:dur(gapEnd-s.end)});});
+    if(st.done(s)&&(!nx||nx.start>s.end)&&gapEnd-s.end>=3000&&!(st.fin&&!nx))R.push({si:k,at:s.end+1,k:'idle',dir:'&#8230;',kl:'Idle',m:'no request from '+agt(),route:'MCP client',src:'<span class="tag meas">MEASURED</span>',body:'No request for '+dur(gapEnd-s.end)+'.',d:dur(gapEnd-s.end)});});
   R.forEach(function(r){r.route=hostText(r.route);});R.sort(function(a,b){return a.at-b.at;});return R;}
 var seenRows=0;
 function clk10(ms){ms=Math.max(0,ms);var s=ms/1000,m=Math.floor(s/60);s-=m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
@@ -375,12 +387,12 @@ function calllog(st,det){var R=rows(st),h='<div class="logbox"><div class="logsc
   R.forEach(function(r,i){var key='r'+r.k+Math.round(r.at);det[key]={t:r.kl+' &#183; <span style="font-family:var(--mono)">'+esc(r.m)+'</span>',h:'<div style="margin-top:6px">'+r.src+'</div><div class="sub">'+clk10(r.at)+' &#183; '+esc(r.route)+(r.d?' &#183; '+r.d:'')+'</div><pre>'+esc(r.body)+'</pre>'};
     h+='<li class="c-'+r.k+(i===R.length-1&&(!st.fin||RPL.on)?' cur':'')+(i>=seenRows&&seenRows>0?' new':'')+(openId===key?' sel':'')+'" data-o="'+key+'" onclick="openD(\''+key+'\')"><span class="t">'+clk10(r.at)+'</span><span class="dir">'+r.dir+'</span><span><span class="kd">'+(r.kl==='Debugger event'?'Event':r.kl)+'</span></span><span class="rt" title="'+esc(r.route)+'">'+esc(r.route.replace(/MCP client/g,'client').replace(/MCP server/g,'server').replace(/Eclipse plugin/g,'plugin').replace(/Target VM/g,'VM')).replace(/ → /g,' &#8594; ')+'</span><span class="m">'+esc(r.m).replace(/_/g,'_<wbr>')+'</span><span class="d">'+r.d+'</span>'+hopLines(r)+'</li>';});
   seenRows=R.length;
-  return {h:h+'</ol><div class="notrec">Not recorded, so not shown: the prompt as typed, the agent&#39;s reasoning and other tools, the HTTP request that reached the breakpoint.</div></div></div>',n:R.length};}
+  return {h:h+'</ol><div class="notrec">Not recorded, so not shown: the prompt as typed, the reasoning and other tools of '+esc(agt())+', the HTTP request that reached the breakpoint.</div></div></div>',n:R.length};}
 function agentName(){var c=String(D.agent.client||'').trim(),sp=c.indexOf(' '),id=sp>0?c.slice(0,sp):c;
   return {name:id.split(/[-_]/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(' '),ver:sp>0?c.slice(sp+1):''};}
 function chip(k,label,v){return '<span class="ach '+k+'"><span class="k">'+label+'</span><span class="v">'+esc(v)+'</span></span>';}
 function headHTML(){var q=String(D.request||''),long=q.length>150||q.split('\n').length>2,a=agentName();
-  return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by the agent</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
+  return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by '+esc(agt())+'</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
     +(long?'<button class="pm" onclick="promptAll=!promptAll;draw(window.__T);return false;">'+(promptAll?'show less &#9652;':'show all &#9662;')+'</button>':'')+'</div>'
     +agentDetails(a)
     +(M.dropped>0?'<span class="tag" style="color:var(--bad);margin-left:0">'+M.dropped+' EVENTS NOT RECORDED</span>':'')+'</div>';}
@@ -388,7 +400,7 @@ function headHTML(){var q=String(D.request||''),long=q.length>150||q.split('\n')
 // by default; folded, its header still says them in one line.
 function agentDetails(a){var v=[a.name?a.name+(a.ver?' '+a.ver:''):'',D.agent.model||'',D.agent.skill||'',D.agent.effort?'effort '+D.agent.effort:''].filter(function(x){return x;});
   if(!v.length)return '';
-  return '<section class="part agsec'+(agFolded?' folded':'')+'" id="ag" title="The agent reported these itself; '+(isIJ()?'the recorder':'Eclipse')+' cannot verify them"><div class="phd" onclick="agFolded=!agFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent details</b><span class="secsub">as the agent reported them</span>'+(agFolded?'<span class="p1sum">'+esc(v.join(' · '))+'</span>':'')+'</div>'
+  return '<section class="part agsec'+(agFolded?' folded':'')+'" id="ag" title="'+esc(Agt())+' reported these itself; '+(isIJ()?'the recorder':'Eclipse')+' cannot verify them"><div class="phd" onclick="agFolded=!agFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>'+esc(AgD())+' details</b><span class="secsub">as '+esc(agt())+' reported them</span>'+(agFolded?'<span class="p1sum">'+esc(v.join(' · '))+'</span>':'')+'</div>'
     +'<div class="ainfo"><div class="arow">'+(a.name?chip('an','Agent',a.name+(a.ver?' '+a.ver:'')):'')+(D.agent.model?chip('md','Model',D.agent.model):'')+(D.agent.skill?chip('sk','Skill',D.agent.skill):'')+(D.agent.effort?chip('ef','Effort',D.agent.effort):'')+'</div></div></section>';}
 function setTab(t){rightTab=t;draw(window.__T||0);return false;}
 var RPL={on:false,i:-1,timer:null,scope:'all',speed:1400},hlKey=null,lastRowKey=null,animOn=true;
@@ -516,10 +528,10 @@ function draw(T){
   var _ls=document.getElementById('logsc'),_lt=_ls?_ls.scrollTop:0,_lf=_ls?_ls.scrollTop+_ls.clientHeight>=_ls.scrollHeight-30:true;
   var st=state(T),n=nowLine(st);
   var tp=document.getElementById('top');if(!document.getElementById('nowh')){tp.innerHTML='<div id="nowh"></div><div id="scrub"></div>';}
-  document.getElementById('nowh').innerHTML='<div class="nowbar now '+n.c+(n.what?'':' bare')+'"'+(CHIPC[n.chip]?' style="--kc:'+CHIPC[n.chip]+'"':'')+'><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+n.chip+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
-    +'<span class="tools">'+(st.fin||RPL.on||!M.live||isIJ()?'':'<button class="term" onclick="return stopInv()" title="Stops the agent\'s program, removes the agent\'s breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&D.finish!=null?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
+  document.getElementById('nowh').innerHTML='<div class="nowbar now '+n.c+(n.what?'':' bare')+'"'+(CHIPC[n.chip]?' style="--kc:'+CHIPC[n.chip]+'"':'')+'><span class="chip'+(n.live?' live':'')+'">'+(n.c!=='done'?'<span class="ldot" style="--d:var(--onc)"></span>':'')+(RPL.on?'REPLAY &#183; ':'')+(n.label?esc(n.label):n.chip)+'</span><span class="what" title="'+esc(n.what+' '+n.why)+'">'+esc(n.what)+(n.why?' <span class="why2">&#183; '+esc(n.why)+'</span>':'')+'</span><span class="tm">'+clk(Math.max(0,T))+'</span>'
+    +'<span class="tools">'+(st.fin||RPL.on||!M.live||isIJ()?'':'<button class="term" onclick="return stopInv()" title="Stops the program of '+esc(agt())+', removes its breakpoints and ends the investigation. Your own breakpoints and launches are left alone.">&#9632; Stop investigation &amp; clean up</button>')+'<span id="toast"></span>'+p1Controls(st)+(M.live&&D.finish!=null?(M.hasReport?'<button onclick="return adCall(\'openReport\')" title="Open the HTML report of this investigation">Open report</button>':'')+'<button onclick="return clearView()" title="Empty this view until the next investigation starts; the report and the history are not affected">Clear</button>':'')+(M.live?'<label><input type="checkbox" '+(follow?'checked':'')+' onchange="follow=this.checked"> Follow</label>':'')+'<button onclick="return theme()">'+(document.body.classList.contains('light')?'Dark':'Light')+'</button></span></div>';
   var c=card(st),app=document.getElementById('app');
-  if(!document.getElementById('hd')){app.innerHTML='<div class="cl2"><div class="lcol"><div id="hd"></div><section class="part" id="dbg"><div class="phd" title="Click to fold or open. Click a step for its details; its N calls button shows or hides its calls" onclick="tlFolded=!tlFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>Timeline</b><span class="secsub">what the agent asked and what the program did, step by step</span><span class="secsub tln" id="tln"></span><span class="tog" id="tlm"></span></div><div id="p2b"></div></section></div><div class="rcol"><div id="cc"></div><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh" title="Click to fold or open" onclick="lgFolded=!lgFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>Call log</b><span id="p1n" class="n"></span><button id="lgx" class="tcx" onclick="event.stopPropagation();lgAll=!lgAll;draw(window.__T);return false;"></button></div><div id="p1log"></div></div></div></section></div></div>';}
+  if(!document.getElementById('hd')){app.innerHTML='<div class="cl2"><div class="lcol"><div id="hd"></div><section class="part" id="dbg"><div class="phd" title="Click to fold or open. Click a step for its details; its N calls button shows or hides its calls" onclick="tlFolded=!tlFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>Timeline</b><span class="secsub">what '+esc(agt())+' asked and what the program did, step by step</span><span class="secsub tln" id="tln"></span><span class="tog" id="tlm"></span></div><div id="p2b"></div></section></div><div class="rcol"><div id="cc"></div><section class="part" id="rs"><div class="phd" id="rsh" onclick="rsFolded=!rsFolded;draw(window.__T)"></div><div id="seqbox"></div></section><section class="part" id="ad"><div class="phd" onclick="p1Folded=!p1Folded;draw(window.__T)"><span class="fold">&#9662;</span><b>Agent and debugger</b><span class="secsub">click to fold</span><span id="p1sum" class="p1sum"></span></div><div class="p1b"><div class="p1l">'+stageHTML()+'</div><div class="p1r"><div class="rh" title="Click to fold or open" onclick="lgFolded=!lgFolded;draw(window.__T)"><span class="fold">&#9662;</span><b>Call log</b><span id="p1n" class="n"></span><button id="lgx" class="tcx" onclick="event.stopPropagation();lgAll=!lgAll;draw(window.__T);return false;"></button></div><div id="p1log"></div></div></div></section></div></div>';}
   document.getElementById('hd').innerHTML=headHTML();
   // 1 Dec 11:07 (Ayan): left = prompt, Agent details, Timeline; right = the Conclusion on top once it is there
   document.getElementById('cc').innerHTML=c.fin||'';
@@ -656,16 +668,16 @@ function endNotice(){if(!D||D.finish==null||!M||!M.live)return;var old=document.
   var clean=cl.length?'<div class="cl"><div class="lbl">Cleaned up <span class="tag obs">OBSERVED</span></div><ul>'+cl.map(function(x){return '<li>'+esc(x.replace(/^Removed own breakpoint /,'breakpoint '))+'</li>';}).join('')+'</ul></div>':'';
   var rp=M.reportPath?String(M.reportPath):'',rn=rp.split(/[\/\\]/).pop();
   var rep=M.hasReport&&rp?'<div class="rep"><div class="f" title="'+esc(rp)+'">'+esc(rn)+'<small>HTML report of this investigation</small></div><button onclick="endClose();return adCall(\'openReport\')">Open</button><button onclick="return adCall(\'copyReportPath\')">Copy path</button></div>':'';
-  if(!oc||oc==='FINISHED'){c='ok';ic='&#10003;';title='Investigation completed';sub=esc(D.title)+' &#183; the agent finished at '+at;
+  if(!oc||oc==='FINISHED'){c='ok';ic='&#10003;';title='Investigation completed';sub=esc(D.title)+' &#183; '+esc(agt())+' finished at '+at;
     if(rc.file){var cls=String(rc.file).split(/[\/\\]/).pop().replace(/\.java$/,''),ln=+(String(rc.lines||'').match(/\d+/)||[0])[0];
-      body='<div class="rc"><div class="lbl">Root cause <span class="tag agent">FROM THE AGENT</span></div><a href="#" title="Open in the editor" onclick="return adGo(event,\''+esc(cls).replace(/'/g,'')+'\','+ln+')">'+esc(rc.file)+(rc.lines?' &#183; line'+(/-/.test(rc.lines)?'s ':' ')+esc(String(rc.lines).replace('-','\u2013')):'')+'</a>'+(a.title?'<div class="t">'+esc(a.title)+'</div>':'')+'</div>';}
-    else body='<div class="why">'+esc(a.title||String(D.conclusion||'').split('\n').filter(function(l){return l.trim()&&!/^#/.test(l);})[0]||'The agent finished without naming a root cause.')+'</div>';
+      body='<div class="rc"><div class="lbl">Root cause <span class="tag agent">FROM THE '+esc(AGT())+'</span></div><a href="#" title="Open in the editor" onclick="return adGo(event,\''+esc(cls).replace(/'/g,'')+'\','+ln+')">'+esc(rc.file)+(rc.lines?' &#183; line'+(/-/.test(rc.lines)?'s ':' ')+esc(String(rc.lines).replace('-','\u2013')):'')+'</a>'+(a.title?'<div class="t">'+esc(a.title)+'</div>':'')+'</div>';}
+    else body='<div class="why">'+esc(a.title||String(D.conclusion||'').split('\n').filter(function(l){return l.trim()&&!/^#/.test(l);})[0]||Agt()+' finished without naming a root cause.')+'</div>';
     main=['View conclusion','fin'];}
   else if(oc==='STOPPED'){c='stop';ic='&#9632;';title='Investigation stopped';sub='You stopped it at '+at;
-    body='<div class="why">Stopped with <b>Stop investigation &amp; clean up</b>. The agent may still reply in its terminal, but nothing more happens in Eclipse.</div>';main=['View what was done',null];}
+    body='<div class="why">Stopped with <b>Stop investigation &amp; clean up</b>. '+esc(Agt())+' may still reply in its terminal, but nothing more happens in Eclipse.</div>';main=['View what was done',null];}
   else{c='end';ic='&#8856;';title='Investigation ended';var closed=/closed the MCP connection/.test(why),down=/shutting down/.test(why),idle=oc==='EXPIRED';
-    sub=(closed?'The agent closed the connection':down?'The MCP server shut down':idle?'No call from the agent for a while':'Ended without the agent finishing it')+' &#183; '+at;
-    body='<div class="why"><div class="lbl">Why</div>'+(closed?'The agent session ended before it finished (terminal closed, Ctrl+C or a new session).':down?'The agent&#39;s MCP server stopped before the agent finished.':idle?'The agent stopped calling, so Eclipse ended the investigation and cleaned up.':esc(why))+(isIJ()?'':' No conclusion.')+'</div>';
+    sub=(closed?Agt()+' closed the connection':down?'The MCP server shut down':idle?'No call from '+agt()+' for a while':'Ended without '+agt()+' finishing it')+' &#183; '+at;
+    body='<div class="why"><div class="lbl">Why</div>'+(closed?'The session of '+esc(agt())+' ended before it finished (terminal closed, Ctrl+C or a new session).':down?'The MCP server of '+esc(agt())+' stopped before it finished.':idle?esc(Agt())+' stopped calling, so Eclipse ended the investigation and cleaned up.':esc(why))+(isIJ()?'':' No conclusion.')+'</div>';
     main=['View what was done',null];}
   var e=document.createElement('div');e.id='endn';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
   e.innerHTML='<div class="card '+c+'"><button class="x" title="Close this message" onclick="return endClose()">&#215;</button><div class="top"><div class="ic">'+ic+'</div><div><h2>'+title+'</h2><div class="sub">'+sub+'</div></div></div>'
@@ -705,10 +717,12 @@ setInterval(function(){if(M&&M.live&&D&&D.finish==null&&!RPL.on&&!document.hidde
 // for IntelliJ). "Tabs": one part of the page at a time, full width, like IntelliJ's Profiler; "One page": the page as
 // before. Nothing is drawn twice: the tabs only choose which of the page's parts is shown (CSS classes on the body),
 // and open that part if it was folded. The choice is not stored in the browser: on GitHub's Windows runner the
-// browser storage read at page load made Eclipse's Edge time out (1 Dec 2026, UI-06), so every load starts on One page.
+// browser storage read at page load made Eclipse's Edge time out (1 Dec 2026, UI-06). Since 2 Dec (Ayan 17:42, as in
+// IntelliJ) every page opens in Tabs on the Timeline, and a new investigation goes back there; inside one investigation
+// the choice stays.
 var AV_TABS=[['tl','Timeline'],['ad','Communication and call log'],['rs','Runtime sequence'],['pr','Prompt'],
   ['cc','Conclusion'],['ag','Agent details']];
-var avOn=false,avTab='tl';  // One page is the default; Tabs is the second view
+var avOn=true,avTab='tl';   // Tabs on Timeline is the default (2 Dec); One page is the second view
 function avOpen(){if(!avOn)return;
   if(avTab==='rs')rsFolded=false;if(avTab==='ad'){p1Folded=false;lgFolded=false;}if(avTab==='ag')agFolded=false;
   if(avTab==='pr')promptAll=true;if(avTab==='cc')finOpen=true;if(avTab==='tl')tlFolded=false;}
@@ -722,7 +736,7 @@ function avBar(){var top=document.getElementById('top');if(!top)return;var b=doc
   document.documentElement.style.setProperty('--avtop',top.offsetHeight+'px');
   var n={tl:D?D.steps.length:0};
   b.innerHTML='<div class="avtabs">'+(avOn?AV_TABS.map(function(t){return '<button class="avt'+(t[0]===avTab?' on':'')
-      +'" onclick="return avSet(null,\''+t[0]+'\')">'+t[1]+(n[t[0]]?'<span class="avn">'+n[t[0]]+'</span>':'')+'</button>';}).join('')
+      +'" onclick="return avSet(null,\''+t[0]+'\')">'+(t[0]==='ag'?esc(AgD())+' details':t[1])+(n[t[0]]?'<span class="avn">'+n[t[0]]+'</span>':'')+'</button>';}).join('')
       :'<span class="avlbl">One page</span>')+'</div>'
     +'<div class="avsw" title="How the investigation is shown"><button class="'+(avOn?'':'on')+'" onclick="return avSet(\'page\')">One page</button>'
     +'<button class="'+(avOn?'on':'')+'" onclick="return avSet(\'tabs\')">Tabs</button></div>';

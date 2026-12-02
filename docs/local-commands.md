@@ -89,8 +89,15 @@ cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call mvn verify -Dru
 ```
 One class of unit tests: add `-Dtest=ClaudeRegistrationTest -Dsurefire.failIfNoSpecifiedTests=false`.
 Before the `-with-test-eclipse` names: Run → Remove All Breakpoints in the test Eclipse (until the tests clean the
-test projects themselves). Expected (2 Dec, reliability-and-setup-1): unit tests report 98, mcp-server 43, testing 23, eclipse-plugin 150; UI
-tests 11; `RegressionSuite` 28.
+test projects themselves). Expected (2 Dec, activity-minimize-1): unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI
+tests 12; `RegressionSuite` 28.
+
+Full round before a commit, from a delivery zip (unit tests, UI tests, `RegressionSuite`, build, install; the debugger
+tests leave the test Eclipse running, so it is closed again before `install-into`; Remove All Breakpoints in the test
+Eclipse first, exit claude first):
+```
+cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && find /c "<text only this delivery has>" <file> && call mvn clean verify -Drun=all-unit-tests-without-eclipse && call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse && call mvn clean verify -Drun=eclipse-plugin-debugger-tests-with-test-eclipse && call mvn clean package -DskipTests && call dev-e2e\close-test-eclipse.cmd && java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse
+```
 
 By hand only: the Copilot agent run and the manual checks ([release-checks.md](release-checks.md)).
 

@@ -84,6 +84,19 @@ public final class SetupCheck {
 
     private SetupCheck() { }
 
+    /**
+     * The line above the setup check's box (Ayan 2 Dec 15:52: the builds were folded into "Eclipse: ✔ 4 OK"):
+     * "Checked at 15:51 · plugin build 8a57d2c · MCP server build 8a57d2c", "(different)" after the server's build
+     * when both are known and differ. Without stamps: "Checked at 15:51", as before.
+     */
+    public static String checkedAt(String time, String plugin, String server) {
+        String line = "Checked at " + time;
+        if (plugin == null && server == null) return line;
+        line += " · plugin build " + (plugin == null ? "unknown" : plugin) + " · MCP server build "
+                + (server == null ? "unknown" : server);
+        return known(plugin) && known(server) && !plugin.equals(server) ? line + " (different)" : line;
+    }
+
     /** OPEN-95: a build stamp that names a commit. */
     private static boolean known(String stamp) {
         return stamp != null && !stamp.isBlank() && !stamp.equals("unknown");

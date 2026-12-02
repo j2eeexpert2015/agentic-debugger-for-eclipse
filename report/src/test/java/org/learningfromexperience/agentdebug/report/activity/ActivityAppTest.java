@@ -163,7 +163,8 @@ class ActivityAppTest {
     void aaU10() {
         String page = ActivityApp.shell(false);
         assertFalse(page.contains("id=\"tc\""), "no separate All tool calls box");
-        assertTrue(page.contains("<b>Timeline</b><span class=\"secsub\">what the agent asked and what the program did, step by step"));
+        assertTrue(page.contains("<b>Timeline</b><span class=\"secsub\">what '+esc(agt())+' asked and what the program did, step by step"),
+                "what the agent (Claude) asked (2 Dec)");
         assertTrue(page.contains("function timeline(st,c)") && page.contains("function groupOf(s,A)") && page.contains(">By step</button>")
                 && page.contains(">All calls</button>"), "calls inside their step, or all in one list");
         assertTrue(page.contains("id=\"tcb\""), "the rows stay in #tcb (the UI test counts them there)");
@@ -171,7 +172,8 @@ class ActivityAppTest {
                 && page.contains("rsFolded=!rsFolded"), "Timeline, Call log, Agent and debugger, Runtime sequence fold");
         assertTrue(page.indexOf("id=\"rs\"") < page.indexOf("id=\"ad\""), "Runtime sequence above Agent and debugger");
         assertTrue(page.contains("rsFolded=true") && page.contains("agFolded=true"), "Runtime sequence and Agent details start folded");
-        assertTrue(page.contains("<b>Agent details</b>") && page.contains("function agentDetails(a)"), "the agent's facts in a section of their own");
+        assertTrue(page.contains("<b>'+esc(AgD())+' details</b>") && page.contains("function agentDetails(a)"),
+                "the agent's facts in a section of their own, \"Agent (Claude) details\" (2 Dec)");
         assertTrue(page.contains("<div class=\"lcol\"><div id=\"hd\"></div><section class=\"part\" id=\"dbg\">"),
                 "left: prompt and Agent details on top, then the Timeline");
         assertTrue(page.contains("<div class=\"rcol\"><div id=\"cc\"></div><section class=\"part\" id=\"rs\">"),
@@ -183,14 +185,14 @@ class ActivityAppTest {
     }
 
     @Test
-    @DisplayName("AA-U11: One page (default) | Tabs; tabs in Ayan's order, each section full width; Communication and call log side by side; the Conclusion jumps open its tab")
+    @DisplayName("AA-U11: One page | Tabs (default, since 2 Dec); tabs in Ayan's order, each section full width; Communication and call log side by side; the Conclusion jumps open its tab")
     void aaU11() {
         // Windows line endings: GitHub's Windows runner checks the page out with \r\n (no .gitattributes), and one
         // check below spans a line break (1 Dec 2026, CI failure after agent-view-tabs-1)
         String page = ActivityApp.shell(false).replace("\r\n", "\n");
         assertTrue(page.contains("var AV_TABS=[['tl','Timeline'],['ad','Communication and call log'],['rs','Runtime sequence'],['pr','Prompt'],\n"
                 + "  ['cc','Conclusion'],['ag','Agent details']];"), "the six tabs, in order");
-        assertTrue(page.contains("var avOn=false,avTab='tl';"), "One page is the default; Tabs starts on Timeline");
+        assertTrue(page.contains("var avOn=true,avTab='tl';"), "Tabs on Timeline is the default since 2 Dec (Ayan 17:42)");
         assertTrue(page.contains("function avSet(view,tab){") && page.contains("function avBar(){") && page.contains("tcFit();lgFit();avBar();"),
                 "the bar is drawn with the page");
         assertTrue(page.contains("if(to==='fin'&&avOn)return avSet(null,'cc');") && page.contains("onclick=\"if(avOn)return avSet(null,\\'cc\\');"),
@@ -224,5 +226,26 @@ class ActivityAppTest {
         String script = ActivityApp.shell(false).replace("\r\n", "\n");
         assertTrue(script.contains("bstamp();\n  tcFit();lgFit();avBar();"), "drawn with the page");
         assertTrue(script.contains("#bst{"), "its style");
+    }
+
+    @Test
+    @DisplayName("AA-U13 the agent's name in brackets, Tabs on Timeline for every new investigation, durations, no sideways scroll (2 Dec)")
+    void aaU13() {
+        String page = ActivityApp.shell(false).replace("\r\n", "\n");
+        assertTrue(page.contains("return /claude/.test(l)?'Claude':/copilot/.test(l)?'GitHub Copilot':c?agentName().name:'';}"),
+                "the same rule as AgentName.java");
+        assertTrue(page.contains("function agt(){var w=agWho();return w?'the agent ('+w+')':'the agent';}"), "unknown: plain 'the agent'");
+        for (String gone : new String[] {"'The agent is working on its next step'", "'The agent is planning its first step'",
+                "this is the agent&#39;s reading", "<span class=\"tag agent\">AGENT</span>", "FROM THE AGENT<",
+                "as passed on by the agent<", "<b>Agent details</b>", "No call from the agent for a while"})
+            assertFalse(page.contains(gone), "named now: " + gone);
+        assertTrue(page.contains("chip:'AGENT WORKING',label:AGT()+' WORKING'"), "the chip keeps its colour key, shows the name");
+        assertTrue(page.contains("(t[0]==='ag'?esc(AgD())+' details':t[1])"), "the tab says Agent (Claude) details");
+        assertTrue(page.contains("if(newId){avOn=true;avTab='tl';avOpen();"), "a new investigation goes back to Tabs, Timeline");
+        assertTrue(page.contains("s=Math.round(s);if(s<3600)return Math.floor(s/60)+' min '+s%60+' s';"), "no '2 min 60 s'");
+        assertTrue(page.contains("return Math.floor(m/60)+' h '+m%60+' min';"), "hours");
+        assertTrue(page.contains("#avbar .avtabs{display:flex;flex:1;min-width:0;flex-wrap:wrap;overflow:visible}"), "tabs wrap");
+        assertTrue(page.contains("#ag .p1sum{flex:1;min-width:0;width:0;"), "the folded line cuts with ...");
+        assertFalse(page.contains("hdr=[l.indexOf('Type'),l.indexOf('Value')];i++;continue;"), "only a separator line is skipped");
     }
 }

@@ -1136,16 +1136,17 @@ public final class ActivityPage {
         long start = epoch(inv.startedAt());
         long end = inv.finished() ? epoch(inv.finishedAt()) : nowMillis;
         String time = start > 0 && end >= start ? " · " + duration((end - start) / 1000 * 1000) : "";
+        String agent = AgentName.agent(inv.client());   // 2 Dec: "Agent (Claude): thinking · 8 s"
         if (!inv.finished()) {
             ActivityStore.Step running = runningStep(inv);
             String doing = running != null && "STOP".equals(running.kind()) ? "waiting for a pause"
                     : ActivityStore.PROGRAM_PAUSED.equals(inv.program()) ? "paused"
                     : PHASE_THINKING.equals(phase(inv)) ? "thinking" : "running";
-            return "Agent: " + doing + time;
+            return agent + ": " + doing + time;
         }
-        return ("FINISHED".equals(inv.outcome()) ? "Agent: finished"
-                : ActivityStore.STOPPED.equals(inv.outcome()) ? "Agent: stopped by you"
-                : ActivityStore.EXPIRED.equals(inv.outcome()) ? "Agent: ended (no activity)" : "Agent: ended without finish") + time;
+        return agent + ("FINISHED".equals(inv.outcome()) ? ": finished"
+                : ActivityStore.STOPPED.equals(inv.outcome()) ? ": stopped by you"
+                : ActivityStore.EXPIRED.equals(inv.outcome()) ? ": ended (no activity)" : ": ended without finish") + time;
     }
 
     /** The same content as plain text, for the fallback when no embedded browser is available. */
