@@ -77,7 +77,7 @@ function adUpdate(m){lastModel=m;noticeWatch(m);
   if(clearedId&&!m.none&&m.id===clearedId){M=m;D=null;draw(0);return;}   // cleared: wait for the next investigation
   clearedId=null;
   var newId=!M||M.id!==m.id;M=m;hostLinks();D=m.none?null:build(m);
-  if(newId){avOn=true;avTab='tl';avOpen();endClose();finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
+  if(newId){avOn=true;avTab='tl';avOpen();tlKey='';endClose();finOpen=true;userScrolled=false;lastKey=null;promptAll=false;openId=null;hlKey=null;RPL.on=false;RPL.i=-1;rplStop();lastRowKey=null;seenRows=0;prevSumKey='';var a=document.getElementById('app');if(a)a.innerHTML='';}
   if(!RPL.on)draw(nowT());}
 
 function il(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
@@ -562,9 +562,23 @@ function draw(T){
     if(c.key==='fin'&&lastKey===null)window.scrollTo(0,0);   // opened on a finished investigation: start at the top
     else{var fe=document.getElementById(c.key);if(fe)fe.scrollIntoView({block:c.key==='fin'?'start':'nearest',behavior:'smooth'});}}
   lastKey=c.key;
+  tlFollow(c);
   bstamp();
   tcFit();lgFit();avBar();
 }
+// OPEN-100 (Ayan 2 Dec 21:23, taken up again 3 Dec 18:45): in Tabs, on the Timeline tab, the live view follows the
+// Timeline: each time it grows (a new step, or the current step changes) it scrolls to the Timeline's end, at any window
+// width (the One page follow above needs 760 px). Only while Follow is ticked; a scroll up by the user stays until the
+// next step. tlLog keeps the last decisions, so a UI test can read in Eclipse's own browser what happened (in Chrome it
+// followed, in Eclipse it did not, 2 Dec).
+var tlKey='',tlLog=[];
+function tlFollow(c){var k=(M&&M.steps?M.steps.length:0)+'|'+c.key;if(k===tlKey)return;tlKey=k;
+  var why=!M||!M.live?'not live':!follow?'Follow off':RPL.on?'replay':!avOn?'One page':avTab!=='tl'?'tab '+avTab:'';
+  var b=document.getElementById('p2b'),last=b&&b.lastElementChild,y0=window.pageYOffset,r=last?last.getBoundingClientRect():null;
+  if(!why&&!r)why='no Timeline';
+  if(!why&&(r.bottom>window.innerHeight-8||r.bottom<0))window.scrollTo(0,Math.max(0,y0+r.bottom-window.innerHeight+16));
+  tlLog.push(k+' '+(why||'bottom='+Math.round(r.bottom)+' h='+window.innerHeight+' y='+Math.round(y0)+'>'+Math.round(window.pageYOffset)));
+  if(tlLog.length>12)tlLog.shift();}
 // OPEN-95 (Ayan 2 Dec): one quiet line under the page naming the plugin and MCP server builds. Eclipse's own fact, so
 // not in Agent details (what the agent reported about itself). No line when the model has none (older pages).
 function bstamp(){var app=document.getElementById('app'),b=document.getElementById('bst');

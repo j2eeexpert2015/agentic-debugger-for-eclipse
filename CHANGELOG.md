@@ -7,6 +7,7 @@ called stable. Detailed history: [Status and tracking](STATUS.md) (Done table).
 
 ## Unreleased (next build)
 
+- Agent Activity in Tabs: the Timeline tab follows the newest step while an investigation runs (with Follow ticked).
 - The plugin's own icon on the Agent Activity window and view, the project menu "Agentic Debugger" and in Help → About;
   the update-site page shows the logo and the tagline.
 - Logo and tagline ("AI-driven debugging. Real runtime evidence.") at the top of the README; logo files and the

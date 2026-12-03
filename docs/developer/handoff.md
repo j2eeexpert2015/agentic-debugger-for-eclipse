@@ -20,7 +20,7 @@ current state, not a log**: replace sections when they change. Finished work is 
 | Test workspace | `%LOCALAPPDATA%\AgenticDebugger\java-e2e-workspace` (projects `phase-one-debugging`, `spring-boot-debugging`) |
 | Bridge port of the test Eclipse | 21766 (`dev-e2e/e2e.properties`, never committed) |
 | Copilot | GitHub Copilot for Eclipse 0.22 nightly; models via "Auto" |
-| Expected test counts | Unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 13; `RegressionSuite` 28, 0 failures |
+| Expected test counts | Unit tests report 101, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 14; `RegressionSuite` 28, 0 failures |
 | Platform | Tested on Windows only; Linux and macOS not tested |
 
 ## 2. How a delivery is checked
@@ -41,16 +41,19 @@ Agent Activity window (OPEN-99). Ayan uploaded the social card and filled in the
 
 ## 4. In flight
 
-**Icons inside Eclipse and the update-site page (`work/eclipse-icons`, OPEN-104, delivered 3 Dec; mockup
-`docs/design/branding/icons-mockup.html` OK 18:01):** the plugin's icon on the Agent Activity window and view, the
-project menu and in Help → About; the logo on the update-site page. Waiting for Ayan's full round and a look in light
-and dark Eclipse.
+**Timeline follow in Tabs mode (`work/timeline-follow-2`, OPEN-100, delivered 3 Dec; from `work/eclipse-icons`, so
+merge OPEN-104 first):** the follow code of 2 Dec restored, with a log of its decisions (`tlLog`), and UI test UI-06i
+that plays a long run into a narrow window in Eclipse's own browser and checks the Timeline's end is in view. It
+follows in Chrome (checked 3 Dec) and, by UI-06i's log, in Eclipse's Edge too (Ayan 3 Dec 19:19: scrolled at every
+step); that first run failed only on the test's own split of the answer, fixed in `timeline-follow-2b.zip`. Next: UI-06i
+green, then a live run with Tabs on the Timeline tab. Also open: Agent Activity did not turn dark
+with Eclipse (3 Dec): first check Preferences → Agentic Debugger → "Look of Agent Activity" (the page's Light/Dark
+button stores Light or Dark, which stops following Eclipse).
 
 ## 5. Next and open decisions
 
-1. **Timeline follow in Tabs mode (OPEN-100): parked.** Works in Chrome, not in Eclipse's Edge browser; cause unknown.
-   The code (AA-U14) is only on branch `work/agent-name-and-tabs` (17ffb89), not on `main`. Decide whether to drop
-   the branch.
+1. **Timeline follow in Tabs mode (OPEN-100): taken up again 3 Dec 18:45** (`work/timeline-follow-2`, see section 4).
+   The old branch `work/agent-name-and-tabs` is no longer needed once this is merged.
 2. **Masking and platform review (3 Dec): waiting for Ayan.** Masking checks value names only; proposed fixes are
    listed with Ayan. Platform-specific behaviour is behind `isWindows()`; for Linux and macOS a `.sh` launcher, the
    claude path on macOS and token file permissions are open. Two decisions: whether to mask the user's prompt in
@@ -66,9 +69,10 @@ and dark Eclipse.
 
 ## 6. Last delivery
 
-`eclipse-icons-1.zip` (3 Dec, branch `work/eclipse-icons` from `main` 83be045; OPEN-104): new `AgentIcons`, icons
-16/32 px with `@2x`, `about.ini`, `plugin.xml` icons, `feature.xml` branding plugin, `ActivityWindow` uses the icon, UI
-test UI-06h (UI tests 13), update-site page with the logo. Full round and an install.
+`timeline-follow-2b.zip` (3 Dec): UI-06i splits the page's answer into at most 7 parts (the log holds `|`). Before it,
+`timeline-follow-2.zip` (3 Dec, branch `work/timeline-follow-2` on top of `work/eclipse-icons` 811e0ad; OPEN-100):
+`tlFollow` and `tlLog` in `activity-app.js`, AA-U14 (report 101), UI-06i (UI tests 14). Full round and an install.
+Before it: `eclipse-icons-1.zip` (OPEN-104), checked by Ayan 18:34 (all places).
 
 ## 7. Noticed, not started
 

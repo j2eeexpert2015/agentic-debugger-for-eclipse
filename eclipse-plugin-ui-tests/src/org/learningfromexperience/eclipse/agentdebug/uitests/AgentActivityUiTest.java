@@ -87,6 +87,11 @@ public class AgentActivityUiTest {
             + "+((document.querySelector('#p1log li .hps')||{}).textContent||'')"
             + "+'|'+((document.querySelector('#endn .okb')||{}).textContent||'');"
             + "}catch(e){return 'error '+e;}";
+    /** UI-06i: on which tab, Follow, scroll position, the Timeline's end, window height, page height, the page's own log. */
+    static final String FOLLOW_JS = "try{var b=document.getElementById('p2b'),l=b&&b.lastElementChild,r=l?l.getBoundingClientRect():null;"
+            + "return [avOn&&avTab==='tl'?'tl':'other',follow,Math.round(window.pageYOffset),r?Math.round(r.bottom):-1,"
+            + "window.innerHeight,document.documentElement.scrollHeight,(typeof tlLog==='undefined'?'no log':tlLog.join(' ; '))].join('|');"
+            + "}catch(e){return 'error '+e;}";
     // JS-CHECK-END
 
     @BeforeAll
@@ -206,6 +211,56 @@ public class AgentActivityUiTest {
             }
         });
         assertEquals("sizes 16,32 own", state[0], "the window's icon is the plugin's 16 and 32 px icon");
+    }
+
+    /**
+     * UI-06i (OPEN-100, Ayan 3 Dec 18:45: "when tab selected timeline shown but not followed"): in Tabs, on the Timeline
+     * tab, the live window follows the Timeline as it grows, in Eclipse's own browser (in Chrome it followed, in Eclipse
+     * it did not, 2 Dec). A long run is played into a narrow window (440 x 720, like Ayan's); two thirds through, the
+     * Timeline's end must be in view. On failure the message carries the page's own log of its decisions.
+     */
+    @Test
+    public void ui06iTimelineFollowsInTabs() throws Exception {
+        Run run = Run.load("spring-four-pauses").withId("ui06i-follow");
+        String token = token();
+        int started = 0, recorded = 0, checkAt = run.events.size() * 2 / 3;
+        String seen = null;
+        for (int k = 0; k < run.events.size(); k++) {
+            String event = run.events.get(k);
+            String type = type(event);
+            send(token, event);
+            if (type.equals("stepStarted")) started++;
+            if (type.equals("stepRecorded")) recorded++;
+            boolean finished = type.equals("investigationFinished");
+            String expected = "ok " + run.id + " " + started + " " + (finished ? 0 : started - recorded) + " "
+                    + (finished ? run.outcome : "-");
+            assertEquals(expected, until(expected, "ui06i after event " + k + " (" + type + ")"));
+            if (k == 0) narrow();
+            if (k == checkAt) seen = page(FOLLOW_JS);
+        }
+        assertNotNull(seen, "checked two thirds through");
+        // At most 7 parts: the last one is the page's log, whose entries contain "|" themselves (3 Dec 19:19, the first
+        // run failed here, on the test's own split, while the log showed the page following).
+        String[] f = seen.split("\\|", 7);
+        assertTrue(f.length == 7, "the page answered: " + seen);
+        assertEquals("tl|true", f[0] + "|" + f[1], "Tabs on the Timeline tab, Follow ticked: " + seen);
+        int y = Integer.parseInt(f[2]), bottom = Integer.parseInt(f[3]), height = Integer.parseInt(f[4]),
+                pageHeight = Integer.parseInt(f[5]);
+        assertTrue(pageHeight > height + 100, "the Timeline is longer than the window, so there is something to follow: " + seen);
+        assertTrue(y > 0 && bottom >= 0 && bottom <= height + 2, "the Timeline's end is in view: " + seen);
+    }
+
+    /** Makes the Agent Activity window 440 x 720 (UI thread), like Ayan's narrow window beside the editor. */
+    private static void narrow() {
+        boolean[] done = new boolean[1];
+        UIThreadRunnable.syncExec(() -> {
+            for (Shell shell : Display.getDefault().getShells())
+                if (!shell.isDisposed() && shell.getText().startsWith("Agent Activity")) {
+                    shell.setSize(440, 720);
+                    done[0] = true;
+                }
+        });
+        assertTrue(done[0], "the Agent Activity window is open: " + windows());
     }
 
     // ---------------------------------------------------------------------------------------------------------------

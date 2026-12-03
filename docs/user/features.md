@@ -110,7 +110,7 @@ applications is open item OPEN-27.
 |---|---|---|---|
 | G1 | Own window or docked view | A window of its own above Eclipse (default; Maximize, Minimize, Close) or a docked view (Window → Show View → Agentic Debugger → Agent Activity). Opens by itself when an investigation starts (preference), or from the agent status in the status bar. | UI tests (UI-06a–g) |
 | G2 | Live status | Status row with phase colour (thinking, debugging, finished, ended without finish), elapsed time, the agent's name ("the agent (Claude)", "GitHub Copilot"), the user's prompt, model, skill and effort. | Unit (AA-U, AS-U, AN-U) |
-| G3 | One page or Tabs | Tabs (default, on Timeline): Timeline, Communication and call log, Runtime sequence, Prompt, Conclusion, Agent details. One page shows them all. | Unit (AA-U) |
+| G3 | One page or Tabs | Tabs (default, on Timeline): Timeline, Communication and call log, Runtime sequence, Prompt, Conclusion, Agent details. One page shows them all. While an investigation runs with Follow ticked, the Timeline tab scrolls to its newest step, at any window width. | Unit (AA-U), UI tests (UI-06i) |
 | G4 | Timeline | One block per step with times; the current pause blinks; the conclusion at the end. | Unit (AA-U), browser check |
 | G5 | Communication and call log | The agent, the MCP server, Eclipse and the program as a diagram, with every tool call (time, direction, tool, duration, result). | Unit (AA-U) |
 | G6 | Runtime sequence | Pauses with thread, frames and variables, and the call path the program took. | Unit (SQ-U, FP-U) |
