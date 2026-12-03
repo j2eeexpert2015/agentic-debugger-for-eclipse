@@ -20,7 +20,7 @@ current state, not a log**: replace sections when they change. Finished work is 
 | Test workspace | `%LOCALAPPDATA%\AgenticDebugger\java-e2e-workspace` (projects `phase-one-debugging`, `spring-boot-debugging`) |
 | Bridge port of the test Eclipse | 21766 (`dev-e2e/e2e.properties`, never committed) |
 | Copilot | GitHub Copilot for Eclipse 0.22 nightly; models via "Auto" |
-| Expected test counts | Unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 12; `RegressionSuite` 28, 0 failures |
+| Expected test counts | Unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 13; `RegressionSuite` 28, 0 failures |
 | Platform | Tested on Windows only; Linux and macOS not tested |
 
 ## 2. How a delivery is checked
@@ -32,18 +32,19 @@ Desktop; the assistant never pushes. Details: [working agreement](working-agreem
 
 ## 3. State of `main`
 
-`main` = `3d249db` (3 Dec): documentation by reader (OPEN-102), after README and Apache License 2.0 (OPEN-101). Merged
-in the last days, all checked by Ayan (details in the STATUS rows): reliability and setup (OPEN-91, 93, 94: server jar
-update never silent; 95: build stamp), the agent's name in brackets (OPEN-96), Agent Activity and report open in Tabs
-on Timeline (OPEN-97), small fixes (OPEN-98), minimize button on the Agent Activity window (OPEN-99).
+`main` = `83be045` (3 Dec): logo and tagline in the README (OPEN-103), after documentation by reader (OPEN-102) and
+README and Apache License 2.0 (OPEN-101). Merged in the last days, all checked by Ayan (details in the STATUS rows):
+reliability and setup (OPEN-91, 93, 94: server jar update never silent; 95: build stamp), the agent's name in brackets
+(OPEN-96), Agent Activity and report open in Tabs on Timeline (OPEN-97), small fixes (OPEN-98), minimize button on the
+Agent Activity window (OPEN-99). Ayan uploaded the social card and filled in the repository About (branding.md rows 2,
+3).
 
 ## 4. In flight
 
-**Branding (`work/branding`, OPEN-103, delivered 3 Dec):** the Runtime Trace logo and the tagline "AI-driven
-debugging. Real runtime evidence." in the README header; logo files and the social card in `docs/images/`; the plan
-of where each piece goes, from GitHub to Eclipse, in [branding.md](../design/branding.md). Docs only. After the
-merge Ayan uploads the social card and fills in the repository About (branding.md rows 2 and 3). Next code step:
-the update-site page and the icons inside Eclipse (rows 6 and 7), on their own branch with a build and tests.
+**Icons inside Eclipse and the update-site page (`work/eclipse-icons`, OPEN-104, delivered 3 Dec; mockup
+`docs/design/branding/icons-mockup.html` OK 18:01):** the plugin's icon on the Agent Activity window and view, the
+project menu and in Help → About; the logo on the update-site page. Waiting for Ayan's full round and a look in light
+and dark Eclipse.
 
 ## 5. Next and open decisions
 
@@ -65,9 +66,9 @@ the update-site page and the icons inside Eclipse (rows 6 and 7), on their own b
 
 ## 6. Last delivery
 
-`branding-1.zip` (3 Dec, branch `work/branding` from `main` 3d249db; OPEN-103): logo, tagline, social card, branding
-note with the placement plan and the approved mockup. Docs and images only: unpack and check the README on GitHub;
-no build needed.
+`eclipse-icons-1.zip` (3 Dec, branch `work/eclipse-icons` from `main` 83be045; OPEN-104): new `AgentIcons`, icons
+16/32 px with `@2x`, `about.ini`, `plugin.xml` icons, `feature.xml` branding plugin, `ActivityWindow` uses the icon, UI
+test UI-06h (UI tests 13), update-site page with the logo. Full round and an install.
 
 ## 7. Noticed, not started
 

@@ -9,6 +9,7 @@ import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTError;
 import org.eclipse.swt.SWTException;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Display;
@@ -155,7 +156,9 @@ final class ActivityWindow {
         shell = created;
         try {
             created.setText("Agent Activity");
-            created.setImages(owner.getImages());
+            // OPEN-104: our own icon, so the window can be told apart from Eclipse; Eclipse's when ours cannot load.
+            Image[] ours = AgentIcons.window(display);
+            created.setImages(ours != null ? ours : owner.getImages());
             created.setLayout(new FillLayout());
             if (Boolean.getBoolean(FAIL_ONCE)) {
                 System.clearProperty(FAIL_ONCE);

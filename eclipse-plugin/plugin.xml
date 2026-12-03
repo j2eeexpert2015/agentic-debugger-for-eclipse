@@ -27,7 +27,8 @@
    </extension>
    <extension point="org.eclipse.ui.menus">
       <menuContribution locationURI="popup:org.eclipse.ui.popup.any?after=additions">
-         <menu id="org.learningfromexperience.eclipse.agentdebug.projectMenu" label="Agentic Debugger">
+         <menu id="org.learningfromexperience.eclipse.agentdebug.projectMenu" label="Agentic Debugger"
+               icon="icons/agentic-debugger-16.png">
             <command commandId="org.learningfromexperience.eclipse.agentdebug.addCopilotAgent" style="push"/>
             <command commandId="org.learningfromexperience.eclipse.agentdebug.removeCopilotAgent" style="push"/>
             <visibleWhen checkEnabled="false">
@@ -69,6 +70,7 @@
           name="Agent Activity"
           category="org.learningfromexperience.eclipse.agentdebug.viewCategory"
           class="org.learningfromexperience.eclipse.agentdebug.ui.AgentActivityView"
+          icon="icons/agentic-debugger-16.png"
           restorable="true"/>
    </extension>
    <!-- OPEN-36: the agent status in the status bar is added by ui.StatusTrim at start-up (an E4 tool control; as a

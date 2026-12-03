@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Logo inside Eclipse and on the update-site page: mockup</title>
+<style>
+  /* Mid-tone colours: one icon file must read on light and dark Eclipse (Eclipse does not switch icons by theme). */
+  :root { --blue:#3b82f6; --purple:#8b5cf6; --red:#f43f5e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#eef3f8; color:#1f2328; }
+  main { max-width:1180px; margin:auto; padding:28px 28px 50px; }
+  h1 { font-size:25px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 4px; }
+  .note { color:#52647b; margin:4px 0; max-width:1050px; }
+  section { background:#fff; border:1px solid #d5dfea; border-radius:14px; padding:20px 22px; margin-top:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:18px; margin-top:12px; align-items:flex-start; }
+  .label { font-size:12px; font-weight:600; color:#52647b; text-transform:uppercase; letter-spacing:.04em; margin:0 0 6px; }
+  .panel { border:1px solid #c9ced6; border-radius:6px; overflow:hidden; font:12px "Segoe UI",sans-serif; }
+  .lt { background:#f0f0f0; color:#222; } .dk { background:#2b2b2b; color:#ddd; border-color:#444; }
+  .new { outline:2px dashed #e11d48; outline-offset:1px; border-radius:3px; }
+  .key { display:inline-block; outline:2px dashed #e11d48; width:22px; height:12px; vertical-align:middle; margin-right:4px; }
+  /* window title bars */
+  .title { display:flex; align-items:center; gap:7px; padding:6px 8px; width:360px; }
+  .title .btns { margin-left:auto; letter-spacing:10px; opacity:.7; }
+  .title.lt { background:#fff; border-bottom:1px solid #ddd; } .title.dk { background:#1f1f1f; }
+  .mini { display:flex; align-items:center; gap:6px; padding:4px 8px; width:200px; }
+  /* tabs */
+  .tabs { display:flex; border-bottom:1px solid rgba(128,128,128,.35); width:360px; }
+  .tab { display:flex; align-items:center; gap:5px; padding:5px 10px; }
+  .tab.on { background:rgba(255,255,255,.55); border-bottom:2px solid #3b82f6; }
+  .dk .tab.on { background:rgba(255,255,255,.06); }
+  /* menus and trees */
+  .menu { width:330px; padding:4px 0; }
+  .mi { display:flex; align-items:center; gap:8px; padding:3px 10px 3px 8px; } .mi .ic { width:16px; display:inline-flex; }
+  .mi.sel { background:#cce4f7; } .dk .mi.sel { background:#3d4f63; }
+  .sub { margin-left:170px; margin-top:-26px; }
+  .tree { width:300px; padding:6px 8px; } .tree div { display:flex; align-items:center; gap:6px; padding:2px 0; } .tree .c { padding-left:22px; }
+  /* about dialog */
+  .about { width:430px; padding:12px; }
+  .feats { display:flex; gap:8px; margin-top:8px; }
+  .feats span { width:40px; height:40px; border:1px solid rgba(128,128,128,.45); display:grid; place-items:center; border-radius:2px; }
+  .ph { width:32px; height:32px; border-radius:4px; }
+  /* update-site page */
+  .site { width:560px; background:#fff; color:#1f2328; font:15px/1.5 system-ui,sans-serif; padding:18px 26px; }
+  .site h1 { display:flex; align-items:center; gap:12px; font-size:26px; margin:6px 0 2px; }
+  .site .tag { color:#2563eb; font-weight:600; margin:0 0 10px; }
+  .site code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:13px; }
+  .site.old h1 { display:block; }
+  table { border-collapse:collapse; font-size:13px; margin-top:10px; } td, th { border:1px solid #d5dfea; padding:6px 10px; text-align:left; vertical-align:top; } th { background:#f6f8fa; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i16" viewBox="0 0 16 16">
+    <path d="M3 4V8.5H8V12.5H10.5" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="1" y="1" width="4" height="4" rx="1" fill="var(--blue)"/>
+    <rect x="6" y="6.5" width="4" height="4" rx="1" fill="var(--purple)"/>
+    <rect x="10" y="10" width="5" height="5" rx="1.3" fill="var(--red)"/>
+  </symbol>
+  <symbol id="i32" viewBox="0 0 32 32">
+    <path d="M7 8V16H16V24H22" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="3" y="3.5" width="8" height="8" rx="2.2" fill="var(--blue)"/>
+    <rect x="12" y="12" width="8" height="8" rx="2.2" fill="var(--purple)"/>
+    <circle cx="25" cy="24" r="6.6" fill="none" stroke="var(--red)" stroke-width="1.3" stroke-opacity=".5"/>
+    <rect x="20.5" y="19.5" width="9" height="9" rx="2.4" fill="var(--red)"/>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 96 96">
+    <rect x="2" y="2" width="92" height="92" rx="21" fill="#fff" stroke="#d5dfea" stroke-width="2"/>
+    <path d="M28 16V80M50 16V80M72 16V80" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="3 5"/>
+    <path d="M28 27V48H50V68H66" fill="none" stroke="#2563eb" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="20" y="19" width="16" height="16" rx="4.5" fill="#2563eb"/>
+    <rect x="42" y="40" width="16" height="16" rx="4.5" fill="#7c3aed"/>
+    <circle cx="72" cy="68" r="15" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-opacity=".45"/>
+    <rect x="63" y="59" width="18" height="18" rx="5" fill="#e11d48"/>
+  </symbol>
+  <!-- Eclipse's own icon, drawn here only as a neutral placeholder (not the real Eclipse logo). -->
+  <symbol id="eph" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#9aa3ad"/></symbol>
+</defs></svg>
+
+<main>
+  <h1>Logo inside Eclipse and on the update-site page</h1>
+  <p class="note">Branding plan rows 6 and 7 (<code>docs/design/branding.md</code>). The icons are the 16 and 32 px drawings
+  from the approved logo mockup, in <b>mid-tone colours</b> (blue <code>#3b82f6</code>, purple <code>#8b5cf6</code>,
+  red <code>#f43f5e</code>) because Eclipse uses one icon file for light and dark themes. <span class="key"></span>marks what is
+  new; everything else stays as it is. Grey circles stand for Eclipse's own icons.</p>
+
+  <section>
+    <h2>1. Agent Activity window: title bar, and minimized</h2>
+    <p class="note">Today the window borrows Eclipse's icon. With ours it can be told apart from Eclipse in the title bar and
+    when minimized.</p>
+    <div class="row">
+      <div><p class="label">Light, today</p><div class="panel lt"><div class="title lt"><svg width="16" height="16"><use href="#eph"/></svg>Agent Activity<span class="btns">–□✕</span></div></div></div>
+      <div><p class="label">Light, new</p><div class="panel lt"><div class="title lt"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity<span class="btns">–□✕</span></div></div></div>
+      <div><p class="label">Dark, new</p><div class="panel dk"><div class="title dk"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity<span class="btns">–□✕</span></div></div></div>
+      <div><p class="label">Minimized (bottom left)</p><div class="panel lt"><div class="mini"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity <span style="margin-left:auto;opacity:.6">❐ ✕</span></div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Agent Activity view (docked) and Show View</h2>
+    <div class="row">
+      <div><p class="label">View tab, light</p><div class="panel lt"><div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#eph"/></svg>Console</div><div class="tab on"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity</div></div></div></div>
+      <div><p class="label">View tab, dark</p><div class="panel dk"><div class="tabs"><div class="tab"><svg width="16" height="16"><use href="#eph"/></svg>Console</div><div class="tab on"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity</div></div></div></div>
+      <div><p class="label">Window → Show View → Other…</p><div class="panel lt"><div class="tree">
+        <div><span>▸</span><svg width="16" height="16"><use href="#eph"/></svg>Debug</div>
+        <div><span>▾</span><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agentic Debugger</div>
+        <div class="c"><svg width="16" height="16" class="new"><use href="#i16"/></svg>Agent Activity</div>
+        <div><span>▸</span><svg width="16" height="16"><use href="#eph"/></svg>General</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Project menu (right-click a project)</h2>
+    <div class="row">
+      <div><p class="label">Light</p><div class="panel lt"><div class="menu">
+        <div class="mi"><span class="ic"></span>Refresh</div>
+        <div class="mi sel"><span class="ic"><svg width="16" height="16" class="new"><use href="#i16"/></svg></span>Agentic Debugger<span style="margin-left:auto">▸</span></div>
+        <div class="mi"><span class="ic"></span>Properties</div>
+      </div></div></div>
+      <div><p class="label">Its submenu (unchanged)</p><div class="panel lt"><div class="menu">
+        <div class="mi">Add Agentic Debugger Agent for GitHub Copilot</div>
+        <div class="mi">Remove Agentic Debugger Agent for GitHub Copilot</div>
+      </div></div></div>
+      <div><p class="label">Dark</p><div class="panel dk"><div class="menu">
+        <div class="mi"><span class="ic"></span>Refresh</div>
+        <div class="mi sel"><span class="ic"><svg width="16" height="16" class="new"><use href="#i16"/></svg></span>Agentic Debugger<span style="margin-left:auto">▸</span></div>
+        <div class="mi"><span class="ic"></span>Properties</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Help → About Eclipse IDE</h2>
+    <p class="note">Eclipse shows one 32 px image per installed feature that carries one; clicking it lists the feature.
+    Today ours has none, so it does not appear in this row.</p>
+    <div class="row">
+      <div><p class="label">Light</p><div class="panel lt"><div class="about">About Eclipse IDE
+        <div class="feats"><span><svg width="32" height="32"><use href="#eph"/></svg></span><span><svg width="32" height="32"><use href="#eph"/></svg></span><span class="new"><svg width="32" height="32"><use href="#i32"/></svg></span></div></div></div></div>
+      <div><p class="label">Dark</p><div class="panel dk"><div class="about">About Eclipse IDE
+        <div class="feats"><span><svg width="32" height="32"><use href="#eph"/></svg></span><span><svg width="32" height="32"><use href="#eph"/></svg></span><span class="new"><svg width="32" height="32"><use href="#i32"/></svg></span></div></div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Update-site page (the GitHub Pages address people paste into Eclipse)</h2>
+    <p class="note">Same text and list as today; the logo and the tagline added at the top, and a link to the README.</p>
+    <div class="row">
+      <div><p class="label">Today</p><div class="panel site old">
+        <h1>Agentic Debugger for Eclipse IDE</h1>
+        <p>This is an Eclipse update site. In Eclipse: <b>Help → Install New Software → Add…</b>, Location: <code>https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/</code>, then install <b>Agentic Debugger for Eclipse IDE</b> and restart. Later versions arrive with <b>Help → Check for Updates</b>.</p>
+        <p>Releases on this site:</p><ul><li><code>v1.0.0-build.14</code></li><li><code>v1.0.0-build.13</code></li></ul>
+        <p><a href="#">Release notes and zips</a></p></div></div>
+      <div><p class="label">New</p><div class="panel site">
+        <h1><svg width="48" height="48" class="new"><use href="#mark"/></svg>Agentic Debugger for Eclipse IDE</h1>
+        <p class="tag new">AI-driven debugging. Real runtime evidence.</p>
+        <p>This is an Eclipse update site. In Eclipse: <b>Help → Install New Software → Add…</b>, Location: <code>https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/</code>, then install <b>Agentic Debugger for Eclipse IDE</b> and restart. Later versions arrive with <b>Help → Check for Updates</b>.</p>
+        <p>Releases on this site:</p><ul><li><code>v1.0.0-build.14</code></li><li><code>v1.0.0-build.13</code></li></ul>
+        <p><a href="#">Release notes and zips</a> · <a href="#" class="new">About the plugin (README)</a></p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What changes in the code</h2>
+    <table>
+      <tr><th>Place</th><th>Change</th></tr>
+      <tr><td>New files</td><td><code>eclipse-plugin/icons/agentic-debugger-16.png</code> and <code>@2x</code> (32), <code>agentic-debugger-32.png</code> and <code>@2x</code> (64); <code>eclipse-plugin/about.ini</code> (<code>featureImage=icons/agentic-debugger-32.png</code>)</td></tr>
+      <tr><td><code>eclipse-plugin/plugin.xml</code></td><td><code>icon=</code> on the Agent Activity view and its category, and on the project menu "Agentic Debugger"</td></tr>
+      <tr><td><code>eclipse-plugin/build.properties</code></td><td>Pack <code>icons/</code> and <code>about.ini</code></td></tr>
+      <tr><td><code>eclipse-feature/feature.xml</code></td><td><code>plugin="org.learningfromexperience.eclipse.agentdebug"</code>, so Eclipse finds the feature's image</td></tr>
+      <tr><td><code>ActivityWindow.java</code></td><td>Window icon: ours instead of Eclipse's (both places it makes the window), the images freed when the plugin stops</td></tr>
+      <tr><td><code>.github/workflows/update-site-pages.yml</code></td><td>Logo (inline SVG) and tagline at the top of the page, README link</td></tr>
+      <tr><td>Tests</td><td>UI test: the Agent Activity window has our icon; full round as usual</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

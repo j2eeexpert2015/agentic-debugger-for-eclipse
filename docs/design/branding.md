@@ -47,13 +47,14 @@ to an organization.
 | 3 | Repository "About" | Description, website, topics (below) | Ayan: the ⚙ next to **About** on the repo page | After merging |
 | 4 | Organization avatar | `logo-square.png` | Ayan, if the repository moves to an organization | With the move |
 | 5 | learningfromexperience.org, course pages, YouTube and Udemy material | `social-preview.png` or `logo-square.png`, the tagline | Ayan | Any time |
-| 6 | Update site page (`https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/`) | Logo and tagline at the top of the page | Code: the page is written by `.github/workflows/update-site-pages.yml` | Next step (with 7) |
-| 7 | Inside Eclipse | 16 px icon on the Agent Activity view tab and window title bar and on the project menu "Agentic Debugger"; 32 px image for the feature in Help → About | Code: PNG icons (with `@2x`) in `eclipse-plugin/icons/`, `plugin.xml`, `ActivityWindow`, feature branding; a build, UI tests and a look in light and dark Eclipse | Next step, own branch |
+| 6 | Update site page (`https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/`) | Logo and tagline at the top of the page | Code: the page is written by `.github/workflows/update-site-pages.yml` (logo inline) | Done (OPEN-104) |
+| 7 | Inside Eclipse | 16 px icon on the Agent Activity view tab and window title bar and on the project menu "Agentic Debugger"; 32 px image for the feature in Help → About | Code: PNG icons (with `@2x`) in `eclipse-plugin/icons/`, `plugin.xml`, `ActivityWindow`, feature branding (`about.ini`); UI test UI-06h | Done (OPEN-104); the Show View category keeps Eclipse's folder icon (it takes none) |
 | 8 | Eclipse Marketplace listing | `logo-square.png`, tagline | Ayan | When the plugin is listed |
 | 9 | IntelliJ IDEA plugin, VS Code extension | Same mark, own subtitle | Decide when those are published | Later |
 
-Eclipse shows one icon file for light and dark themes, so the in-Eclipse icons use colours that read on both (checked
-in the mockup's "Inside Eclipse" section).
+Eclipse shows one icon file for light and dark themes, so the in-Eclipse icons use mid-tone colours that read on both:
+blue `#3b82f6`, purple `#8b5cf6`, red `#f43f5e` (sources `docs/images/icon-16.svg`, `icon-32.svg`; approved mockup of
+the places: [branding/icons-mockup.html](branding/icons-mockup.html)).
 
 ## Repository "About" text
 

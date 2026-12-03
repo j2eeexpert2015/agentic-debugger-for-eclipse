@@ -7,6 +7,8 @@ called stable. Detailed history: [Status and tracking](STATUS.md) (Done table).
 
 ## Unreleased (next build)
 
+- The plugin's own icon on the Agent Activity window and view, the project menu "Agentic Debugger" and in Help → About;
+  the update-site page shows the logo and the tagline.
 - Logo and tagline ("AI-driven debugging. Real runtime evidence.") at the top of the README; logo files and the
   social-preview card in `docs/images/`; [branding note](docs/design/branding.md).
 - Documentation in folders by reader (`docs/user`, `docs/developer`, `docs/design`, `docs/testing`, `docs/release`);

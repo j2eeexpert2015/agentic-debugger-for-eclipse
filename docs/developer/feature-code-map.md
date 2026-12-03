@@ -83,7 +83,7 @@ control on the page (`ClaudeIntegrationPreferences`, `ClaudeCodePreferences`, `C
 
 | ID | Code and files | Tests | Also touch / notes |
 |---|---|---|---|
-| A1, A2, A4 | `eclipse-feature/feature.xml`, `eclipse-update-site/` (`category.xml`, `src/assembly/repository.xml`), `.github/workflows/release.yml`, `update-site-pages.yml`, `release-readiness.yml`, `zip-install-windows.yml` | Install tests: `mvn verify -Drun=eclipse-plugin-install-tests-with-test-eclipse` | [ci.md](../release/ci.md); version `1.0.0.qualifier` in feature, MANIFEST, poms together |
+| A1, A2, A4 | `eclipse-feature/feature.xml`, `eclipse-update-site/` (`category.xml`, `src/assembly/repository.xml`), `.github/workflows/release.yml`, `update-site-pages.yml` (also writes the update-site page with the logo, inline), `release-readiness.yml`, `zip-install-windows.yml` | Install tests: `mvn verify -Drun=eclipse-plugin-install-tests-with-test-eclipse` | [ci.md](../release/ci.md); version `1.0.0.qualifier` in feature, MANIFEST, poms together |
 | A3 | `eclipse-feature/feature.xml` (`copyright`, `license`), `LICENSE`, `NOTICE`, `MANIFEST.MF` (`Bundle-License`) | Manual (install wizard) | README "License and trademarks" |
 | A5, A6 | `plugin/AgentDebugStartup.java` (refresh at start), `plugin/integration/RuntimeJarInstaller.java` (stage jar when bytes differ, `stagedJarCurrent`, `sameContent`), `plugin/integration/SkillInstaller.java` | RJ-U1..5, SI-U1..4, SC-U (old server row) | Runtime folder `~/.eclipse-agentdebug`; the jar is the shaded `mcp-server` artifact inside the plugin |
 | A7 | `plugin/ui/WelcomeDialog.java`, shown from `AgentDebugStartup` | UI-01 | Design: [preferences-pages.md](../design/preferences-pages.md) |
@@ -171,6 +171,7 @@ control on the page (`ClaudeIntegrationPreferences`, `ClaudeCodePreferences`, `C
 | G9 | `plugin/ui/SourceOpener.java` (action `open`) | — | Navigation only |
 | G10 | `plugin/ui/ActivityLook.java` (preference `activityLook`), `report/IdeLook.java` | LK-U1..7, IL-U1..3 | — |
 | G11 | `ActivityPanel` actions `openReport`, Clear | — | Not shown in report files |
+| G13 | `plugin/ui/AgentIcons.java` (window icon, freed with the display), `ActivityWindow.create`; icons `eclipse-plugin/icons/agentic-debugger-16.png`, `-32.png` with `@2x` (sources `docs/images/icon-16.svg`, `icon-32.svg`); `plugin.xml` (`icon=` on the view and the project menu); `eclipse-plugin/about.ini` (`featureImage`) with `plugin=` in `eclipse-feature/feature.xml`; `build.properties` packs both | UI-06h | Branding and colours: [branding.md](../design/branding.md). One icon file serves light and dark Eclipse, so the icons use mid-tone colours. Eclipse's view `category` takes no icon |
 
 ## H. Session report
 
