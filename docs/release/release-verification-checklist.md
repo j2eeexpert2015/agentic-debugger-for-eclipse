@@ -2,17 +2,17 @@
 
 **Purpose:** Publish an installable, traceable, tested update-site ZIP through GitHub Releases. **GitHub Releases first; Eclipse Marketplace later.** This is a release gate, not an additional automated test suite.
 
-**Status:** the pipeline runs on `main` (merged 28 Nov, [docs/ci.md](ci.md)). Complete this checklist for the exact commit being released. The initial public `v1.5.0-preview.1` asset is older than the CI-generated release candidates.
+**Status:** the pipeline runs on `main` (merged 28 Nov, [docs/release/ci.md](ci.md)). Complete this checklist for the exact commit being released. Releases are `v1.0.0-build.N`, one per merge into `main`; the earlier hand-made `v1.0.0-preview.1` to `.4` and `v1.5.0-preview.1` are outdated.
 
 ## A. Approve the exact source revision
 
-- [ ] Identify the approved product commit SHA and release tag (`vMAJOR.MINOR.PATCH`, or `-preview.N` / `-rc.N` for a pre-release). Ensure this is the actual intended product code, not simply the last passing CI branch commit.
+- [ ] Identify the approved product commit SHA and release tag (`vMAJOR.MINOR.PATCH`; pre-releases `v1.0.0-build.N`). Ensure this is the actual intended product code, not simply the last passing CI branch commit.
 - [ ] Confirm the release tag does not already exist, and note any merge conflicts/resolutions.
 - [ ] Confirm which Eclipse versions, Java runtimes, and operating systems the release notes may legitimately claim. Do not extrapolate from build-time compatibility to untested runtime compatibility.
 
 ## B. Run existing sequential CI and retain evidence
 
-Open **GitHub → Actions → Windows tests** for the last commit of the merged pull request (since 30 Nov every merge into `main` is released by "Release"; docs/ci.md). Record the run URL and verify:
+Open **GitHub → Actions → Windows tests** for the last commit of the merged pull request (since 30 Nov every merge into `main` is released by "Release"; docs/release/ci.md). Record the run URL and verify:
 
 - [ ] **Stage 1:** Windows JDK 21 and 25 builds and unit tests passed with actual Surefire reports.
 - [ ] **Stage 2:** Eclipse 2025-12 `FullSuite`: **43 completed, 0 failures, 0 errors, 0 skips** (baseline counts; update if the product's test suite changes).
@@ -28,7 +28,7 @@ The complete evidence belongs to one successful workflow execution for one exact
 - [ ] Download the candidate artifact from the successful workflow run.
 - [ ] Confirm it contains **one** installable `agentic-debugger-update-site-VERSION.zip`, `SHA256SUMS.txt`, and release notes. Do not publish GitHub's source ZIP as the plugin distribution.
 - [ ] Compare SHA-256 of the ZIP with `SHA256SUMS.txt`. On Windows CMD: `certutil -hashfile "ACTUAL_ZIP_FILENAME.zip" SHA256`.
-- [ ] Confirm the installed Eclipse **feature and plugin versions agree**, and Maven's update-site base version agrees with the product version. The CI candidate version has a build qualifier; the preview tag uses a human-readable tag (`v1.5.0-preview.N`).
+- [ ] Confirm the installed Eclipse **feature and plugin versions agree**, and Maven's update-site base version agrees with the product version. The CI candidate version has a build qualifier; the release tag is `v1.0.0-build.N`.
 - [ ] Verify release notes contain: tag, exact source commit, Actions run URL, supported/tested Eclipse and Java versions, known limitations, checksum and installation steps.
 - [ ] Document the signing choice truthfully. A checksum is not a digital signature. The current CI does not establish a trusted signing identity for public artifacts.
 
@@ -43,7 +43,7 @@ The complete evidence belongs to one successful workflow execution for one exact
 
 ## E. After the automatic release (30 Nov 2026)
 
-Every merge into `main` is released by "Release" (docs/ci.md): tag `v<version>-build.<N>`, the update-site zip and its
+Every merge into `main` is released by "Release" (docs/release/ci.md): tag `v<version>-build.<N>`, the update-site zip and its
 SHA-256, pre-release until 1.0.0 is called stable, then the update site. Before merging a change visible to users, do
 part D locally on the branch's build. After the release:
 
@@ -52,7 +52,7 @@ part D locally on the branch's build. After the release:
   `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` (Help → Install New Software) and check that the new
   version is offered and installs; in an Eclipse with the previous release, Help → Check for Updates offers it.
 - [ ] A bad release: set it back to draft (or delete it), then Actions → "Update site (GitHub Pages)" → Run workflow; fix
-  with a revert pull request (docs/ci.md "Undo a bad change").
+  with a revert pull request (docs/release/ci.md "Undo a bad change").
 
 ## Release acceptance record
 

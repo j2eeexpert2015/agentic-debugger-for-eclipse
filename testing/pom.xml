@@ -14,7 +14,7 @@
           fails the build) and never runs them. They run with the profile below:
               mvn -pl testing verify -Pintegration-tests                         (regression suite)
               mvn -pl testing verify -Pintegration-tests -Dit.test=FullSuite     (or ExtendedSuite, BreakpointTests, ...)
-          See docs/integration-tests.md;
+          See docs/testing/integration-tests.md;
         - The former 32-check ownership harness (ownership-tests/, PowerShell) was deleted on 25 Nov 2026; its checks
           run as the JUnit class UserResourceSafetyTests (OPEN-02/03).
     -->

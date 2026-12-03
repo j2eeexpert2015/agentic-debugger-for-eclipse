@@ -1,7 +1,7 @@
 # Working agreement: how Ayan and the assistant work on this repository
 
 Read this before the first reply in a new chat. It describes how work is delivered, checked and recorded. It
-complements [development-workflow.md](development-workflow.md) (the engineering procedure) and
+complements [CONTRIBUTING.md](../../CONTRIBUTING.md) (the developer handbook) and
 [handoff.md](handoff.md) (where the work stands today). Where they differ, this page wins for how we talk and deliver.
 
 ## 1. Roles
@@ -30,10 +30,10 @@ complements [development-workflow.md](development-workflow.md) (the engineering 
    files touched and zipped with the India time zone.
 2. **A full change list** in the message, for every file: the file, where in it, before and after (short), and why.
 3. **"Trial needed: yes/no"** with the reason (yes when anything the agent reads or does changes; see
-   development-workflow §6).
+   CONTRIBUTING §7).
 4. **The commands** (section 4): one line each, with a line of note before it.
 5. **What the assistant checked and what it could not.**
-6. Update `docs/handoff.md` (a "Last delivery" section) and the tracking table in `STATUS.md` with each delivery.
+6. Update `docs/developer/handoff.md` (a "Last delivery" section) and the tracking table in `STATUS.md` with each delivery.
 
 **Making sure the delivered code is what runs** (1 Dec 2026: an hour was lost because a zip had not been unpacked,
 a later build reused older files, and a guess was delivered as a second zip):
@@ -75,8 +75,8 @@ scenario are in **[local-commands.md](local-commands.md)**; take them from there
   open in it. Never kill it with `Stop-Process`: a killed Eclipse does not save its workspace (removed breakpoints
   come back) nor run the plugin's shutdown clean-up (28 Nov).
 - A `findstr` guard, when one is needed, has no `\"` in its search string.
-- Before the integration tests: Run > Remove All Breakpoints in the test Eclipse (a `pause` step in the line), see
-  handoff.md §2.
+- Before the integration tests: Run > Remove All Breakpoints in the test Eclipse and exit every claude session
+  (handoff.md §2).
 - No git commands. Deletions only with `del /q` / `rmdir /s /q`, and only when the delivery says so.
 - For a Copilot or Claude check inside Eclipse, give the exact prompt to paste.
 
@@ -96,9 +96,9 @@ cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-t
 
 - The **"Status and tracking"** table in `STATUS.md` is the single tracking list. New items get the next `OPEN-nn` number;
   a row's last cell holds the status and the evidence ("Done, checked <date time>" plus what was seen).
-- `docs/handoff.md` says where the work stands for the next chat; older deliveries live in the git history.
-- Findings about outside tools go in their own document (e.g. `docs/copilot-integration-notes.md`,
-  `docs/copilot-mode-list-bug.md`), linked from the README row.
+- `docs/developer/handoff.md` says where the work stands for the next chat; older deliveries live in the git history.
+- Findings about outside tools go in their own document (e.g. `docs/developer/copilot-integration-notes.md`,
+  `docs/user/copilot-mode-list-bug.md`), linked from the README row.
 
 ## 6. Product rules that affect every change
 
@@ -106,14 +106,16 @@ cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-t
   unless the user asked for it (menu, preferences button); quiet by default (`AGENTDEBUG_VERBOSE` for extra stderr).
 - Safety is enforced in code (ownership of breakpoints, launches, JVMs); the skill and agent text are guidance only.
 - Windows is the only system Ayan can test. Nothing untested ships for Linux/macOS; CI (GitHub Actions) is how we get
-  evidence there (README OPEN-54..56, `docs/ci.md`).
+  evidence there (README OPEN-54..56, `docs/release/ci.md`).
 
 ## 7. Starting a new chat
 
 Ayan attaches or links the repository (branch with the latest commits) and these two files, and says what comes next.
 The assistant then:
 
-1. reads `docs/working-agreement.md`, `docs/handoff.md`, the tracking table in `STATUS.md` and the documents the next item
-   links to;
+1. reads `docs/developer/working-agreement.md`, `docs/developer/handoff.md` and the tracking table in `STATUS.md`; then,
+   before touching code, the next item's feature in `docs/user/features.md`, its row in
+   `docs/developer/feature-code-map.md` (code, tests, settings, what else must change) and the design note and
+   decisions it links to (the reading order in `AGENTS.md`);
 2. asks for the output of the last check if the handoff says one is pending and it was not given;
 3. continues with the single next step from the handoff, following sections 2 to 4.

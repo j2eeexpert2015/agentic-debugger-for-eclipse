@@ -1,137 +1,164 @@
-# Contributing and development
+# Contributing and developer handbook
 
-[README](README.md) · [Status and tracking](STATUS.md) · [Changelog](CHANGELOG.md) · [CI and releases](docs/ci.md)
+[README](README.md) · [Features](docs/user/features.md) · [Feature-to-code map](docs/developer/feature-code-map.md) · [Status and tracking](STATUS.md) · [Handoff](docs/developer/handoff.md) · [Changelog](CHANGELOG.md)
 
-How to build, test and change Agentic Debugger for Eclipse IDE (moved here from the README on 28 Nov 2026).
+How to set up, build, test and change Agentic Debugger for Eclipse IDE, from a fresh machine to a merged change.
+Coding agents start with [AGENTS.md](AGENTS.md), then come here.
 
-## Architecture and source map
+> **Windows is the tested platform.** The build and unit tests also run on Linux and macOS (GitHub Actions, by hand);
+> the test Eclipse, the integration tests and the commands below are written and checked for Windows `cmd`.
 
-Architecture: **Claude Code → MCP stdio server → authenticated localhost bridge → Eclipse JDT → Java/JUnit/Spring Boot JVM**. Core locations: [`eclipse-plugin/`](eclipse-plugin/), [`mcp-server/`](mcp-server/), [`testing/`](testing/) (Claude transcript grader), [`report/`](report/) (session report and the Agent Activity page, OPEN-30 and OPEN-36), [`dev-e2e/`](dev-e2e/), [`testing/`](testing/) (grader, Claude trial runner, integration tests as JUnit classes), [`examples/`](examples/) (test fixtures; kept unchanged because the direct tests and Claude trials depend on them), `sample-applications/` (planned demo applications, OPEN-22), [`skills/eclipse-debugger/`](skills/eclipse-debugger/).
+## 1. What you need
 
-## Build and test commands
+| Tool | Version | For |
+|---|---|---|
+| JDK | 21 or later (25 is used day to day) | Build and run; the code targets Java 21 |
+| Maven | 3.9 or later, on `PATH` | Build (Tycho 5 for the Eclipse parts) |
+| Git or GitHub Desktop | any | Getting the code, branches |
+| An Eclipse to work in | 2025-12 or later, *Eclipse IDE for Java Developers* or *Enterprise Java and Web Developers* | Editing; import the modules as Maven projects |
+| A **separate test Eclipse** | 2025-12 or later, in its own folder | Integration tests and trying your build. Never your working Eclipse: the tests close, update and restart it |
+| Claude Code CLI | optional | Claude setup checks and Claude trials |
+| GitHub Copilot for Eclipse | optional, 0.22 or later | The manual Copilot checks |
 
-All commands run from the repository root. **The usual way (28 Nov): `mvn verify -Drun=<name>`**, one name per kind
-of test and part, listed in [docs/local-commands.md](docs/local-commands.md) §3 and in the root `pom.xml` ("What to
-test"). The lines below are the underlying commands; the `-Pintegration-tests` ones expect the test Eclipse to be
-running with the current build already.
+## 2. Get the code and open it
 
-There are several kinds of tests, and they never mix:
+1. Clone `https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse` (GitHub Desktop or `git clone`).
+2. In your working Eclipse: File → Import → Maven → Existing Maven Projects → the repository folder. What each module
+   holds: [feature-to-code map](docs/developer/feature-code-map.md#1-architecture-in-one-page).
+3. Leave `examples/` alone: the projects there are deliberately buggy fixtures the tests depend on.
 
-| Kind | What it checks | Needs | Runs with |
-|---|---|---|---|
-| **Unit tests** (JUnit 5) | Logic that needs no Eclipse: bridge protocol, ownership and lease rules, output trimming, MCP timeouts, setup utility paths, Claude grader | JDK 21+, Maven | `mvn clean package`, automatically |
-| **Integration tests** | The installed plugin in a real Eclipse: launches, breakpoints, stops, variables, Spring Boot, HTTP, cleanup | The dedicated test Eclipse (below) | `java dev-e2e/DevE2E.java ...` only, never in the Maven build |
-| **UI tests** (SWTBot, OPEN-72) | The Preferences pages and the welcome dialog as a user sees them: texts, buttons, the setup check | A test Eclipse that Maven starts itself (no DevE2E); keep mouse and keyboard off while it runs | `mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse` (runs only these; [docs/ui-tests.md](docs/ui-tests.md)) |
+## 3. Build
 
-### Build and unit tests (no Eclipse needed)
+From the repository root (Windows `cmd`; in a chained line write `call mvn …`, or cmd stops after Maven):
 
-```cmd
-:: Build everything and run all unit tests; a failing unit test fails the build
+```
 mvn clean package
-
-:: Build without running unit tests
-mvn clean package -DskipTests
-
-:: Unit tests of one module only, plus the modules it needs (-am), for example mcp-server, testing, report
-mvn clean package -pl mcp-server -am
 ```
 
-Use `package`, not `mvn test`: the plugin build copies the mcp-server jar, which exists only after `package`.
+Builds every module and runs all unit tests; a failing unit test fails the build. Add `-DskipTests` to build only.
+Always build with `clean`: stale outputs have hidden real problems before. Use `package`, not `mvn test`: the plugin
+needs the MCP server jar, which exists only after `package`.
 
-| Module | Unit tests |
+| Output | Path |
 |---|---|
-| `eclipse-plugin` | 84: BR-U1..U13, OUT-U1..U5, LE-U1..U7, PO-U1..U10 (PO-U8: who owns a launch, OPEN-40; PO-U9: a test run without the debugger does not take the debug session, OPEN-25; PO-U10: an own debug run that ended no longer blocks the next one, OPEN-25), CR-U1..U7 (CR-U7: Claude commands touch only the plugin's own MCP entry, OPEN-09), RJ-U1..U4, PP-U1..U7, SI-U1..U4 (skill installed by the plugin), CP-U1..U7 and CP-U2b (what GitHub Copilot is told about the MCP server; CP-U4..U7 the launcher script that keeps Copilot's approval across Java updates, CP-U7 runs it for real on the build's own system, OPEN-23), CA-U1..U8 (the Copilot custom agent added to and removed from a project; user edits kept, OPEN-23), CS-U1..U4 (the skill for GitHub Copilot on request, OPEN-23), VT-U1..U3 (readable JDK values), JF-U1..U4 (a failed test: location, expected and actual, message, OPEN-25) |
-| `mcp-server` | 34: TR-U1..U6 (TR-U6: session control joins the open investigation, OPEN-40), TO-U1..U3, SR-U1..U16 (session report recording; SR-U15 report file in the finish reply; SR-U16 the skill the agent names, OPEN-41; SR-U17 JUnit run and result titles, OPEN-25), AF-U1..U4 (Agent Activity events), FA-U1..U4 (the agent's structured findings and the root cause's source lines) |
-| `testing` (Claude transcript grader; the integration tests in it are compiled only, they run with the `integration-tests` profile) | 23: EV-U1..U23 (EV-U22, EV-U23: read-only shell commands listed, not UNSAFE, OPEN-05) |
-| `report` (session report and Agent Activity: events, isolation, file names, several consumers, escaping, Markdown, colours, the one JSON reader, the Agent Activity store and page, the HTML report writer and its program flow; used by the MCP server and embedded in the plugin) | 54: RM-U1..U13, RF-U1..U5, AS-U1..U6, AS-U8, AS-U9 (Agent Activity store), AP-U1..U13 (Agent Activity page; AP-U11 the "Agent details" block, OPEN-41; AP-U12 a colour per phase, OPEN-48; AP-U13 where the program is, OPEN-49), HW-U1..U6 (HTML report; HW-U6 events kept and replayed), FP-U1..U9 (program flow of the report and the live view, the agent's findings, purposes and the value tracker in it; FP-U9 breakpoints "not checked" when the agent never asked) |
+| Update-site zip (install into any Eclipse) | `eclipse-update-site/target/agentic-debugger-update-site-1.0.0-SNAPSHOT.zip` |
+| Update-site folder (used by `DevE2E`) | `eclipse-update-site/target/repository` |
+| MCP server jar (also packed into the plugin) | `mcp-server/target/agentic-debugger-mcp-*.jar` |
 
-Build output: `eclipse-update-site/target/agentic-debugger-update-site-*.zip` (install into Eclipse).
+Every build carries a **build stamp** (the git commit, plus "+ changes" when the working tree has uncommitted
+changes). The setup check and Agent Activity show it, so you can see which code is running.
 
-### Integration tests (dedicated test Eclipse)
+## 4. Set up the test Eclipse (once per machine)
 
-The integration tests are JUnit 5 classes (one per product feature) that drive the installed plugin in a dedicated test Eclipse. One-time setup on each machine: create the untracked `dev-e2e/e2e.properties` from [the example](dev-e2e/e2e.properties.example), with a **dedicated Eclipse installation**, a **disposable workspace** and a **non-default bridge port**; `java dev-e2e/DevE2E.java config` checks it and explains each problem.
+1. Install a separate Eclipse, for example in `C:\All_Softwares\eclipse`.
+2. Copy `dev-e2e/e2e.properties.example` to `dev-e2e/e2e.properties` and set `repository`, `eclipse`, a disposable
+   `workspace` and a `bridgePort` other than 8765. **This file is per machine: never commit it.**
+3. Check it, then build, install and start in one go:
 
-```cmd
-:: 1. Prepare the test Eclipse (close it first for all/deploy): build + install + start, install + start, or start only
+```
+java dev-e2e/DevE2E.java config
 java dev-e2e/DevE2E.java all
-java dev-e2e/DevE2E.java deploy
-java dev-e2e/DevE2E.java start
-
-:: 2. Run the tests: the regression suite (default, 27 tests); -Dfixture.post.approved=true allows the HTTP tests
-mvn -pl testing verify -Pintegration-tests -Dfixture.post.approved=true
-
-:: Another suite (FullSuite 43, ExtendedSuite 22), one class, or one test
-mvn -pl testing verify -Pintegration-tests -Dit.test=FullSuite -Dfixture.post.approved=true
-mvn -pl testing verify -Pintegration-tests -Dit.test=BreakpointTests
-mvn -pl testing verify -Pintegration-tests -Dit.test=BreakpointTests#conditionalStopsOnlyOnMatch
 ```
 
-Or right-click `RegressionSuite` or any test class in the IDE, Run As, JUnit Test.
+Always start the test Eclipse with `java dev-e2e/DevE2E.java start`, not from a shortcut: only DevE2E sets the test
+port and the test hooks. Close it with `call dev-e2e\close-test-eclipse.cmd` (graceful; never kill it, or removed
+breakpoints come back and the status-bar item stays in the saved layout).
 
-| Test class (report name) | Tests | What it tests | Suite |
-|---|---:|---|---|
-| `ProgramStartTests` (program-start) | 4 | Finding and starting Java programs and JUnit tests; unknown ones refused | regression |
-| `BreakpointTests` (breakpoints) | 3 | Conditional, exception (no blocking dialog) and trace breakpoints | regression |
-| `ExecutionControlTests` (execution-control) | 4 | Step into/return/over, step filters, pause, restart | regression |
-| `StopsAndVariablesTests` (stops-and-variables) | 4 | What the agent sees when the program stops or ends, nested objects, program output | regression |
-| `SpringBootHttpTests` (spring-boot-http) | 2 | A real HTTP request: wrong quote value found, validation error 400 | regression |
-| `SpringBootStartupTests` (spring-boot-startup) | 3 | An application that fails to start, or whose port is taken: failure seen, JVM gone; an agent breakpoint in a class Spring subclasses at runtime: no dialog, the app starts, the skip is reported (OPEN-85) | regression |
-| `InvestigationIsolationTests` (investigation-isolation) | 2 | One investigation never stops or changes another one's program | regression |
-| `AbandonedSessionCleanupTests` (abandoned-session-cleanup) | 5 | Investigations an agent left open are cleaned up | extended |
-| `AgentEclipseConnectionTests` (agent-eclipse-connection) | 4 | The agent's connection to Eclipse (bridge): slow command, busy, parallel requests, wrong token | extended |
+## 5. Tests
 
-Every test and what it checks, all options, and the old names (before 25 Nov 2026: `phase1`, `phase2`, `boot`, `boot-quote`, `acceptance`, `boot-gaps`, `stops`, `lease`, `bridge`, and the `DevE2E test` command): [Integration tests](docs/integration-tests.md). Automatic fixture synchronization is not implemented yet (OPEN-01). Details: [Java runner](dev-e2e/README.md).
+| Kind | What it checks | Needs | Run name |
+|---|---|---|---|
+| Unit tests (JUnit 5) | Logic without Eclipse, in every module | JDK, Maven | `all-unit-tests-without-eclipse` (or one module's name) |
+| UI tests (SWTBot) | Preferences pages, welcome, setup check, Agent Activity window | Maven starts a temporary Eclipse; keep mouse and keyboard off | `eclipse-plugin-ui-tests-with-temporary-eclipse` |
+| Integration tests | The installed plugin in the test Eclipse: launches, breakpoints, stops, variables, Spring Boot, cleanup | The test Eclipse (§4) | `eclipse-plugin-debugger-tests-with-test-eclipse` |
+| Install tests | The update-site zip: install, uninstall, reinstall | The test Eclipse | `eclipse-plugin-install-tests-with-test-eclipse` |
+| Claude trials | Real Claude Code debugs a planted bug, graded automatically | Claude CLI; **costs usage**, only when needed (§7) | `claude-agent-trial-with-test-eclipse` |
+| Manual checks | Copilot runs and what no automated test reaches | A person | [release-checks.md](docs/release/release-checks.md) |
 
-### Claude end-to-end tests (use Claude usage)
+Every automated kind runs with one switch: `mvn verify -Drun=<run name>`. All names, which change needs which, and
+options such as `-Dit.test=BreakpointTests`: [local-commands.md](docs/developer/local-commands.md) §3. More on each
+kind: [test plan](docs/testing/test-plan.md), [integration tests](docs/testing/integration-tests.md),
+[UI tests](docs/testing/ui-tests.md), [test tool](dev-e2e/README.md).
 
-`ClaudeAgentEndToEndTests`: real Claude Code debugs a planted bug with this tool and the skill, graded automatically; the test passes when the verdict is PASS. They need the Claude CLI and run only with `-Dclaude.approved=true`; never part of a suite.
+Before a `-with-test-eclipse` run: **Run → Remove All Breakpoints** in the test Eclipse, and exit every Claude Code
+session (Claude Code keeps the MCP server jar open, so a new one cannot replace it).
 
-```cmd
-:: One trial with the debugging session report (the report path is printed after the verdict)
-mvn -pl testing verify -Pintegration-tests -Dit.test=ClaudeAgentEndToEndTests#springBootWrongQuote -Dclaude.approved=true -Dfixture.post.approved=true -Dclaude.report=true
+Expected counts (3 Dec 2026): unit tests report 100, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 12;
+`RegressionSuite` 28, 0 failures.
 
-:: All three (springBootWrongQuote, junitWrongDiscount, springBootValidation400); add -Dclaude.skill=false for the comparison without the skill
-mvn -pl testing verify -Pintegration-tests -Dit.test=ClaudeAgentEndToEndTests -Dclaude.approved=true -Dfixture.post.approved=true
+## 6. Everyday scenarios
 
-:: The basic check on another model (OPEN-39: does the tool work for Haiku users)
-mvn -pl testing verify -Pintegration-tests -Dit.test=ClaudeAgentEndToEndTests#junitWrongDiscount -Dclaude.approved=true -Dclaude.model=haiku
+One line each, from the repository root. [local-commands.md](docs/developer/local-commands.md) has the same with the
+owner's paths, ready to paste.
 
-:: Rebuild the newest trial report from its recorded events (kept as *.events.jsonl by every trial with -Dclaude.report=true) and run
-:: the REPORT CHECK: for report and window changes, no Eclipse, no Claude usage (OPEN-39); or name the events file
-java dev-e2e/DevE2E.java report-replay
-
-:: Grade saved transcripts again, and the pass-rate summary (no Eclipse, no Claude usage)
-java dev-e2e/ClaudeTranscriptEvaluator.java
-java dev-e2e/ClaudeTranscriptEvaluator.java --summary
-```
-
-Each run is graded automatically (`*.verdict.json` under `evaluation/reports/claude-trials/`, summary table at the end of a batch). Every delivery says whether a trial is needed; the rule is in the [development workflow](docs/development-workflow.md#6-claude-code-agent-acceptance-separate-evidence-gate) (OPEN-39).
-
-## Development workflow
-
-Coding agents start with [AGENTS.md](AGENTS.md); everyone follows the [development workflow](docs/development-workflow.md) (with the architecture and source map).
-
-Changes follow an **evidence-first, reviewable process**: reproduce and isolate the issue; prepare a minimal, reversible change; compile and test the affected scenario; run broader regression; independently review Claude MCP evidence when applicable; then update the tracking table and documentation. **Do not treat `REVIEW_REQUIRED` as a PASS or run paid Claude trials without approval.**
-
-## Documentation
-
-| Document | What it holds |
+| You want to | Do |
 |---|---|
-| [README](README.md) | Install and use |
-| [Status and tracking](STATUS.md) | Current plan, implementation and test status, **the single list of open and finished work** |
-| [Changelog](CHANGELOG.md) | What each release contains |
-| [CI and releases](docs/ci.md) | GitHub Actions pipeline, making a release, the update site |
-| [Release checklist](docs/release-verification-checklist.md) · [Release checks](docs/release-checks.md) | Before publishing a release; manual checks per area |
-| [Development workflow](docs/development-workflow.md) | Architecture and source map; how changes are made, tested and handed over |
-| [Architecture decisions](docs/decisions.md) | ADRs: safety, ownership, isolation of reporting |
-| [Capabilities](docs/capabilities.md) | What is implemented and verified; Spring Boot scenarios SB-01 to SB-10 |
-| [Feature catalog](docs/feature-roadmap.md) | Feature IDs and evidence; agent behaviour scenarios EV-01 to EV-16; external research |
-| [Integration tests](docs/integration-tests.md) | Every test group and scenario and what it checks; naming standard; old names |
-| [Test guide](dev-e2e/README.md) | `DevE2E` commands, suites, Claude trials, setup checks |
-| [Designs](docs/design/README.md) | Agent Activity view and report designs and requirements |
-| [Copilot integration notes](docs/copilot-integration-notes.md) | How GitHub Copilot for Eclipse finds and runs our server and agent |
-| [Working agreement](docs/working-agreement.md) · [Handoff](docs/handoff.md) · [Local commands](docs/local-commands.md) · [Test plan](docs/test-plan.md) | How the owner and an assistant work; where the work stands; every local command, one line each; which tests run where and when |
-| [Coding-agent instructions](AGENTS.md) · [Skill](skills/eclipse-debugger/SKILL.md) | |
+| Try your change in the test Eclipse | `call dev-e2e\close-test-eclipse.cmd && call mvn clean package -DskipTests && java dev-e2e/DevE2E.java deploy` |
+| Stop the test Eclipse | `call dev-e2e\close-test-eclipse.cmd` (stops with a message when a dialog is open in it) |
+| Start it, or check the running one | `java dev-e2e/DevE2E.java start` |
+| Install your build into another Eclipse (your own) | Close that Eclipse, then `java dev-e2e/DevE2E.java install-into C:/path/to/eclipse` (update or fresh install; it never starts or closes Eclipse) |
+| Move the test Eclipse to a new Eclipse release | Install the new release in a new folder, point `eclipse=` in `e2e.properties` at it, then `java dev-e2e/DevE2E.java all` |
+| Run one test class | `call mvn verify -Drun=eclipse-plugin-debugger-tests-with-test-eclipse -Dit.test=BreakpointTests` |
+| Check the Agent Activity page or the report without Eclipse | `java dev-e2e/DevE2E.java report-replay` (rebuilds the newest trial report from its recorded events), or run `SampleReports` (report module tests) to write `docs/samples/` |
+| Check your Claude Code entry | `claude mcp get eclipse-debugger`, or `call mvn verify -Drun=claude-code-registration-check-without-eclipse` |
+| Set up Claude Code from scratch | `claude mcp remove eclipse-debugger -s user`, then Preferences → Agentic Debugger → Claude Code → Set up |
+| See the welcome dialog again | Close Eclipse, delete `setupPromptShown=true` from `<workspace>\.metadata\.plugins\org.eclipse.core.runtime\.settings\org.learningfromexperience.eclipse.agentdebug.prefs`, start it |
 
-Dated phase reports, the old roadmaps, backlog and handoff were removed on 25 Nov 2026 (OPEN-38 step 2); they remain in
-the git history.
+**Before a commit, the full round** (unit, UI and debugger tests, then install into the test Eclipse; the debugger tests
+leave the test Eclipse running, so it is closed again before `install-into`):
+
+```
+call dev-e2e\close-test-eclipse.cmd && call mvn clean verify -Drun=all-unit-tests-without-eclipse && call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse && call mvn clean verify -Drun=eclipse-plugin-debugger-tests-with-test-eclipse && call mvn clean package -DskipTests && call dev-e2e\close-test-eclipse.cmd && java dev-e2e/DevE2E.java install-into C:/path/to/test/eclipse
+```
+
+## 7. How changes are made
+
+1. **Find the feature first.** Look it up in [features.md](docs/user/features.md) and the
+   [feature-to-code map](docs/developer/feature-code-map.md): the code, tests, settings and design notes that belong to
+   it, and what else must change with it. Then read the code.
+2. **Evidence before changes.** Reproduce the problem, find the real cause, and change only what that needs. Never
+   patch a guessed cause; never change `examples/` to make a test pass.
+3. **Safety is enforced in code**, not by the skill or prompts: the agent changes only what its investigation created,
+   never the user's breakpoints, launches or other MCP entries ([decisions](docs/developer/decisions.md) ADR-005, ADR-008).
+4. **UI changes start with an HTML mockup** that the owner agrees to.
+5. **Tests do not depend on line endings** (`.gitattributes` keeps `\n`, and `\r\n` for `.cmd` files).
+6. **Update the docs in the same change:** the row in [STATUS.md](STATUS.md); [features.md](docs/user/features.md) and
+   the [feature-to-code map](docs/developer/feature-code-map.md) when a feature changes; the
+   [handoff](docs/developer/handoff.md) at the end of a piece of work; the README only for what users see.
+
+**Branches and commits.** `main` plus one short-lived branch per piece of work, named `work/<what>` (or `ci/<what>`).
+Every push to a work branch runs the Windows tests on GitHub; a pull request into `main` needs the check "All Windows
+tests passed". Never commit `dev-e2e/e2e.properties`, reports under `evaluation/reports/`, or secrets.
+
+**Claude trials** cost Claude usage. Run one only when something the agent reads or does changed: the skill, tool
+names, descriptions or arguments, tool replies, or the grader. Look, layout and docs never need one (use
+`report-replay` instead).
+
+## 8. Releases
+
+Every merge into `main` builds, tests and publishes a pre-release `v1.0.0-build.N` (GitHub Release with the update-site
+zip and `SHA256SUMS.txt`) and rebuilds the update site on GitHub Pages; a merge that changes only `*.md` or `docs/`
+does not. Details: [CI and releases](docs/release/ci.md), [release checklist](docs/release/release-verification-checklist.md).
+
+## 9. Troubleshooting
+
+| Problem | Cause and fix |
+|---|---|
+| `install-into` or `deploy` stops: "The Eclipse at … is running" | Close it first: `call dev-e2e\close-test-eclipse.cmd` |
+| The setup check says "Claude Code still starts an older MCP server" | A Claude Code session holds the old jar. Exit every Claude Code session, start Eclipse once, start a new session |
+| Integration tests fail early about leftover breakpoints | Run → Remove All Breakpoints in the test Eclipse, then run again |
+| Breakpoints you removed are back | The test Eclipse was killed instead of closed; close it with `close-test-eclipse.cmd` |
+| "Scheme not supported" when installing the zip | Use Add → **Archive…**, not a typed path |
+| A build seems to run old code | Compare the build stamp in the setup check ("Checked at … plugin build …") with your commit; rebuild with `clean` |
+| UI tests fail at random | The mouse or keyboard was used while SWTBot was clicking |
+
+## 10. Documentation
+
+| For | Document |
+|---|---|
+| Users | [README](README.md) · [Features](docs/user/features.md) · [Install from GitHub Releases](docs/user/install-from-github-releases.md) · [Copilot mode list bug](docs/user/copilot-mode-list-bug.md) · [Changelog](CHANGELOG.md) |
+| Starting work | [AGENTS.md](AGENTS.md) · [Handoff](docs/developer/handoff.md) · [Status and tracking](STATUS.md) |
+| Changing code | [Feature-to-code map](docs/developer/feature-code-map.md) · [Architecture decisions](docs/developer/decisions.md) · [Feature catalog and research](docs/developer/feature-roadmap.md) · [Copilot integration notes](docs/developer/copilot-integration-notes.md) · [Designs](docs/design/README.md) |
+| Commands and process | [Local commands](docs/developer/local-commands.md) · [Working agreement](docs/developer/working-agreement.md) (how the owner and an assistant work) |
+| Testing | [Test plan](docs/testing/test-plan.md) · [Integration tests](docs/testing/integration-tests.md) · [UI tests](docs/testing/ui-tests.md) · [Debugger test evidence](docs/testing/capabilities.md) · [Test tool](dev-e2e/README.md) |
+| Releases | [CI and releases](docs/release/ci.md) · [Release checks](docs/release/release-checks.md) · [Release checklist](docs/release/release-verification-checklist.md) |

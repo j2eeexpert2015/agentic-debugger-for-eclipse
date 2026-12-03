@@ -20,7 +20,7 @@ page, for an offline install or a checksum check.
 3. Under that release's **Assets**, download the file named `agentic-debugger-update-site-*.zip` (where `*` is the actual version), and `SHA256SUMS.txt` if provided.
 4. **Do not download** GitHub's automatically generated **Source code (zip)** or **Source code (tar.gz)**: those are source archives, not Eclipse update sites.
 
-**Note:** releases made by the release pipeline (docs/ci.md) are pre-releases named `v1.0.0-build.N`; each attaches the CI-tested zip with its full version, `agentic-debugger-update-site-1.0.0.<qualifier>.zip`, and `SHA256SUMS.txt`. Ignore the early, hand-made `v1.5.0-preview.1` (asset `agentic-debugger-update-site-1.0.0-SNAPSHOT.zip`) if it is still listed: it is outdated.
+**Note:** releases made by the release pipeline (docs/release/ci.md) are pre-releases named `v1.0.0-build.N`; each attaches the CI-tested zip with its full version, `agentic-debugger-update-site-1.0.0.<qualifier>.zip`, and `SHA256SUMS.txt`. Ignore the early, hand-made `v1.5.0-preview.1` (asset `agentic-debugger-update-site-1.0.0-SNAPSHOT.zip`) if it is still listed: it is outdated.
 
 ## 2. Verify the ZIP (when a checksum is supplied)
 
@@ -82,4 +82,4 @@ MCP server approval is **separate** from whether the plugin JARs are signed. The
 - **Claude cannot reach Eclipse:** confirm Eclipse is running, the correct project is imported, `/mcp` lists `eclipse-debugger`, and a normal Eclipse start staged the runtime JAR. Check that another Eclipse instance is not using the bridge port.
 - **Copilot says `Denied`:** approve the MCP server in Copilot preferences. A changed server command configuration may require renewed approval.
 
-For more details see the [main README](../README.md#install). For what release maintainers must verify before publication, see the [release verification checklist](release-verification-checklist.md).
+For more details see the [main README](../../README.md#install). For what release maintainers must verify before publication, see the [release verification checklist](../release/release-verification-checklist.md).

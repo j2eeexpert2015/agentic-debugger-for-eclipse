@@ -7,6 +7,12 @@ called stable. Detailed history: [Status and tracking](STATUS.md) (Done table).
 
 ## Unreleased (next build)
 
+- Documentation in folders by reader (`docs/user`, `docs/developer`, `docs/design`, `docs/testing`, `docs/release`);
+  new [features](docs/user/features.md) list and [feature-to-code map](docs/developer/feature-code-map.md);
+  CONTRIBUTING.md is now the developer handbook. The setup check's hint now points to `docs/release/release-checks.md`.
+
+## 3 Dec 2026 builds
+
 - Apache License 2.0: `LICENSE` and `NOTICE` added; the install wizard shows the license (feature `license` and
   `copyright`); the plugin's manifest names it (`Bundle-License`).
 - README: a "Tested on Windows only" notice at the top, requirements, how it works, privacy and safety, feedback,
@@ -14,7 +20,7 @@ called stable. Detailed history: [Status and tracking](STATUS.md) (Done table).
 
 ## v1.0.0-build.N (from 28 Nov 2026)
 
-Builds made by the release pipeline ([docs/ci.md](docs/ci.md)), one per merge into `main`. Contents up to now:
+Builds made by the release pipeline ([docs/release/ci.md](docs/release/ci.md)), one per merge into `main`. Contents up to now:
 
 - Debugger control for an AI agent through MCP: Java programs, JUnit 5 tests and Spring Boot applications; line,
   conditional and exception breakpoints, tracepoints, stepping, pause, resume, restart, step filters; threads, stack,

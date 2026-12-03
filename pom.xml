@@ -46,7 +46,7 @@
         </repository>
     </repositories>
     <!--
-      WHAT TO TEST: one switch, -Drun=<name> (28 Nov, docs/local-commands.md, docs/test-plan.md). Each name says what is
+      WHAT TO TEST: one switch, -Drun=<name> (28 Nov, docs/developer/local-commands.md, docs/testing/test-plan.md). Each name says what is
       tested, the kind of test, and which Eclipse it needs:
         -without-eclipse         no Eclipse at all
         -with-temporary-eclipse  Maven makes a fresh Eclipse for the run and throws it away; yours is not touched
@@ -116,7 +116,7 @@
             </build>
         </profile>
         <!-- OPEN-72: the SWTBot UI tests (module eclipse-plugin-ui-tests). The UI test module sets skipTests=false for
-             itself. docs/ui-tests.md. -->
+             itself. docs/testing/ui-tests.md. -->
         <profile>
             <id>run-eclipse-plugin-ui-tests</id>
             <activation><property><name>run</name><value>eclipse-plugin-ui-tests-with-temporary-eclipse</value></property></activation>

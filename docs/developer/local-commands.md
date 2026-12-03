@@ -1,6 +1,6 @@
 # Local commands (Windows)
 
-[Working agreement](working-agreement.md) · [Handoff](handoff.md) · [Integration tests](integration-tests.md) · [UI tests](ui-tests.md) · [Release checks](release-checks.md)
+[Working agreement](working-agreement.md) · [Handoff](handoff.md) · [Integration tests](../testing/integration-tests.md) · [UI tests](../testing/ui-tests.md) · [Release checks](../release/release-checks.md)
 
 The commands the owner runs on his Windows machine, one per scenario. Each one is **a single line** to paste into
 `cmd` (multi-line pastes get cut or leave the last line waiting for Enter). The steps are joined with `&&`, so the line
@@ -99,7 +99,7 @@ Eclipse first, exit claude first):
 cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call dev-e2e\close-test-eclipse.cmd && tar -xf "%USERPROFILE%\Downloads\<zip>" -C . && find /c "<text only this delivery has>" <file> && call mvn clean verify -Drun=all-unit-tests-without-eclipse && call mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse && call mvn clean verify -Drun=eclipse-plugin-debugger-tests-with-test-eclipse && call mvn clean package -DskipTests && call dev-e2e\close-test-eclipse.cmd && java dev-e2e/DevE2E.java install-into C:/All_Softwares/eclipse
 ```
 
-By hand only: the Copilot agent run and the manual checks ([release-checks.md](release-checks.md)).
+By hand only: the Copilot agent run and the manual checks ([release-checks.md](../release/release-checks.md)).
 
 ## 4. Claude Code
 

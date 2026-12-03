@@ -61,7 +61,7 @@ public class AgentActivityUiTest {
     /** The same name as ActivityWindow.FAIL_ONCE (the plugin exports no packages). */
     private static final String FAIL_ONCE = "agentdebug.test.failActivityWindowOnce";
 
-    // The checks the page runs; the same text is used by the browser check outside Eclipse (docs/handoff.md, -21).
+    // The checks the page runs; the same text is used by the browser check outside Eclipse (docs/developer/handoff.md, -21).
     // JS-CHECK-BEGIN
     /** After an event: draws the page at its current moment; "ok <id> <steps> <running> <outcome>" or the error. */
     static final String CHECK_JS = "try{if(!window.M||M.none)return 'none';"

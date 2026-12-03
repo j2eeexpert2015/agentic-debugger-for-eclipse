@@ -1,6 +1,6 @@
 # Test environment and integration tests — developer guide
 
-[Project status and priorities](../README.md) · [Test fixtures](../examples/README.md)
+[Project status and priorities](../STATUS.md) · [Contributing and developer handbook](../CONTRIBUTING.md) · [Test fixtures](../examples/README.md)
 
 **Installed Windows baseline (23 November 2026): 23/23 direct Eclipse scenarios PASS** in one combined run, `cleanup=true` for each. This is direct debugger evidence, not Claude skill acceptance or a released-binary certification.
 
@@ -9,7 +9,7 @@
 - Java 21+ and Maven; Eclipse IDE with Java/JDT/JUnit (m2e for supplied Maven fixtures). The direct tests **do not require Claude or Python**.
 - Copy `e2e.properties.example` to **untracked** `dev-e2e/e2e.properties` (on every machine: it is not in git). `java dev-e2e/DevE2E.java config` only checks it. Specify `repository`, `eclipse`, `workspace`, `bridgePort` once. The workspace **must be disposable and dedicated**; the bridge port must not be default `8765`.
 - `DevE2E` prepares the test Eclipse: `all` (build, install, start), `deploy` (install the last build, start), `start` (start only, or check the running one). It checks the running Eclipse identity before reuse. `all`/`deploy` require the dedicated Eclipse instance to be **closed first**. Never point deployment at an IDE containing important work.
-- The failure fixtures are snapshots in the workspace. If the repository changes, close the dedicated Eclipse instance and run `java dev-e2e/SyncFailureFixtures.java` for the two failure fixtures, or rebuild a new disposable workspace. General automatic fixture synchronization remains to be implemented.
+- The failure fixtures are snapshots in the workspace. If the repository changes, close the dedicated Eclipse instance and rebuild a new disposable workspace (the earlier `SyncFailureFixtures` script no longer exists). General automatic fixture synchronization remains to be implemented.
 
 ## Commands (repository root)
 
@@ -27,7 +27,7 @@ mvn -pl testing verify -Pintegration-tests -Dit.test=SpringBootStartupTests
 mvn -pl testing verify -Pintegration-tests -Dit.test=AgentEclipseConnectionTests
 ```
 
-The integration tests are JUnit 5 classes in `testing/src/test/java/.../e2e`, one per product feature (base class `EclipseIntegrationTest`), each test method named after the behaviour it checks. `-Dit.test` picks a suite (`RegressionSuite` is the default, `ExtendedSuite`, `FullSuite`), a class or `Class#method`. `-Dfixture.post.approved=true` explicitly authorizes the local test fixture HTTP requests; without it the HTTP tests are reported as skipped. **Every test, option and the old names: [Integration tests](../docs/integration-tests.md).** Each class writes a JSON report to ignored `evaluation/reports/<group>.json`, with the evidence of every test, its duration and every bridge call; JUnit's own result files are in `testing/target/failsafe-reports/`.
+The integration tests are JUnit 5 classes in `testing/src/test/java/.../e2e`, one per product feature (base class `EclipseIntegrationTest`), each test method named after the behaviour it checks. `-Dit.test` picks a suite (`RegressionSuite` is the default, `ExtendedSuite`, `FullSuite`), a class or `Class#method`. `-Dfixture.post.approved=true` explicitly authorizes the local test fixture HTTP requests; without it the HTTP tests are reported as skipped. **Every test, option and the old names: [Integration tests](../docs/testing/integration-tests.md).** Each class writes a JSON report to ignored `evaluation/reports/<group>.json`, with the evidence of every test, its duration and every bridge call; JUnit's own result files are in `testing/target/failsafe-reports/`.
 
 | Suite | Classes | Tests |
 |---|---|---:|

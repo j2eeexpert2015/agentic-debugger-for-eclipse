@@ -10,7 +10,7 @@ import java.util.zip.*;
 
 /**
  * The test steps that are not Maven's own work: Maven runs them through the exec plugin in the test profiles
- * (mvn verify -Drun=..., docs/local-commands.md), and the GitHub workflow "Tests on Windows, Linux and macOS" uses the
+ * (mvn verify -Drun=..., docs/developer/local-commands.md), and the GitHub workflow "Tests on Windows, Linux and macOS" uses the
  * same steps on all three systems. One Java file, so there are no shell differences. Run from the repository root:
  *
  *   java dev-e2e/TestSteps.java close-test-eclipse           close the test Eclipse gracefully (only that one)
@@ -69,7 +69,7 @@ public class TestSteps {
         String env = System.getenv("ECLIPSE_HOME");
         if (env != null && !env.isBlank()) return Path.of(env);
         Path props = Path.of("dev-e2e/e2e.properties");
-        if (!Files.isRegularFile(props)) fail(props + " is missing (docs/local-commands.md: java dev-e2e/DevE2E.java config)");
+        if (!Files.isRegularFile(props)) fail(props + " is missing (docs/developer/local-commands.md: java dev-e2e/DevE2E.java config)");
         Properties p = new Properties();
         try (var in = Files.newInputStream(props)) { p.load(in); }
         String eclipse = p.getProperty("eclipse", "").strip();

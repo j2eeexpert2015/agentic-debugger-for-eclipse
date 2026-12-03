@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  *       still open.</li>
  * </ul>
  * This is cleanup path 2 of 4; the overview of all paths is in the plugin's DebugInvestigationPolicy
- * class comment and docs/decisions.md ADR-008. Plain Java; unit-tested by {@code InvestigationTrackerTest}.
+ * class comment and docs/developer/decisions.md ADR-008. Plain Java; unit-tested by {@code InvestigationTrackerTest}.
  *
  * @author Ayan Dutta
  */

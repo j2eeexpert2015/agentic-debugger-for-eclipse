@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  *   <li>"Check setup" on the preferences page: the same rows plus a real start of the MCP server ({@link #probeServer}),
  *       whose tool list must match the agent's, and Claude Code's own answer.</li>
  * </ul>
- * It checks the setup, not what a model will do in a chat: the per-version Copilot check in docs/release-checks.md
+ * It checks the setup, not what a model will do in a chat: the per-version Copilot check in docs/release/release-checks.md
  * stays. Pure Java over a {@link Snapshot}: unit tests SC-U1..U6 in {@code SetupCheckTest}.
  *
  * @author Ayan Dutta
@@ -79,7 +79,7 @@ public final class SetupCheck {
         }
     }
 
-    /** Copilot versions the isolation was checked with (docs/release-checks.md). */
+    /** Copilot versions the isolation was checked with (docs/release/release-checks.md). */
     static final List<String> TESTED_COPILOT = List.of("0.22.");
 
     private SetupCheck() { }
@@ -167,7 +167,7 @@ public final class SetupCheck {
         rows.add(tested
                 ? new Row("GitHub Copilot", Level.OK, "Copilot " + version + " (tested).", "")
                 : new Row("GitHub Copilot", Level.INFO, "Copilot " + version + " has not been verified with this plugin.",
-                        "Run the short Copilot check in docs/release-checks.md (Agent mode must not use our tools)."));
+                        "Run the short Copilot check in docs/release/release-checks.md (Agent mode must not use our tools)."));
         CopilotSettings.Approval approval = approval(s);
         if (Boolean.TRUE.equals(approval.approved())) {
             rows.add(new Row("GitHub Copilot", Level.OK, "Server approved in Copilot.", ""));

@@ -3,7 +3,7 @@
        mvn clean verify -Drun=eclipse-plugin-ui-tests-with-temporary-eclipse
      (root pom.xml, "What to test"): every other module skips its tests, so only these run. They start a fresh,
      temporary Eclipse (Tycho's UI test runtime) with the plugin, and click through it like a user.
-     docs/ui-tests.md says what they check. -->
+     docs/testing/ui-tests.md says what they check. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">

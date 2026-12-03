@@ -1,6 +1,6 @@
 # Test plan: what is tested, where, and when
 
-[Local commands](local-commands.md) · [CI](ci.md) · [Integration tests](integration-tests.md) · [UI tests](ui-tests.md) · [Release checks](release-checks.md) · [Status](../STATUS.md#status-and-tracking)
+[Local commands](../developer/local-commands.md) · [CI](../release/ci.md) · [Integration tests](integration-tests.md) · [UI tests](ui-tests.md) · [Release checks](../release/release-checks.md) · [Status](../../STATUS.md#status-and-tracking)
 
 Proposal of 28 Nov 2026 (Ayan 20:36): one page that says which tests exist, which are a must at which moment, and
 which run on GitHub versus only on Ayan's machine. Branch flow (agreed 20:32): short work branches, a pull request
@@ -8,7 +8,7 @@ into `main`, no development branch.
 
 ## 1. The six kinds of test
 
-How to run each, on any machine: `mvn verify -Drun=<name>` ([local-commands.md](local-commands.md) §3). The names say
+How to run each, on any machine: `mvn verify -Drun=<name>` ([local-commands.md](../developer/local-commands.md) §3). The names say
 what is tested, the kind of test and which Eclipse it needs (`-without-eclipse`, `-with-temporary-eclipse`,
 `-with-test-eclipse`); the GitHub jobs carry the same names.
 
@@ -43,7 +43,7 @@ change"), all three Claude trials together.
 1. Branch `ci/open-73-test-names-all-platforms` (28 Nov, `ci-cross-platform-3.zip`): the `-Drun` names, the workflow
    above, `dev-e2e/TestSteps.java`, macOS support in DevE2E and the UI tests, UI tests in "CI and release". Then the
    first Run workflow on all systems, and fixes system by system.
-2. The `main` ruleset (pull request required, "CI and release" green, squash merge), set by Ayan (`docs/ci.md`).
+2. The `main` ruleset (pull request required, "CI and release" green, squash merge), set by Ayan (`docs/release/ci.md`).
 3. Linux and macOS jobs required once green.
 4. Skip the long jobs for docs-only changes.
 5. More UI tests, so that the manual checks shrink.

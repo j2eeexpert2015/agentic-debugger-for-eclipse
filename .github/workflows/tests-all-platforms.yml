@@ -1,7 +1,7 @@
-# Tests on Windows, Linux and macOS (docs/ci.md). Only by hand since 30 Nov 2026 (Ayan): Actions -> "Tests on Windows,
+# Tests on Windows, Linux and macOS (docs/release/ci.md). Only by hand since 30 Nov 2026 (Ayan): Actions -> "Tests on Windows,
 # Linux and macOS" -> Run workflow, pick the branch and the systems; unit, UI, debugger and install tests, each job
 # alone (fail-fast off). Never required for merging; the required check is "Windows tests" (release-readiness.yml).
-# The same commands as on Ayan's machine: mvn verify -Drun=<name> (root pom.xml, docs/local-commands.md);
+# The same commands as on Ayan's machine: mvn verify -Drun=<name> (root pom.xml, docs/developer/local-commands.md);
 # dev-e2e/TestSteps.java for the CI-only steps (download Eclipse, settings, result tables, logs).
 name: Tests on Windows, Linux and macOS
 

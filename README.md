@@ -110,8 +110,8 @@ before each one), untick *Only the Agentic Debugger agent, without asking each t
 
 - **Debugger control:** start Java programs, JUnit tests and Spring Boot applications in debug mode; line,
   conditional and exception breakpoints; tracepoints; step into, over and out; pause, resume, restart; step filters.
-- **What the agent sees:** threads, stack, variables (nested objects too), program output, JUnit results, HTTP requests
-  to a Spring Boot application.
+- **What the agent sees:** threads, stack, variables (nested objects too), program output, JUnit results, and a Spring
+  Boot application stopped at a breakpoint while the agent sends it an HTTP request (for example with `curl`).
 - **Agent Activity:** a live view (or its own window) with what the agent is doing, where the program is paused and
   the values there, then the agent's conclusion.
 - **Session report:** every investigation as one HTML file, in the project's `debug-reports` folder (the agent tells
@@ -152,7 +152,7 @@ details for an issue.
 | Old behaviour after an update | Exit every Claude Code session, start Eclipse normally once, then start a new Claude Code session |
 | Copilot shows the server as *Denied* | Approve it again (step 2 above); Copilot asks again when the server's command changes, for example after an Eclipse update on Linux/macOS |
 | "Restart Eclipse to finish the Copilot setup" | Approving the server switches our tools on for Copilot's Agent mode; the restart switches them off again |
-| *Agentic Debugger* missing from Copilot's mode list | A Copilot issue: open **Configure Agents…** in that list once and close it ([details](docs/copilot-mode-list-bug.md)) |
+| *Agentic Debugger* missing from Copilot's mode list | A Copilot issue: open **Configure Agents…** in that list once and close it ([details](docs/user/copilot-mode-list-bug.md)) |
 | "Unknown investigationId … Refused" in the chat | The agent mistyped its investigation ID; nothing was changed and it normally retries |
 | A breakpoint never stops | The line has code, the right application is launched, a condition is valid there |
 | The agent names a cause without debugging | Ask it explicitly to debug in Eclipse; the session report shows what it actually did |
@@ -171,12 +171,14 @@ Found a bug or have an idea? Open an issue on
 **Copy report** text from Window → Preferences → Agentic Debugger; attach a session report only after checking it
 holds nothing private.
 
-## More
+## Documentation
 
-- [Status and tracking](STATUS.md): current plan, test status, every open and finished item
-- [Contributing](CONTRIBUTING.md): build, tests, development workflow, all documentation
-- [Changelog](CHANGELOG.md) · [Releases](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases) ·
-  [Installation details](docs/install-from-github-releases.md) · [Capabilities](docs/capabilities.md)
+| For | Documents |
+|---|---|
+| Using the plugin | [Features](docs/user/features.md) (everything it does, by area) · [Install from GitHub Releases](docs/user/install-from-github-releases.md) · [Copilot mode list bug](docs/user/copilot-mode-list-bug.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases) |
+| Contributing and developing | [Contributing and developer handbook](CONTRIBUTING.md) (set up, build, test, change) · [Feature-to-code map](docs/developer/feature-code-map.md) · [Handoff](docs/developer/handoff.md) · [Agent instructions](AGENTS.md) · [Status and tracking](STATUS.md) |
+| Design and decisions | [Designs](docs/design/README.md) · [Architecture decisions](docs/developer/decisions.md) · [Feature catalog and research](docs/developer/feature-roadmap.md) · [Copilot integration notes](docs/developer/copilot-integration-notes.md) |
+| Testing and releases | [Test plan](docs/testing/test-plan.md) · [Integration tests](docs/testing/integration-tests.md) · [UI tests](docs/testing/ui-tests.md) · [Debugger test evidence](docs/testing/capabilities.md) · [CI and releases](docs/release/ci.md) · [Release checks](docs/release/release-checks.md) |
 
 ## License and trademarks
 
