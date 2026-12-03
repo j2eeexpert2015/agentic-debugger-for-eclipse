@@ -1,7 +1,7 @@
 # Continuous integration and releases (GitHub Actions)
 
-[Status and tracking](../STATUS.md#status-and-tracking) · [Working agreement](working-agreement.md) · [Handoff](handoff.md) ·
-[Release checklist](release-verification-checklist.md) · [Install guide](install-from-github-releases.md)
+[Status and tracking](../../STATUS.md#status-and-tracking) · [Working agreement](../developer/working-agreement.md) · [Handoff](../developer/handoff.md) ·
+[Release checklist](release-verification-checklist.md) · [Install guide](../user/install-from-github-releases.md)
 
 Built on branch `ci/github-actions` (27-28 Nov, Windows first), merged into `main` on 28 Nov (README OPEN-54..56);
 simplified on 30 Nov 2026 (OPEN-83): Windows tests on every push, automatic release on every merge into `main`.
@@ -109,6 +109,6 @@ GitHub → **Actions** → the run:
 |---|---|---|
 | 1.3, 2.2 | Linux and macOS: all four kinds run by hand (`tests-all-platforms.yml`); not required (Ayan 30 Nov) | OPEN-54, OPEN-55 |
 | 1.4 | Copilot launcher on Linux/macOS once CP-U7 passes there | OPEN-54 |
-| — | Claude agent trials on GitHub (API key as a secret, Run workflow only; docs/test-plan.md §4) | not decided |
+| — | Claude agent trials on GitHub (API key as a secret, Run workflow only; docs/testing/test-plan.md §4) | not decided |
 | — | Signing the plugin (certificate as a GitHub secret) | OPEN-45 |
 | — | Eclipse Marketplace entry | later |

@@ -1,6 +1,6 @@
 # UI tests (SWTBot)
 
-[Contributing](../CONTRIBUTING.md) · [Status and tracking](../STATUS.md) · [Release checks](release-checks.md)
+[Contributing](../../CONTRIBUTING.md) · [Status and tracking](../../STATUS.md) · [Release checks](../release/release-checks.md)
 
 OPEN-72 (28 Nov 2026). The click-through of the release checks F12-F14, automated: a real Eclipse with the plugin
 starts in a fresh workspace and a test clicks through it like a user (SWTBot, Eclipse's UI test tool), reading the

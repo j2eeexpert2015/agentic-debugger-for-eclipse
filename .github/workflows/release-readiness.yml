@@ -1,4 +1,4 @@
-# Windows tests (30 Nov 2026, docs/ci.md "What runs when"): every push to a work branch (any branch but main) runs the
+# Windows tests (30 Nov 2026, docs/release/ci.md "What runs when"): every push to a work branch (any branch but main) runs the
 # full Windows round, the same as the owner's local round: build and unit tests, UI tests, debugger tests (FullSuite),
 # install tests, Eclipse 2026-09 compatibility. The last job, "All Windows tests passed", is the one required check of
 # the main ruleset: a pull request merges (auto-merge) only when it is green. A push that changes only docs or .md files
@@ -202,7 +202,7 @@ jobs:
               'Install Agentic Debugger for Eclipse IDE and restart.\n\n'
               '## Before publishing\n'
               '- Manual Claude Code / GitHub Copilot acceptance and owner approval '
-              '(docs/release-verification-checklist.md, part D). The plugin is not signed (OPEN-45).\n'
+              '(docs/release/release-verification-checklist.md, part D). The plugin is not signed (OPEN-45).\n'
           )
           (out/'RELEASE_CANDIDATE.md').write_text(note, encoding='utf-8')
           print(f'Candidate: {destination.name} ({destination.stat().st_size} bytes)')
@@ -224,7 +224,7 @@ jobs:
           retention-days: 30
 
   passed:
-    # The one required check of the main ruleset (docs/ci.md). Green when every stage passed, or when they were skipped
+    # The one required check of the main ruleset (docs/release/ci.md). Green when every stage passed, or when they were skipped
     # because only docs changed; red when any stage failed or was cancelled.
     name: 'All Windows tests passed'
     needs: [changes, unit, ui, integration, packaged, compatibility, candidate]

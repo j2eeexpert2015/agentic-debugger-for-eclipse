@@ -7,7 +7,7 @@ compiles them but never runs them, because they need the running test Eclipse.
 
 ## Running them
 
-**1. Start the test Eclipse** (setup of `dev-e2e/e2e.properties` once per machine: [Java runner](../dev-e2e/README.md)):
+**1. Start the test Eclipse** (setup of `dev-e2e/e2e.properties` once per machine: [Java runner](../../dev-e2e/README.md)):
 
 ```cmd
 :: Build, install the plugin into the test Eclipse and start it (close the test Eclipse first)

@@ -47,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * because the user asked to inspect them; path 4 still removes their markers, since after a restart
  * there is no session left to inspect. Path 4 was found on 23 Nov 2026: an interrupted Claude run
  * left an {@code IllegalArgumentException} exception breakpoint that paused every Spring Boot start
- * after the next restart. Design record: docs/decisions.md, ADR-008.
+ * after the next restart. Design record: docs/developer/decisions.md, ADR-008.
  *
  * <p>A breakpoint or launch the agent sends without an investigation ID would belong to nobody and
  * escape all four paths; the MCP server therefore attaches it to the session's only open

@@ -574,7 +574,7 @@ public class DebugMcpServer {
 
     /**
      * Cleanup path 2 of 4 (agent gone, Eclipse still running). The full overview is in the plugin's
-     * DebugInvestigationPolicy class comment and docs/decisions.md ADR-008.
+     * DebugInvestigationPolicy class comment and docs/developer/decisions.md ADR-008.
      * Finishes every investigation this session left open (NORMAL: Eclipse removes its own
      * breakpoints and ends its own JVM; CONTROLLED: kept, as finish would). Runs once; a second
      * caller waits for the first. If this process is killed hard, Eclipse's idle lease still

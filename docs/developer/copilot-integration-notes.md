@@ -62,7 +62,7 @@ CP-U7 builds a tiny echo jar, writes the launcher for the system the build runs 
 
 ## 4. The mode list after a start (OPEN-51)
 
-See [copilot-mode-list-bug.md](copilot-mode-list-bug.md): the list misses custom agents until it is clicked or
+See [copilot-mode-list-bug.md](../user/copilot-mode-list-bug.md): the list misses custom agents until it is clicked or
 Configure Agents is opened.
 
 ## 5. Checks in the test Eclipse, 27 Nov 2026 (Copilot 0.22 nightly, Auto model)
@@ -90,7 +90,7 @@ registrations, or Preferences → GitHub Copilot → Model Context Protocol → 
 `6dc0170`). At a start Copilot only compares the stored and the current server JSON (`detectChangesInMcpContribs`) and,
 when they differ or the server is new, marks it Denied and puts a red dot on the wrench button. So the dialog seen on
 27 Nov 01:37 (showing Approved) came from a click, not from a start. Whether our JSON changes between starts shows as
-that red dot: [release checks](release-checks.md) E. Our JSON is built only from the launcher path and the bridge
+that red dot: [release checks](../release/release-checks.md) E. Our JSON is built only from the launcher path and the bridge
 port (`CopilotRegistration.json`), both stable.
 
 ## 7. Tool annotations and server instructions (OPEN-58, OPEN-23 b)

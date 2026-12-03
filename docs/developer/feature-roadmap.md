@@ -3,10 +3,15 @@
 Every feature ID (CORE, JAVA, BOOT, SKILL, EVAL), what it gives the developer, its status and its evidence, plus the
 agent behaviour scenarios (EV) and the external research (RS) behind them. Feature IDs are stable and never reused.
 
-> **Tracking:** open work and its priority are tracked only in [Status and tracking](../STATUS.md#status-and-tracking)
+> **Tracking:** open work and its priority are tracked only in [Status and tracking](../../STATUS.md#status-and-tracking)
 > table (OPEN-xx IDs). This file holds feature definitions and evidence. Spring Boot scenarios (SB) are in
-> [capabilities](capabilities.md#spring-boot-and-junit-scenarios-sb-01-to-sb-10). Dated phase reports that used to be
+> [capabilities](../testing/capabilities.md#spring-boot-and-junit-scenarios-sb-01-to-sb-10). Dated phase reports that used to be
 > linked here were removed on 25 Nov 2026 (OPEN-38); they are in the git history.
+
+> **Scope:** this catalog covers the debugger and its evaluation (CORE, JAVA, BOOT, SKILL, EVAL), with the research behind
+> them. The full product, including install, Claude Code and Copilot setup, the setup check, Agent Activity and the
+> report, is listed by feature ID (A1 … I5) in [features](../user/features.md), which names the catalog ID where one
+> exists; the code of each feature is in the [feature-to-code map](feature-code-map.md).
 
 ## Status and evidence rules
 
@@ -48,7 +53,7 @@ The debugger implements these operations, but a general passing regression does 
 | CORE-05-05 | Pause | Installed JAVA-06 workflow verified | Selected running thread suspends; stack is readable |
 | CORE-05-06 | Ended/stale/invalid thread operations | Broader negative coverage pending | Fail safely with no action on another debug target |
 
-Step Into and Step Out now have a dedicated installed Java E2E assertion (caller `main()` to callee `sum()` and return); cross-context tests remain open. Cross-context Spring Boot and JUnit stepping checks remain open. The corresponding user-facing status matrix is in [capabilities.md](capabilities.md#fundamental-execution-control-acceptance-checklist-core-05).
+Step Into and Step Out now have a dedicated installed Java E2E assertion (caller `main()` to callee `sum()` and return); cross-context tests remain open. Cross-context Spring Boot and JUnit stepping checks remain open. The corresponding user-facing status matrix is in [capabilities.md](../testing/capabilities.md#fundamental-execution-control-acceptance-checklist-core-05).
 
 ## Phase 1 — Verified Java features
 
@@ -66,7 +71,7 @@ Step Into and Step Out now have a dedicated installed Java E2E assertion (caller
 
 ## Phase 2 — Essential Spring Boot and JUnit
 
-The installed fixture audit (in the git history) records direct checks for discovery, launch, readiness and JUnit, plus direct and explicit Claude evidence for the HTTP quote. Full scenario acceptance remains open. `BOOT-05` remains deferred to Phase 5 and its original ID is retained. Detailed real-world prompts, fixtures, direct assertions, negatives and evidence: [the SB scenarios](capabilities.md#spring-boot-and-junit-scenarios-sb-01-to-sb-10).
+The installed fixture audit (in the git history) records direct checks for discovery, launch, readiness and JUnit, plus direct and explicit Claude evidence for the HTTP quote. Full scenario acceptance remains open. `BOOT-05` remains deferred to Phase 5 and its original ID is retained. Detailed real-world prompts, fixtures, direct assertions, negatives and evidence: [the SB scenarios](../testing/capabilities.md#spring-boot-and-junit-scenarios-sb-01-to-sb-10).
 
 | ID / scenarios | Developer need / proposed capability | Reuse-first hypothesis (verify, not assume) | Required acceptance / priority |
 |---|---|---|---|

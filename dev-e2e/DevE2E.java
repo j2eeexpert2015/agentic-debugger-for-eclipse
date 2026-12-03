@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Java 21 source launcher for the test environment: checks this machine's settings, builds, installs the plugin into
  * the dedicated test Eclipse and starts it. The tests themselves are JUnit 5 classes in the testing module, run with
- * Maven (docs/integration-tests.md). Never terminates an Eclipse process.
+ * Maven (docs/testing/integration-tests.md). Never terminates an Eclipse process.
  */
 public class DevE2E {
     private final Path bundle, repo, eclipse, workspace;
@@ -523,7 +523,7 @@ public class DevE2E {
             System.out.println("                 and run the REPORT CHECK (no Claude, no Eclipse; needs 'mvn clean package' first)");
             System.out.println("The tests are JUnit classes, run with Maven once the test Eclipse runs, for example:");
             System.out.println("  mvn -pl testing verify -Pintegration-tests -Dfixture.post.approved=true");
-            System.out.println("  (all suites, classes and options: docs/integration-tests.md)");
+            System.out.println("  (all suites, classes and options: docs/testing/integration-tests.md)");
             System.out.println("Add --trace to any command to see the Java details of a failure.");
             return;
         }
@@ -543,13 +543,13 @@ public class DevE2E {
             throw new SetupProblem("'" + args[0] + "' was replaced on 25 Nov 2026: the integration tests are JUnit classes now."
                 + "\n  Start the test Eclipse (java dev-e2e/DevE2E.java start), then for example:"
                 + "\n    mvn -pl testing verify -Pintegration-tests -Dfixture.post.approved=true"
-                + "\n  Every suite, test class and option: docs/integration-tests.md");
+                + "\n  Every suite, test class and option: docs/testing/integration-tests.md");
         if (!Set.of("config","build","all","deploy","start").contains(args[0]))
             throw new SetupProblem("Unknown mode: " + args[0] + ". Modes: config, build, all, deploy, start, install-into, report-replay"
                 + " ('java dev-e2e/DevE2E.java help' explains them).");
         if (args.length > 1)
             throw new IllegalArgumentException("Unexpected option: " + args[1] + " (test options belong to the Maven command;"
-                + " see docs/integration-tests.md)");
+                + " see docs/testing/integration-tests.md)");
         Path root=Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
         DevE2E x=new DevE2E(root,args[0]);
         x.describe();

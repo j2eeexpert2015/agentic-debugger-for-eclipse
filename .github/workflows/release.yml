@@ -1,4 +1,4 @@
-# Release (30 Nov 2026, docs/ci.md "What runs when"): every merge into main is released, with no manual step.
+# Release (30 Nov 2026, docs/release/ci.md "What runs when"): every merge into main is released, with no manual step.
 # The pull request was already tested by "Windows tests" (its required check), so this run only builds main once more
 # with the unit tests, then:
 #   1. names the update-site zip with its Eclipse version (1.0.0.<qualifier>) and writes its SHA-256,

@@ -1,8 +1,8 @@
 # Supported Debugging Capabilities — Java, Spring Boot and JUnit
 
-[README](../README.md) · [Feature catalog](feature-roadmap.md) · [Spring Boot scenarios](#spring-boot-and-junit-scenarios-sb-01-to-sb-10) · [Test guide](../dev-e2e/README.md)
+[README](../../README.md) · [Feature catalog](../developer/feature-roadmap.md) · [Spring Boot scenarios](#spring-boot-and-junit-scenarios-sb-01-to-sb-10) · [Test guide](../../dev-e2e/README.md)
 
-Current status and test counts are in the README; this page says what is implemented and how it was verified.
+**What this page is:** the test evidence for the debugger part only (groups E and F of [features](../user/features.md)): what is implemented and how it was verified, per Java, Spring Boot and JUnit. All features, including setup, Agent Activity and the report: [features](../user/features.md); current test counts: [STATUS.md](../../STATUS.md). The review below is dated; later evidence is in the STATUS rows.
 
 **Reviewed: 22 November 2026.** The latest repository review used GitHub `main` at `77c43a08f72d7a4578718a92d8d0c8b9bce2377a`, together with the user's reported installed Windows run on candidate `1.5.0.20261122084229515`. These are **different evidence sources**; locally verified changes are not automatically proof of release or of code at the reviewed GitHub commit.
 
@@ -53,11 +53,11 @@ Current status and test counts are in the README; this page says what is impleme
 
 ## Feature inventory and evidence
 
-Keep these stable IDs aligned with the [feature roadmap](feature-roadmap.md), which tracks implementation, open decisions and future work.
+Keep these stable IDs aligned with the [feature roadmap](../developer/feature-roadmap.md), which tracks implementation, open decisions and future work.
 
 | ID | Implemented capability | Current evidence boundary / outstanding check |
 |---|---|---|
-| CORE-01 | Authenticated local Eclipse↔MCP bridge | Installed loopback connection verified; keep negative authentication/port collision coverage. [CORE-13](feature-roadmap.md#phase-0--core-eclipse-mcp) concurrency and deadlines **verified on installed Windows build, 23 Nov 2026** (3×23/23, bridge group 4/4) |
+| CORE-01 | Authenticated local Eclipse↔MCP bridge | Installed loopback connection verified; keep negative authentication/port collision coverage. [CORE-13](../developer/feature-roadmap.md#phase-0--core-eclipse-mcp) concurrency and deadlines **verified on installed Windows build, 23 Nov 2026** (3×23/23, bridge group 4/4) |
 | CORE-02 | Java application discovery | Main discovery and multiple Boot mains verified; ambiguous agent selection needs more trials |
 | CORE-03 | Start/reuse existing Java launch configuration | Installed owned and borrowed launches verified; custom-config negatives remain important |
 | CORE-04 | Add/list/remove source line breakpoints | Installed runtime marker hits and cleanup; never delete user markers |
@@ -68,7 +68,7 @@ Keep these stable IDs aligned with the [feature roadmap](feature-roadmap.md), wh
 | CORE-09 | Managed Claude Code MCP registration | Implemented; installed preservation of unrelated registrations still needs coverage |
 | CORE-10 | Source and installed binary integrity checks | Historical candidate checks passed; recheck source/artifact match for release |
 | CORE-11 | Windows build/deploy/doctor/test scripts | Local installed deployment, doctor and regression passed; keep isolated test workspace |
-| CORE-14 | Event-based stop waiting (`wait_for_stop`): reason, thread, location, frames and locals in one call; `TERMINATED`/`TIMEOUT` explicit | **Verified on installed Windows build, 23 Nov 2026** (`stops` group 5/5 stop scenarios, 23/23 regression). See [feature roadmap](feature-roadmap.md#phase-0--core-eclipse-mcp) |
+| CORE-14 | Event-based stop waiting (`wait_for_stop`): reason, thread, location, frames and locals in one call; `TERMINATED`/`TIMEOUT` explicit | **Verified on installed Windows build, 23 Nov 2026** (`stops` group 5/5 stop scenarios, 23/23 regression). See [feature roadmap](../developer/feature-roadmap.md#phase-0--core-eclipse-mcp) |
 | CORE-15 | Process output keeps beginning and end (first/last 4000 characters, total sizes) | **Verified on installed Windows build, 23 Nov 2026** (`stops:output`, now `stops-and-variables:program-output-read`); unit checks OUT-U1..U5 5/5 |
 | CORE-12 | Optional agent debugging skill | Skill source exists; live activation/comparative acceptance incomplete; core debugger independent |
 | JAVA-01 | Conditional breakpoints | Phase 1 direct and explicit Claude verified |
@@ -157,9 +157,9 @@ mvn -pl testing verify -Pintegration-tests -Dfixture.post.approved=true
 ```
 
 Results are written to `evaluation/reports/<group>.json` (groups and scenarios: [integration tests](integration-tests.md)). The direct tests do **not** run Claude and do not
-establish symptom-prompt quality; see the [test guide](../dev-e2e/README.md) for Claude trials. This file describes
+establish symptom-prompt quality; see the [test guide](../../dev-e2e/README.md) for Claude trials. This file describes
 **current user-visible capabilities**, not future feature promises; feature IDs and their evidence are in the
-[feature catalog](feature-roadmap.md).
+[feature catalog](../developer/feature-roadmap.md).
 
 ## Core regression invariant
 
