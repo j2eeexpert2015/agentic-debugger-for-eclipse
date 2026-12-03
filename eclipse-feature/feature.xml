@@ -3,7 +3,8 @@
       id="org.learningfromexperience.eclipse.agentdebug.feature"
       label="Agentic Debugger for Eclipse IDE"
       version="1.0.0.qualifier"
-      provider-name="LearningFromExperience">
+      provider-name="LearningFromExperience"
+      plugin="org.learningfromexperience.eclipse.agentdebug">
    <description>
       Agentic Debugger provides an MCP bridge for the Java debugger in Eclipse IDE.
    </description>

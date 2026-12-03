@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
@@ -180,6 +181,31 @@ public class AgentActivityUiTest {
                 if (!shell.isDisposed() && shell.getText().startsWith("Agent Activity")) state[0] = "minimized " + shell.getMinimized();
         });
         assertEquals("minimized false", state[0], "restored by the new investigation");
+    }
+
+    /**
+     * UI-06h (OPEN-104, Ayan 3 Dec 18:01): the Agent Activity window shows the plugin's own icon (16 and 32 px), not
+     * Eclipse's, so it can be told apart from Eclipse in the title bar and when minimized.
+     */
+    @Test
+    public void ui06hWindowHasOwnIcon() throws Exception {
+        assertEquals("wait=0 ended=1", play(Run.load("spring-one-pause").withId("ui06h-icon"), "spring-one-pause icon"),
+                "a run opens the window");
+        String[] state = new String[1];
+        UIThreadRunnable.syncExec(() -> {
+            for (Shell shell : Display.getDefault().getShells()) {
+                if (shell.isDisposed() || !shell.getText().startsWith("Agent Activity")) continue;
+                Image[] ours = shell.getImages();
+                Image[] eclipse = shell.getParent() instanceof Shell owner ? owner.getImages() : new Image[0];
+                boolean borrowed = false;
+                for (Image image : ours)
+                    for (Image other : eclipse) borrowed |= image == other;
+                StringBuilder sizes = new StringBuilder();
+                for (Image image : ours) sizes.append(sizes.length() == 0 ? "" : ",").append(image.getBounds().width);
+                state[0] = "sizes " + sizes + (borrowed ? " borrowed" : " own");
+            }
+        });
+        assertEquals("sizes 16,32 own", state[0], "the window's icon is the plugin's 16 and 32 px icon");
     }
 
     // ---------------------------------------------------------------------------------------------------------------
