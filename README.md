@@ -1,5 +1,15 @@
 # Agentic Debugger for Eclipse IDE
 
+[![Latest release](https://img.shields.io/github/v/release/j2eeexpert2015/agentic-debugger-for-eclipse?include_prereleases&label=release)](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Release build](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/actions/workflows/release.yml/badge.svg)](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/actions/workflows/release.yml)
+
+> [!IMPORTANT]
+> **Tested on Windows only (Windows 11, Eclipse 2025-12 and 2026-09, JDK 21 and 25). Linux and macOS are not tested
+> yet and may not work as described.**
+
+**Preview:** every release is a pre-release build (`v1.0.0-build.N`) until 1.0.0 is called stable; expect changes.
+
 Your AI agent debugs your code with Eclipse's **real debugger**, instead of guessing from the source.
 
 - **Debugs:** Java applications, JUnit 5 tests, Spring Boot applications (including real HTTP requests)
@@ -12,16 +22,33 @@ Your AI agent debugs your code with Eclipse's **real debugger**, instead of gues
 Wrong total, failing test, an endpoint returning 400? Describe the symptom; the agent finds the line and the values
 that cause it.
 
-## Install
+*An independent open-source project, not affiliated with or endorsed by Anthropic, GitHub, Microsoft or the Eclipse
+Foundation.*
 
-**Needs:** Eclipse 2025-12 or later (*IDE for Java Developers*, or *IDE for Enterprise Java and Web Developers*),
-JDK 21+, and Claude Code or GitHub Copilot for Eclipse 0.22+. Tested on Windows.
+## Requirements
+
+| | |
+|---|---|
+| Eclipse | 2025-12 or later: *Eclipse IDE for Java Developers* or *Eclipse IDE for Enterprise Java and Web Developers* |
+| Java | JDK 21 or later |
+| Agent | Claude Code, or GitHub Copilot for Eclipse 0.22 or later |
+| Operating system | Windows (tested). Linux and macOS: not tested yet |
+
+## How it works
+
+Your agent (Claude Code or Copilot) → the plugin's **MCP server** (started by the agent) → a **bridge on your own
+machine** (127.0.0.1 only, with a private token) → **Eclipse's Java debugger**.
+
+- Nothing leaves your machine: the plugin sends nothing over the network and has no AI model of its own.
+- Your agent decides what to do; the plugin carries it out with the Eclipse debugger and records every step.
+
+## Install
 
 ### Online (recommended)
 
 1. In Eclipse: **Help → Install New Software… → Add…**
 2. Location: `https://j2eeexpert2015.github.io/agentic-debugger-for-eclipse/` → **Add**.
-3. Tick **Agentic Debugger for Eclipse IDE** → **Next** → accept → **Finish**.
+3. Tick **Agentic Debugger for Eclipse IDE** → **Next** → accept the license (Apache-2.0) → **Finish**.
 4. Eclipse asks whether to trust the content. The plugin is not signed yet: tick it → **Trust Selected**.
 5. Restart Eclipse.
 
@@ -30,7 +57,8 @@ New versions: **Help → Check for Updates**.
 ### Offline (when your network blocks the site above)
 
 1. On the [Releases page](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases), open the newest
-   release and, under **Assets**, download `agentic-debugger-update-site-<version>.zip`. Not *Source code (zip)*.
+   release (`v1.0.0-build.N`, the highest N) and, under **Assets**, download `agentic-debugger-update-site-<version>.zip`.
+   Not *Source code (zip)*.
 2. In Eclipse: **Help → Install New Software… → Add… → Archive…** → select the zip (do not extract it) → **Add**.
 3. Continue with steps 3-5 above.
 
@@ -40,10 +68,6 @@ To check the download: `certutil -hashfile <zip> SHA256` must print the value li
 
 After installing, open **Window → Preferences → Agentic Debugger**: the setup check lists anything to fix. Then set
 up your agent below.
-
-![Agent Activity: what the agent is doing, live](docs/images/agent-activity.png)
-
-![Debugging session report](docs/images/report.png)
 
 ## Use with Claude Code
 
@@ -93,9 +117,18 @@ before each one), untick *Only the Agentic Debugger agent, without asking each t
 - **Session report:** every investigation as one HTML file, in the project's `debug-reports` folder (the agent tells
   you the path). Add `debug-reports/` to `.gitignore` if you do not want to commit reports. Switch reports off with
   `AGENTDEBUG_REPORT=off`, or send them to one folder with `AGENTDEBUG_REPORT_DIR`.
-- **Safety:** your own breakpoints and launches are never changed; code the agent runs in the program (expressions,
-  tracepoints) can be set to need your approval (Preferences → Agentic Debugger → *Ask before running expressions and
-  tracepoints*).
+
+## Privacy and safety
+
+- **Reports and Agent Activity stay on your machine.** They contain values from your program (variables, output, HTTP
+  bodies). Values whose names look secret (password, token, secret, API key, authorization and similar) are shown as
+  `******`, but other values are not: check a report before you share it.
+- **Your breakpoints and launches are never changed.** The agent changes only what it created, and removes it when the
+  investigation ends.
+- **Code the agent runs in your program** (expressions, tracepoints) can be set to need your approval: Window →
+  Preferences → Agentic Debugger → *Ask before running expressions and tracepoints*.
+- **The bridge** listens on 127.0.0.1 only and accepts only callers with the private token kept in
+  `~/.eclipse-agentdebug`.
 
 ## Updating
 
@@ -107,7 +140,7 @@ server). A skill file you edited yourself is kept, and the new version is put ne
 ## Troubleshooting
 
 Start with **Window → Preferences → Agentic Debugger**: the setup check runs when the page opens and lists anything to
-fix. A problem also shows as "⚠ Agentic Debugger: … to fix" in Eclipse's status bar. **Copy report** gives the full
+fix. A problem also shows as "Agentic Debugger: … to review" in Eclipse's status bar. **Copy report** gives the full
 details for an issue.
 
 | Problem | What to do |
@@ -116,7 +149,7 @@ details for an issue.
 | "No items found" when installing from the zip | You picked GitHub's *Source code (zip)*; download `agentic-debugger-update-site-<version>.zip` |
 | Plugin missing after installing | Help → About Eclipse IDE → Installation Details → Installed Software; restart Eclipse |
 | Claude cannot reach Eclipse | Keep Eclipse running with the project imported; `/mcp` must list `eclipse-debugger`; close other Eclipse instances that use the same port |
-| Old behaviour after an update | Start Eclipse normally once, then start a new Claude Code session |
+| Old behaviour after an update | Exit every Claude Code session, start Eclipse normally once, then start a new Claude Code session |
 | Copilot shows the server as *Denied* | Approve it again (step 2 above); Copilot asks again when the server's command changes, for example after an Eclipse update on Linux/macOS |
 | "Restart Eclipse to finish the Copilot setup" | Approving the server switches our tools on for Copilot's Agent mode; the restart switches them off again |
 | *Agentic Debugger* missing from Copilot's mode list | A Copilot issue: open **Configure Agents…** in that list once and close it ([details](docs/copilot-mode-list-bug.md)) |
@@ -126,8 +159,17 @@ details for an issue.
 
 ## Uninstall
 
-Help → About Eclipse IDE → Installation Details → Installed Software → Uninstall. Remove the Claude Code registration
-first on Window → Preferences → Agentic Debugger → Claude Code → **Remove** (it never touches other entries).
+1. Window → Preferences → Agentic Debugger → Claude Code → **Remove** (removes only the plugin's own Claude Code
+   entry, never other entries).
+2. Help → About Eclipse IDE → Installation Details → Installed Software → select **Agentic Debugger for Eclipse IDE**
+   → **Uninstall**, then restart Eclipse.
+
+## Feedback and issues
+
+Found a bug or have an idea? Open an issue on
+[GitHub Issues](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/issues). For a setup problem, paste the
+**Copy report** text from Window → Preferences → Agentic Debugger; attach a session report only after checking it
+holds nothing private.
 
 ## More
 
@@ -135,3 +177,10 @@ first on Window → Preferences → Agentic Debugger → Claude Code → **Remov
 - [Contributing](CONTRIBUTING.md): build, tests, development workflow, all documentation
 - [Changelog](CHANGELOG.md) · [Releases](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases) ·
   [Installation details](docs/install-from-github-releases.md) · [Capabilities](docs/capabilities.md)
+
+## License and trademarks
+
+Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Ayan Dutta; see [NOTICE](NOTICE).
+
+Claude and Claude Code are trademarks of Anthropic. GitHub and GitHub Copilot are trademarks of GitHub, Inc. Eclipse
+is a trademark of the Eclipse Foundation. This project is not affiliated with or endorsed by any of them.

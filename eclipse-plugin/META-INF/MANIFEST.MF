@@ -5,6 +5,7 @@ Bundle-SymbolicName: org.learningfromexperience.eclipse.agentdebug;singleton:=tr
 Bundle-Version: 1.0.0.qualifier
 Bundle-Activator: org.learningfromexperience.eclipse.agentdebug.Activator
 Bundle-Vendor: Ayan Dutta
+Bundle-License: Apache-2.0;link="https://www.apache.org/licenses/LICENSE-2.0"
 Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.ui;bundle-version="3.207.400",
  org.eclipse.debug.core;bundle-version="3.23.200",
