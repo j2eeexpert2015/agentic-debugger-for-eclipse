@@ -1,4 +1,6 @@
-# Agentic Debugger for Eclipse IDE
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img src="docs/images/logo-light.svg" alt="" width="56" height="56" align="absmiddle"></picture> Agentic Debugger for Eclipse IDE
+
+**AI-driven debugging. Real runtime evidence.**
 
 [![Latest release](https://img.shields.io/github/v/release/j2eeexpert2015/agentic-debugger-for-eclipse?include_prereleases&label=release)](https://github.com/j2eeexpert2015/agentic-debugger-for-eclipse/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)

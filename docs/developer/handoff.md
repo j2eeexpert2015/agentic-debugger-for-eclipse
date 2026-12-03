@@ -32,17 +32,18 @@ Desktop; the assistant never pushes. Details: [working agreement](working-agreem
 
 ## 3. State of `main`
 
-`main` = `f805508` (3 Dec): README and Apache License 2.0 (OPEN-101), on top of the minimize button (OPEN-99). Merged
+`main` = `3d249db` (3 Dec): documentation by reader (OPEN-102), after README and Apache License 2.0 (OPEN-101). Merged
 in the last days, all checked by Ayan (details in the STATUS rows): reliability and setup (OPEN-91, 93, 94: server jar
 update never silent; 95: build stamp), the agent's name in brackets (OPEN-96), Agent Activity and report open in Tabs
 on Timeline (OPEN-97), small fixes (OPEN-98), minimize button on the Agent Activity window (OPEN-99).
 
 ## 4. In flight
 
-**Documentation rework (`work/docs-features-handbook`, OPEN-102, delivered 3 Dec):** docs moved into
-`docs/user`, `docs/developer`, `docs/design`, `docs/testing`, `docs/release`; new [features](../user/features.md) and
-[feature-to-code map](feature-code-map.md); CONTRIBUTING rewritten as the developer handbook; this handoff cut to the
-current state; four obsolete documents and `claude-runs-debug.zip` deleted. Waiting for Ayan's full round.
+**Branding (`work/branding`, OPEN-103, delivered 3 Dec):** the Runtime Trace logo and the tagline "AI-driven
+debugging. Real runtime evidence." in the README header; logo files and the social card in `docs/images/`; the plan
+of where each piece goes, from GitHub to Eclipse, in [branding.md](../design/branding.md). Docs only. After the
+merge Ayan uploads the social card and fills in the repository About (branding.md rows 2 and 3). Next code step:
+the update-site page and the icons inside Eclipse (rows 6 and 7), on their own branch with a build and tests.
 
 ## 5. Next and open decisions
 
@@ -64,9 +65,9 @@ current state; four obsolete documents and `claude-runs-debug.zip` deleted. Wait
 
 ## 6. Last delivery
 
-`docs-features-handbook-1.zip` (3 Dec, branch `work/docs-features-handbook` from `main` f805508; OPEN-102): the
-documentation rework of section 4. Code changes are doc paths only (a setup-check message, DevE2E and TestSteps
-messages, comments), so the full round and an install are needed.
+`branding-1.zip` (3 Dec, branch `work/branding` from `main` 3d249db; OPEN-103): logo, tagline, social card, branding
+note with the placement plan and the approved mockup. Docs and images only: unpack and check the README on GitHub;
+no build needed.
 
 ## 7. Noticed, not started
 
