@@ -7,6 +7,8 @@ called stable. Detailed history: [Status and tracking](STATUS.md) (Done table).
 
 ## Unreleased (next build)
 
+- Logo and tagline ("AI-driven debugging. Real runtime evidence.") at the top of the README; logo files and the
+  social-preview card in `docs/images/`; [branding note](docs/design/branding.md).
 - Documentation in folders by reader (`docs/user`, `docs/developer`, `docs/design`, `docs/testing`, `docs/release`);
   new [features](docs/user/features.md) list and [feature-to-code map](docs/developer/feature-code-map.md);
   CONTRIBUTING.md is now the developer handbook. The setup check's hint now points to `docs/release/release-checks.md`.

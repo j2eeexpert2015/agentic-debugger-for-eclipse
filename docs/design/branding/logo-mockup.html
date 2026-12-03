@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic Debugger: logo v2, Runtime Trace</title>
+<style>
+  /* Colours by background. Every logo part takes its colour from these, so one drawing works on light and dark. */
+  .lt { --blue:#2563eb; --purple:#7c3aed; --red:#e11d48; --guide:#cbd5e1; --tile:#ffffff; --line:#d5dfea; }
+  .dk { --blue:#60a5fa; --purple:#a78bfa; --red:#fb7185; --guide:#475569; --tile:#152238; --line:#2d3b50; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#eef3f8; color:#1f2328; }
+  main { max-width:1180px; margin:auto; padding:30px 28px 50px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:0 0 4px; }
+  .note { color:#52647b; max-width:1000px; margin:4px 0; }
+  section { background:#fff; border:1px solid #d5dfea; border-radius:14px; padding:22px 24px; margin-top:22px; }
+  .row { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; margin-top:14px; }
+  .label { font-size:12px; font-weight:600; color:#52647b; text-transform:uppercase; letter-spacing:.04em; margin:0 0 6px; }
+  .panel { border:1px solid #d0d7de; border-radius:10px; overflow:hidden; }
+  .big { width:260px; height:220px; display:grid; place-items:center; }
+  .big.lt { background:#f1f5f9; } .big.dk { background:#0b1120; border-color:#334155; }
+  .chg { font-size:13px; color:#52647b; margin:10px 0 0; padding-left:18px; }
+  .chg li { margin:2px 0; }
+  /* README */
+  .readme { width:440px; padding:22px 24px; }
+  .readme.lt { background:#fff; color:#1f2328; }
+  .readme.dk { background:#0d1117; color:#e6edf3; border-color:#30363d; }
+  .hdr { display:flex; align-items:center; gap:14px; }
+  .tag2 { font-size:14px; margin-top:3px; color:#2563eb; font-weight:500; } .readme.dk .tag2 { color:#60a5fa; }
+  .hdr h3 { margin:0; font-size:24px; font-weight:600; line-height:1.2; }
+  .badges { margin:12px 0 10px; display:flex; gap:6px; flex-wrap:wrap; }
+  .badges span { white-space:nowrap; font-size:11px; padding:2px 7px; border-radius:3px; background:#555; color:#fff; }
+  .badges span b { font-weight:400; background:#e05d44; margin:-2px -7px -2px 6px; padding:2px 7px; border-radius:0 3px 3px 0; }
+  .badges span.l b { background:#007ec6; } .badges span.c b { background:#3fb950; }
+  .box { border-left:4px solid #8250df; padding:6px 12px; font-size:13px; background:rgba(130,80,223,.08); border-radius:0 6px 6px 0; }
+  .readme.dk .box { background:rgba(163,113,247,.12); border-color:#a371f7; }
+  /* social card */
+  .card { width:640px; height:320px; position:relative; color:#f1f5f9; background:linear-gradient(135deg,#0b1120 0%,#0F2540 55%,#16365c 100%); }
+  .card .inner { position:absolute; inset:0; display:flex; align-items:center; gap:34px; padding:0 46px; }
+  .card .t1 { font-size:34px; font-weight:750; letter-spacing:-.5px; line-height:1.1; }
+  .card .t1 span { display:block; font-size:21px; font-weight:500; color:#a5b4c8; letter-spacing:0; margin-top:4px; }
+  .card .t2tag { font-size:18px; white-space:nowrap; font-weight:600; color:#60a5fa; margin-top:14px; }
+  .card .t2 { font-size:15px; color:#c9d6e8; margin-top:6px; }
+  .card .t3 { font-size:12px; color:#7d93b2; margin-top:18px; line-height:1.7; font-weight:600; letter-spacing:.04em; }
+  .card .url { position:absolute; left:46px; bottom:18px; font-size:12px; color:#7d93b2; }
+  /* icons */
+  .iconbg { padding:14px 18px; display:flex; align-items:flex-end; gap:18px; }
+  .iconbg.lt { background:#fff; } .iconbg.dk { background:#1e1e1e; }
+  figure { margin:0; text-align:center; font-size:11px; color:#8b949e; }
+  figure svg { display:block; margin:0 auto 4px; }
+  /* Eclipse */
+  .ide { width:350px; font:12px "Segoe UI",sans-serif; }
+  .ide.lt { background:#f0f0f0; color:#222; }
+  .ide.dk { background:#2b2b2b; color:#ddd; border-color:#444; }
+  .ide .bar { display:flex; align-items:center; gap:10px; padding:5px 8px; border-bottom:1px solid rgba(128,128,128,.35); }
+  .ide .bar .g { width:16px; text-align:center; opacity:.75; }
+  .ide .bar .sep { height:16px; border-left:1px solid rgba(128,128,128,.45); }
+  .ide .tabs { display:flex; border-bottom:1px solid rgba(128,128,128,.35); }
+  .ide .tab { display:flex; align-items:center; gap:5px; padding:5px 10px; }
+  .ide .tab.on { background:rgba(255,255,255,.55); border-bottom:2px solid #3b82f6; }
+  .ide.dk .tab.on { background:rgba(255,255,255,.06); }
+  .ide .body { height:44px; }
+  .ide .status { display:flex; align-items:center; gap:6px; padding:4px 8px; border-top:1px solid rgba(128,128,128,.35); }
+  .dot { width:8px; height:8px; border-radius:50%; background:#f59e0b; display:inline-block; }
+  .ide .about { display:flex; align-items:center; gap:8px; padding:8px; border-top:1px solid rgba(128,128,128,.35); }
+  /* family */
+  .fam { display:flex; align-items:center; gap:14px; padding:14px 18px; width:350px; }
+  .fam.lt { background:#f1f5f9; } .fam.dk { background:#0b1120; color:#f1f5f9; border-color:#334155; }
+  .fam .ft { display:block; font-size:12.5px; color:#2563eb; margin-top:2px; }
+  .fam b { display:block; font-size:19px; letter-spacing:-.3px; } .fam span { color:#6b7c93; font-size:14px; }
+  table.cmp { border-collapse:collapse; font-size:13px; margin-top:12px; }
+  table.cmp td, table.cmp th { border:1px solid #d5dfea; padding:6px 10px; text-align:left; vertical-align:top; }
+  table.cmp th { background:#f6f8fa; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Brand mark, refined Runtime Trace: 3 steps, thick connectors, red breakpoint step with a ring, faint guides. -->
+    <symbol id="mark" viewBox="0 0 96 96">
+      <rect x="2" y="2" width="92" height="92" rx="21" fill="var(--tile)" stroke="var(--line)" stroke-width="2"/>
+      <path d="M28 16V80M50 16V80M72 16V80" stroke="var(--guide)" stroke-width="1.6" stroke-dasharray="3 5"/>
+      <path d="M28 27V48H50V68H66" fill="none" stroke="var(--blue)" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="20" y="19" width="16" height="16" rx="4.5" fill="var(--blue)"/>
+      <rect x="42" y="40" width="16" height="16" rx="4.5" fill="var(--purple)"/>
+      <circle cx="72" cy="68" r="15" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-opacity=".45"/>
+      <rect x="63" y="59" width="18" height="18" rx="5" fill="var(--red)"/>
+    </symbol>
+    <!-- 32 px icon: same picture, no tile, no guides, heavier lines. -->
+    <symbol id="i32" viewBox="0 0 32 32">
+      <path d="M7 8V16H16V24H22" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="3" y="3.5" width="8" height="8" rx="2.2" fill="var(--blue)"/>
+      <rect x="12" y="12" width="8" height="8" rx="2.2" fill="var(--purple)"/>
+      <circle cx="25" cy="24" r="6.6" fill="none" stroke="var(--red)" stroke-width="1.3" stroke-opacity=".5"/>
+      <rect x="20.5" y="19.5" width="9" height="9" rx="2.4" fill="var(--red)"/>
+    </symbol>
+    <!-- 16 px icon: two steps down to the red step; drawn on the pixel grid. -->
+    <symbol id="i16" viewBox="0 0 16 16">
+      <path d="M3 4V8.5H8V12.5H10.5" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="1" y="1" width="4" height="4" rx="1" fill="var(--blue)"/>
+      <rect x="6" y="6.5" width="4" height="4" rx="1" fill="var(--purple)"/>
+      <rect x="10" y="10" width="5" height="5" rx="1.3" fill="var(--red)"/>
+    </symbol>
+    <!-- Fallback for the small sizes: breakpoint dot with a continue chevron (v1 concept A, without the spark). -->
+    <symbol id="fb" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="7" fill="var(--red)"/>
+      <path d="M6.3 4.8L9.5 8L6.3 11.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <h1>Logo v2: Runtime Trace, refined, with small icons</h1>
+  <p class="note">The brand mark tells the product's story: the program's path, step by step, down to the line where it stops (red, with
+  a ring). It matches what Agent Activity draws (Timeline, Runtime sequence) and names no AI provider, so the same mark works for
+  "for Eclipse", "for IntelliJ IDEA" and "for VS Code". Small sizes get their own simpler drawing, because the full mark falls apart
+  below 32 px. Original drawings; no Eclipse, Claude or Copilot marks.</p>
+
+  <section>
+    <h2>1. Brand mark</h2>
+    <div class="row">
+      <div><p class="label">Light</p><div class="panel big lt"><svg width="160" height="160" class="lt"><use href="#mark"/></svg></div></div>
+      <div><p class="label">Dark</p><div class="panel big dk"><svg width="160" height="160" class="dk"><use href="#mark"/></svg></div></div>
+      <div style="max-width:560px">
+        <p class="label">Changed from the uploaded concept B</p>
+        <ul class="chg">
+          <li>3 steps instead of 4: blue (start), purple (the agent's step), red (the stop). The path ends at the red step instead of turning back.</li>
+          <li>Connectors 5.5 instead of 4, steps 16–18 instead of 14: reads at 64 px and on the social card.</li>
+          <li>Red step a little bigger than the others, ring kept: the eye lands on the stop.</li>
+          <li>Guides fainter and on a dashed 3/5 rhythm: background only.</li>
+          <li>Same colours as Agent Activity's light and dark look.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. README header</h2>
+    <div class="row">
+      <div><p class="label">GitHub light</p>
+        <div class="panel readme lt">
+          <div class="hdr"><svg width="58" height="58" class="lt"><use href="#mark"/></svg><div><h3>Agentic Debugger for Eclipse IDE</h3><div class="tag2">AI-driven debugging. Real runtime evidence.</div></div></div>
+          <div class="badges"><span>release<b>v1.0.0-build.14</b></span><span class="l">license<b>Apache-2.0</b></span><span class="c">Release<b>passing</b></span></div>
+          <div class="box"><b>Tested on Windows only</b> (Windows 11, Eclipse 2025-12 and 2026-09, JDK 21 and 25)…</div>
+        </div></div>
+      <div><p class="label">GitHub dark</p>
+        <div class="panel readme dk">
+          <div class="hdr"><svg width="58" height="58" class="dk"><use href="#mark"/></svg><div><h3>Agentic Debugger for Eclipse IDE</h3><div class="tag2">AI-driven debugging. Real runtime evidence.</div></div></div>
+          <div class="badges"><span>release<b>v1.0.0-build.14</b></span><span class="l">license<b>Apache-2.0</b></span><span class="c">Release<b>passing</b></span></div>
+          <div class="box"><b>Tested on Windows only</b> (Windows 11, Eclipse 2025-12 and 2026-09, JDK 21 and 25)…</div>
+        </div></div>
+    </div>
+    <p class="note" style="margin-top:10px">GitHub shows the README in the viewer's theme; the README would use two files (light and dark) with
+    GitHub's <code>&lt;picture&gt;</code> tag, so the mark always matches.</p>
+  </section>
+
+  <section>
+    <h2>3. Social preview card (1280×640, shown at half size)</h2>
+    <div class="row">
+      <div class="panel card">
+        <div class="inner">
+          <svg width="160" height="160" class="dk" style="flex:none"><use href="#mark"/></svg>
+          <div>
+            <div class="t1">Agentic Debugger<span>for Eclipse IDE</span></div>
+            <div class="t2tag">AI-driven debugging. Real runtime evidence.</div>
+            <div class="t3">JAVA · SPRING BOOT · JUNIT<br>CLAUDE CODE · GITHUB COPILOT · MCP</div>
+          </div>
+        </div>
+        <div class="url">github.com/j2eeexpert2015/agentic-debugger-for-eclipse</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Small sizes, actual pixels</h2>
+    <div class="row">
+      <div><p class="label">Trace icons (16 and 32 drawn separately; 64 is the brand mark)</p>
+        <div class="panel" style="display:flex">
+          <div class="iconbg lt">
+            <figure><svg width="16" height="16" class="lt"><use href="#i16"/></svg>16</figure>
+            <figure><svg width="32" height="32" class="lt"><use href="#i32"/></svg>32</figure>
+            <figure><svg width="64" height="64" class="lt"><use href="#mark"/></svg>64</figure>
+          </div>
+          <div class="iconbg dk">
+            <figure><svg width="16" height="16" class="dk"><use href="#i16"/></svg>16</figure>
+            <figure><svg width="32" height="32" class="dk"><use href="#i32"/></svg>32</figure>
+            <figure><svg width="64" height="64" class="dk"><use href="#mark"/></svg>64</figure>
+          </div>
+        </div></div>
+      <div><p class="label">Fallback if the 16 px trace does not read</p>
+        <div class="panel" style="display:flex">
+          <div class="iconbg lt"><figure><svg width="16" height="16" class="lt"><use href="#fb"/></svg>16</figure><figure><svg width="32" height="32" class="lt"><use href="#fb"/></svg>32</figure></div>
+          <div class="iconbg dk"><figure><svg width="16" height="16" class="dk"><use href="#fb"/></svg>16</figure><figure><svg width="32" height="32" class="dk"><use href="#fb"/></svg>32</figure></div>
+        </div></div>
+    </div>
+    <div class="row">
+      <div><p class="label">8× zoom of the 16 px icon, to judge the pixels</p>
+        <div class="panel" style="display:flex">
+          <div class="iconbg lt"><figure><svg width="128" height="128" class="lt" style="image-rendering:pixelated"><use href="#i16"/></svg>trace</figure><figure><svg width="128" height="128" class="lt"><use href="#fb"/></svg>fallback</figure></div>
+        </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Inside Eclipse</h2>
+    <div class="row">
+      <div><p class="label">Light</p>
+        <div class="panel ide lt">
+          <div class="bar"><span class="g">▶</span><span class="g">Ⅱ</span><span class="g">■</span><span class="sep"></span><svg width="16" height="16" class="lt"><use href="#i16"/></svg><span>toolbar size</span></div>
+          <div class="tabs"><div class="tab">Console</div><div class="tab on"><svg width="16" height="16" class="lt"><use href="#i16"/></svg>Agent Activity</div></div>
+          <div class="body"></div>
+          <div class="status"><span class="dot"></span>Agent (Claude): thinking · 8 s</div>
+          <div class="about"><svg width="32" height="32" class="lt"><use href="#i32"/></svg>Help → About: Agentic Debugger for Eclipse IDE</div>
+        </div></div>
+      <div><p class="label">Dark</p>
+        <div class="panel ide dk">
+          <div class="bar"><span class="g">▶</span><span class="g">Ⅱ</span><span class="g">■</span><span class="sep"></span><svg width="16" height="16" class="dk"><use href="#i16"/></svg><span>toolbar size</span></div>
+          <div class="tabs"><div class="tab">Console</div><div class="tab on"><svg width="16" height="16" class="dk"><use href="#i16"/></svg>Agent Activity</div></div>
+          <div class="body"></div>
+          <div class="status"><span class="dot"></span>Agent (Claude): thinking · 8 s</div>
+          <div class="about"><svg width="32" height="32" class="dk"><use href="#i32"/></svg>Help → About: Agentic Debugger for Eclipse IDE</div>
+        </div></div>
+      <div><p class="label">Same in the fallback</p>
+        <div class="panel ide dk">
+          <div class="tabs"><div class="tab">Console</div><div class="tab on"><svg width="16" height="16" class="dk"><use href="#fb"/></svg>Agent Activity</div></div>
+          <div class="body" style="height:20px"></div>
+          <div class="about"><svg width="32" height="32" class="dk"><use href="#fb"/></svg>Help → About</div>
+        </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. One mark for the whole family</h2>
+    <p class="note">Only the subtitle changes; the mark and the colours stay. Names as planned: the IntelliJ IDEA plugin and the VS Code
+    extension ("Agentic Debugger for Java") could share it, or keep their own; your choice later.</p>
+    <div class="row">
+      <div class="panel fam lt"><svg width="52" height="52" class="lt"><use href="#mark"/></svg><div><b>Agentic Debugger</b><span>for Eclipse IDE</span><span class="ft">AI-driven debugging. Real runtime evidence.</span></div></div>
+      <div class="panel fam lt"><svg width="52" height="52" class="lt"><use href="#mark"/></svg><div><b>Agentic Debugger</b><span>for IntelliJ IDEA</span></div></div>
+      <div class="panel fam dk"><svg width="52" height="52" class="dk"><use href="#mark"/></svg><div><b>Agentic Debugger</b><span>for Java (VS Code)</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What you get after choosing</h2>
+    <table class="cmp">
+      <tr><th>File</th><th>Use</th><th>Kind of change</th></tr>
+      <tr><td><code>docs/images/logo-light.svg</code>, <code>logo-dark.svg</code></td><td>README header (GitHub's light and dark)</td><td>Docs only</td></tr>
+      <tr><td><code>docs/images/social-preview.png</code> (1280×640)</td><td>You upload it: Settings → General → Social preview</td><td>By hand</td></tr>
+      <tr><td><code>docs/images/logo-square.png</code> (500×500)</td><td>Organization avatar, later the Marketplace</td><td>By hand</td></tr>
+      <tr><td><code>eclipse-plugin/icons/agentic-debugger-16.png</code>, <code>-32.png</code> (+ <code>@2x</code>)</td><td>Agent Activity tab and window, Help → About</td><td>Code change, separate zip with a build and tests</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>
