@@ -248,4 +248,18 @@ class ActivityAppTest {
         assertTrue(page.contains("#ag .p1sum{flex:1;min-width:0;width:0;"), "the folded line cuts with ...");
         assertFalse(page.contains("hdr=[l.indexOf('Type'),l.indexOf('Value')];i++;continue;"), "only a separator line is skipped");
     }
+
+    @Test
+    @DisplayName("AA-U14 Tabs on the Timeline tab follows the Timeline as it grows, at any width, only with Follow (OPEN-100)")
+    void aaU14() {
+        String page = ActivityApp.shell(false).replace("\r\n", "\n");
+        assertTrue(page.contains("var k=(M&&M.steps?M.steps.length:0)+'|'+c.key;if(k===tlKey)return;tlKey=k;"),
+                "only when the Timeline grows: a scroll up by the user stays until the next step");
+        assertTrue(page.contains("var why=!M||!M.live?'not live':!follow?'Follow off':RPL.on?'replay':!avOn?'One page':avTab!=='tl'?'tab '+avTab:'';"),
+                "live, Follow ticked, not replaying, Tabs, Timeline tab");
+        assertTrue(page.contains("var b=document.getElementById('p2b'),last=b&&b.lastElementChild,"), "to the end of the Timeline");
+        assertTrue(page.contains("  lastKey=c.key;\n  tlFollow(c);\n"), "after every draw");
+        assertTrue(page.contains("if(newId){avOn=true;avTab='tl';avOpen();tlKey='';"), "a new investigation follows from its start");
+        assertTrue(page.contains("if(tlLog.length>12)tlLog.shift();"), "the last decisions are kept for the UI test");
+    }
 }
