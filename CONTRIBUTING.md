@@ -83,7 +83,7 @@ kind: [test plan](docs/testing/test-plan.md), [integration tests](docs/testing/i
 Before a `-with-test-eclipse` run: **Run → Remove All Breakpoints** in the test Eclipse, and exit every Claude Code
 session (Claude Code keeps the MCP server jar open, so a new one cannot replace it).
 
-Expected counts (3 Dec 2026): unit tests report 101, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 14;
+Expected counts (5 Dec 2026): unit tests report 108, mcp-server 43, testing 23, eclipse-plugin 157; UI tests 14;
 `RegressionSuite` 28, 0 failures.
 
 ## 6. Everyday scenarios

@@ -89,7 +89,7 @@ cd /d C:\All_GitHub_Desktop\agentic-debugger-for-eclipse && call mvn verify -Dru
 ```
 One class of unit tests: add `-Dtest=ClaudeRegistrationTest -Dsurefire.failIfNoSpecifiedTests=false`.
 Before the `-with-test-eclipse` names: Run → Remove All Breakpoints in the test Eclipse (until the tests clean the
-test projects themselves). Expected (2 Dec, activity-minimize-1): unit tests report 101, mcp-server 43, testing 23, eclipse-plugin 151; UI
+test projects themselves). Expected (5 Dec, claude-hooks-1): unit tests report 108, mcp-server 43, testing 23, eclipse-plugin 157; UI
 tests 14; `RegressionSuite` 28.
 
 Full round before a commit, from a delivery zip (unit tests, UI tests, `RegressionSuite`, build, install; the debugger

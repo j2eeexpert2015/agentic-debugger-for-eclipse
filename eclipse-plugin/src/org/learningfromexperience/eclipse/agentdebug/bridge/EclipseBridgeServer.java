@@ -43,6 +43,11 @@ public class EclipseBridgeServer implements AutoCloseable {
 
     private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("AGENTDEBUG_PORT", "8765"));
 
+    /** OPEN-88: this Eclipse's bridge port (8765, or AGENTDEBUG_PORT); the Claude Code hooks listen on the next one. */
+    public static int port() {
+        return PORT;
+    }
+
     private static final String HOST = "127.0.0.1";
 
     /** Live events for the Agent Activity view (OPEN-36); handled before the lanes. */

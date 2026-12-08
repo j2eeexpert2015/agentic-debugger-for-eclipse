@@ -43,6 +43,7 @@ public final class ClaudeCodePreferences extends PreferencePage implements IWork
     private Composite root;
     private PrefUi.Section setup;
     private PrefUi.Section skill;
+    private org.eclipse.swt.widgets.Button conversation;
     private final AtomicBoolean busy = new AtomicBoolean();
     private Registration registration = Registration.CHECKING;
     private String detail;
@@ -69,9 +70,21 @@ public final class ClaudeCodePreferences extends PreferencePage implements IWork
         Map<Action, String> skillButtons = new LinkedHashMap<>();
         skillButtons.put(Action.INSTALL, "Install");
         skillButtons.put(Action.UPDATE, "Update");
-        skill = new PrefUi.Section(PrefUi.group(root, "Skill", "Tells the agent how to debug with these tools. Kept in"
+        Composite skillGroup = PrefUi.group(root, "Skill", "Tells the agent how to debug with these tools. Kept in"
                 + " ~/.claude/skills/eclipse-debugger. GitHub Copilot reads it there too. A copy you changed is never"
-                + " overwritten."), skillButtons, this::skillAction);
+                + " overwritten.");
+        skill = new PrefUi.Section(skillGroup, skillButtons, this::skillAction);
+        // OPEN-88 (Ayan, 5 Dec 2026): the conversation in Agent Activity and the report, from hooks in the skill.
+        conversation = PrefUi.check(skillGroup, "Show the conversation in Agent Activity and the report",
+                "Adds three Claude Code hooks to the skill's header: your prompts and replies, the agent's answers and"
+                        + " the shell commands it runs then appear in the Timeline. They work only in a conversation that"
+                        + " used the skill, and only on this computer (127.0.0.1). Claude Code's settings files are not"
+                        + " changed. If Eclipse is closed during such a conversation, Claude Code shows 'hook failed'"
+                        + " lines. Claude Code only.", ClaudeIntegration.hooksWanted());
+        conversation.addListener(SWT.Selection, e -> {
+            ClaudeIntegration.wantHooks(conversation.getSelection());
+            skillAction(Action.UPDATE);
+        });
         check(Done.NOTHING);
         return root;
     }
@@ -180,6 +193,7 @@ public final class ClaudeCodePreferences extends PreferencePage implements IWork
 
     private void draw() {
         boolean working = busy.get();
+        if (conversation != null && !conversation.isDisposed()) conversation.setEnabled(!working);
         String usage = registration == Registration.CURRENT ? ClaudeUsage.line() : null;
         setup.show(PreferenceStates.claudeSetup(registration, detail, done, usage));
         String installed = PreferenceStates.version(ClaudeIntegration.claudeSkillFolder().resolve("SKILL.md"));

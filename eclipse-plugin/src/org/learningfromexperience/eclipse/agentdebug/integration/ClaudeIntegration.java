@@ -103,7 +103,7 @@ public final class ClaudeIntegration {
      */
     void stageSkill() {
         try {
-            Map<String, byte[]> files = bundledSkillFiles();
+            Map<String, byte[]> files = claudeSkillFiles();
             if (files.isEmpty()) return;
             List<String> done = SkillInstaller.install(files, skillFolder(), directory.resolve("skill-installed.properties"));
             for (String line : done) System.out.println("[Eclipse Agentic Debugger] Skill " + line);
@@ -144,6 +144,44 @@ public final class ClaudeIntegration {
         }
         return files;
     }
+
+    /**
+     * OPEN-88: the skill as Claude Code gets it: the bundled files, with the hooks for Agent Activity added to the
+     * header of SKILL.md unless switched off on the Claude Code preference page ({@link ClaudeHookSetup}). GitHub
+     * Copilot's copy ({@link CopilotSkill}) stays without them.
+     */
+    Map<String, byte[]> claudeSkillFiles() throws IOException {
+        Map<String, byte[]> files = bundledSkillFiles();
+        byte[] skill = files.get("SKILL.md");
+        if (skill != null && hooksWanted()) {
+            int port = ClaudeHookSetup.port(org.learningfromexperience.eclipse.agentdebug.bridge.EclipseBridgeServer.port());
+            files.put("SKILL.md", ClaudeHookSetup.withHooks(skill, port, ClaudeHookSetup.token(directory)));
+        }
+        return files;
+    }
+
+    /** OPEN-88: the preference "Show the conversation" (on by default). Never throws. */
+    public static boolean hooksWanted() {
+        try {
+            return org.eclipse.core.runtime.preferences.InstanceScope.INSTANCE.getNode(PLUGIN_ID)
+                    .getBoolean(ClaudeHookSetup.PREFERENCE, true);
+        } catch (RuntimeException | LinkageError unreadable) {
+            return true;
+        }
+    }
+
+    /** OPEN-88: stores the preference; the caller then writes the skill again. Never throws. */
+    public static void wantHooks(boolean on) {
+        try {
+            var preferences = org.eclipse.core.runtime.preferences.InstanceScope.INSTANCE.getNode(PLUGIN_ID);
+            preferences.putBoolean(ClaudeHookSetup.PREFERENCE, on);
+            preferences.flush();
+        } catch (Exception notStored) {
+            // The skill is still written as asked for this time.
+        }
+    }
+
+    private static final String PLUGIN_ID = "org.learningfromexperience.eclipse.agentdebug";
 
     /** {@code ~/.claude/skills/eclipse-debugger}; Claude Code reads user skills from there. */
     private static Path skillFolder() {
@@ -240,7 +278,7 @@ public final class ClaudeIntegration {
      * changed (SkillInstaller). Unlike the silent start-up refresh, failures are reported.
      */
     public String installSkill() throws IOException {
-        Map<String, byte[]> files = bundledSkillFiles();
+        Map<String, byte[]> files = claudeSkillFiles();
         if (files.isEmpty()) throw new IOException("The skill is not packed in this plugin.");
         Files.createDirectories(directory);
         List<String> done = SkillInstaller.install(files, skillFolder(), directory.resolve("skill-installed.properties"));

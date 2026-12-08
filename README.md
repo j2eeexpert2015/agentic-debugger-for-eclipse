@@ -131,6 +131,10 @@ before each one), untick *Only the Agentic Debugger agent, without asking each t
   Preferences → Agentic Debugger → *Ask before running expressions and tracepoints*.
 - **The bridge** listens on 127.0.0.1 only and accepts only callers with the private token kept in
   `~/.eclipse-agentdebug`.
+- **The conversation (Claude Code).** In a conversation that used the eclipse-debugger skill, your prompts and replies,
+  the agent's answers and the shell commands it runs are shown in Agent Activity and the report (secret-looking values
+  in commands are masked). They come from hooks in the skill, sent only to 127.0.0.1 with a private token. Switch it
+  off on Preferences → Agentic Debugger → Claude Code.
 
 ## Updating
 

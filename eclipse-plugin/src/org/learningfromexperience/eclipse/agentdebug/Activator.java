@@ -16,6 +16,20 @@ public class Activator implements BundleActivator {
 
     private static EclipseBridgeServer bridgeServer;
 
+    /** OPEN-88: receives the Claude Code hooks of the skill; null when its port was taken. */
+    private static org.learningfromexperience.eclipse.agentdebug.bridge.ClaudeHookServer hookServer;
+
+    /** OPEN-88: keeps the hook receiver so that it is closed with the plugin. */
+    public static synchronized void setHookServer(org.learningfromexperience.eclipse.agentdebug.bridge.ClaudeHookServer server) {
+        if (hookServer != null) hookServer.close();
+        hookServer = server;
+    }
+
+    /** OPEN-88: true while the hook receiver is listening (for the preference page). */
+    public static synchronized boolean hooksListening() {
+        return hookServer != null;
+    }
+
     /** OPEN-61: true while the bridge server is running (for the setup check). */
     public static synchronized boolean bridgeRunning() {
         return bridgeServer != null;
@@ -57,6 +71,10 @@ public class Activator implements BundleActivator {
             if (bridgeServer != null) {
                 bridgeServer.close();
                 bridgeServer = null;
+            }
+            if (hookServer != null) {
+                hookServer.close();
+                hookServer = null;
             }
         }
 

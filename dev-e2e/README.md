@@ -35,6 +35,11 @@ The integration tests are JUnit 5 classes in `testing/src/test/java/.../e2e`, on
 | `ExtendedSuite` | AbandonedSessionCleanupTests, AgentEclipseConnectionTests | 9 |
 | `FullSuite` | both | 30 |
 
+**Claude Code hook probe (OPEN-88, test only):** `java dev-e2e/HookProbe.java` writes a temporary skill
+`~/.claude/skills/hook-probe` whose header declares HTTP hooks to `127.0.0.1:21799`, prints only event names, field
+names and text lengths of what arrives, and removes the skill when you press Enter. It answered, on 5 Dec 2026, whether
+hooks in a skill work (they do) before the plugin used them (ADR-010).
+
 Before 25 Nov 2026 the tests ran with `java dev-e2e/DevE2E.java test` and groups named `phase1`, `phase2`, `boot`, `boot-quote`, `acceptance`, `boot-gaps`, `stops`, `lease`, `bridge`, `claude`; `DevE2E test` now says what replaced it. The acceptance records below keep the names used at the time.
 
 ## Bridge stability tests (CORE-13)

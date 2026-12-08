@@ -258,6 +258,21 @@ public final class ActivityStore {
                         null, at);
                 inv.finishRunning(done);
             }
+            case "hookStep" -> {
+                // OPEN-88: a message or shell command from Claude Code's hooks: always a step of its own (it must never
+                // complete a running tool call), and only for an investigation that is known.
+                inv = investigations.get(id);
+                if (inv == null) return null;
+                long ms = Math.max(0, number(e.get("durationMs")));
+                String started = at;
+                try {
+                    started = java.time.Instant.parse(at).minusMillis(ms).toString();
+                } catch (RuntimeException unparsable) {
+                    // keep the end as the start
+                }
+                inv.add(new Step(Json.str(e.get("kind")), Json.str(e.get("title")), Json.str(e.get("status")),
+                        strings(e.get("details")), ms, started, at));
+            }
             case "investigationFinished" -> {
                 inv = known(id, at);
                 // Ended in Eclipse (stopped by the user, or expired): the MCP server's later end is not news.

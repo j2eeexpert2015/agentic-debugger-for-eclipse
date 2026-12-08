@@ -110,6 +110,22 @@ public class AgentDebugStartup implements IStartup {
                     // Register bridge for lifecycle management.
                     Activator.setBridgeServer(bridgeServer);
 
+                    // OPEN-88: the Claude Code hooks of the skill (your prompts and replies, the agent's answers and
+                    // the shell commands it runs) on the port after the bridge. Optional: a taken port only means the
+                    // conversation is not shown.
+                    try {
+                        int hookPort = org.learningfromexperience.eclipse.agentdebug.integration.ClaudeHookSetup.port(
+                                EclipseBridgeServer.port());
+                        String hookToken = org.learningfromexperience.eclipse.agentdebug.integration.ClaudeHookSetup.token(
+                                java.nio.file.Path.of(System.getProperty("user.home"), ".eclipse-agentdebug"));
+                        org.learningfromexperience.eclipse.agentdebug.bridge.ClaudeHookServer hooks =
+                                new org.learningfromexperience.eclipse.agentdebug.bridge.ClaudeHookServer(hookPort, hookToken);
+                        hooks.start();
+                        Activator.setHookServer(hooks);
+                    } catch (Exception | LinkageError failure) {
+                        System.err.println("[Eclipse Agentic Debugger] Claude Code hooks not received: " + failure.getMessage());
+                    }
+
                     // OPEN-85: the agent's breakpoints are not put into classes generated at runtime (Spring proxies),
                     // which have no line numbers and would make Eclipse open a dialog that holds up the debugger.
                     // Registered here, after the bridge is up and before any agent command can set a breakpoint:

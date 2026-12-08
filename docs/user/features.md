@@ -121,6 +121,7 @@ applications is open item OPEN-27.
 | G11 | Open report, Clear | In Eclipse only: open the finished investigation's HTML report; clear the page until the next investigation. | Manual |
 | G12 | Build stamp | The bottom line names the plugin and MCP server builds. | Unit (BS-U) |
 | G13 | Plugin icon | The Runtime Trace icon on the Agent Activity window (title bar, minimized) and view tab, in Show View, on the project menu "Agentic Debugger" and, as a 32 px image, in Help → About Eclipse IDE. The update-site page shows the logo and the tagline. | UI tests (UI-06h), manual |
+| G14 | The conversation (Claude Code) | Your prompts and replies (blue), the agent's answers and the shell commands it runs itself (in the agent's colour, with a SHELL label) appear in the Timeline, after the calls of the step they happened in; the Prompt panel adds the follow-ups. From three Claude Code hooks in the eclipse-debugger skill: only in a conversation that used the skill, only on this computer. The report is written again after the agent's last answer so it holds them too. Switch: Preferences → Agentic Debugger → Claude Code → "Show the conversation…" (on). If Eclipse is closed during such a conversation, Claude Code shows "hook failed" lines. Not for Copilot. | Unit (CH-U, CHS-U, CHR-U, AA-U16) |
 
 ## H. Session report
 

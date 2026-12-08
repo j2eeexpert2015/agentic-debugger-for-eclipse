@@ -1,4 +1,4 @@
-# Handoff (3 Dec 2026)
+# Handoff (5 Dec 2026)
 
 Where the work stands, for whoever picks it up next: a person or a coding agent in a new chat. **This page is the
 current state, not a log**: replace sections when they change. Finished work is in the Done table of
@@ -20,7 +20,7 @@ current state, not a log**: replace sections when they change. Finished work is 
 | Test workspace | `%LOCALAPPDATA%\AgenticDebugger\java-e2e-workspace` (projects `phase-one-debugging`, `spring-boot-debugging`) |
 | Bridge port of the test Eclipse | 21766 (`dev-e2e/e2e.properties`, never committed) |
 | Copilot | GitHub Copilot for Eclipse 0.22 nightly; models via "Auto" |
-| Expected test counts | Unit tests report 101, mcp-server 43, testing 23, eclipse-plugin 151; UI tests 14; `RegressionSuite` 28, 0 failures |
+| Expected test counts | Unit tests report 108, mcp-server 43, testing 23, eclipse-plugin 157; UI tests 14; `RegressionSuite` 28, 0 failures |
 | Platform | Tested on Windows only; Linux and macOS not tested |
 
 ## 2. How a delivery is checked
@@ -32,28 +32,26 @@ Desktop; the assistant never pushes. Details: [working agreement](working-agreem
 
 ## 3. State of `main`
 
-`main` = `83be045` (3 Dec): logo and tagline in the README (OPEN-103), after documentation by reader (OPEN-102) and
-README and Apache License 2.0 (OPEN-101). Merged in the last days, all checked by Ayan (details in the STATUS rows):
-reliability and setup (OPEN-91, 93, 94: server jar update never silent; 95: build stamp), the agent's name in brackets
-(OPEN-96), Agent Activity and report open in Tabs on Timeline (OPEN-97), small fixes (OPEN-98), minimize button on the
-Agent Activity window (OPEN-99). Ayan uploaded the social card and filled in the repository About (branding.md rows 2,
-3).
+`main` = `0b75092` (3 Dec): Timeline follows in Tabs mode (OPEN-100, confirmed live by Ayan), after the logo inside
+Eclipse (OPEN-104), logo and tagline (OPEN-103), documentation by reader (OPEN-102) and README and Apache License 2.0
+(OPEN-101). Earlier merges, all checked by Ayan, are in the STATUS rows. The token counts of 3–4 Dec (OPEN-67) were
+dropped by Ayan on 4 Dec and never merged.
 
 ## 4. In flight
 
-**Timeline follow in Tabs mode (`work/timeline-follow-2`, OPEN-100, delivered 3 Dec; from `work/eclipse-icons`, so
-merge OPEN-104 first):** the follow code of 2 Dec restored, with a log of its decisions (`tlLog`), and UI test UI-06i
-that plays a long run into a narrow window in Eclipse's own browser and checks the Timeline's end is in view. It
-follows in Chrome (checked 3 Dec) and, by UI-06i's log, in Eclipse's Edge too (Ayan 3 Dec 19:19: scrolled at every
-step); that first run failed only on the test's own split of the answer, fixed in `timeline-follow-2b.zip`. Next: UI-06i
-green, then a live run with Tabs on the Timeline tab. Also open: Agent Activity did not turn dark
-with Eclipse (3 Dec): first check Preferences → Agentic Debugger → "Look of Agent Activity" (the page's Light/Dark
-button stores Light or Dark, which stops following Eclipse).
+**The conversation from Claude Code hooks (`work/claude-hooks`, OPEN-88, from `main` 0b75092; ADR-010):** your
+prompts and replies, the agent's answers and the shell commands it runs appear in the Timeline (mockup
+`hooks-mockup-2.html`, agreed 5 Dec 11:26). The hooks are in the header of the eclipse-debugger skill, added by the
+plugin when it installs the skill; `ClaudeHookServer` receives them on the port after the bridge; the report is written
+again after the last answer. Checked before building with `dev-e2e/HookProbe.java` (5 Dec 12:22). Delivered in
+`claude-hooks-1.zip`; next: the full round, then a live run in the test Eclipse (after the install the skill is
+updated at the next start; then a new Claude session). Also open: Agent Activity did not turn dark with Eclipse
+(3 Dec): first check Preferences → Agentic Debugger → "Look of Agent Activity".
 
 ## 5. Next and open decisions
 
-1. **Timeline follow in Tabs mode (OPEN-100): taken up again 3 Dec 18:45** (`work/timeline-follow-2`, see section 4).
-   The old branch `work/agent-name-and-tabs` is no longer needed once this is merged.
+1. **The conversation from Claude Code hooks (OPEN-88): in progress** (see section 4). The old branches
+   `work/agent-name-and-tabs` and `work/model-usage` are no longer needed and can be deleted.
 2. **Masking and platform review (3 Dec): waiting for Ayan.** Masking checks value names only; proposed fixes are
    listed with Ayan. Platform-specific behaviour is behind `isWindows()`; for Linux and macOS a `.sh` launcher, the
    claude path on macOS and token file permissions are open. Two decisions: whether to mask the user's prompt in
@@ -69,10 +67,13 @@ button stores Light or Dark, which stops following Eclipse).
 
 ## 6. Last delivery
 
-`timeline-follow-2b.zip` (3 Dec): UI-06i splits the page's answer into at most 7 parts (the log holds `|`). Before it,
-`timeline-follow-2.zip` (3 Dec, branch `work/timeline-follow-2` on top of `work/eclipse-icons` 811e0ad; OPEN-100):
-`tlFollow` and `tlLog` in `activity-app.js`, AA-U14 (report 101), UI-06i (UI tests 14). Full round and an install.
-Before it: `eclipse-icons-1.zip` (OPEN-104), checked by Ayan 18:34 (all places).
+`claude-hooks-1.zip` (5 Dec, branch `work/claude-hooks` from `main` 0b75092; OPEN-88): report module
+`ClaudeHookEvents` (new), event `hookStep` (`ActivityEvents`, `ActivityStore`), page (`activity-app.js/.css`: steps from
+the hooks in `D.msgs`, shown after the calls of their step, Prompt and follow-ups); plugin `ClaudeHookSetup` and
+`ClaudeHookServer` (new), `ClaudeIntegration` (skill with hooks, preference), `EclipseBridgeServer.port()`,
+`AgentDebugStartup`, `Activator`, `ClaudeCodePreferences` (checkbox); `dev-e2e/HookProbe.java`; tests CH-U1..6,
+AA-U16 (report 108), CHS-U1..3, CHR-U1..3 (eclipse-plugin 157); replay `spring-four-pauses-hooks.txt`; docs (features
+G14, code map, ADR-010, README privacy, STATUS, counts). Before it: `hook-probe-1.zip` (the probe alone).
 
 ## 7. Noticed, not started
 

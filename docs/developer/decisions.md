@@ -87,3 +87,25 @@ Ownership is decided only by labels the plugin wrote (`owner=agent` plus investi
 **R2a (24 Nov 2026).** One report per investigation instead of per agent session, named `<application>_<yyyy-MM-dd>_<HH-mm-ss>.html` by `ReportFiles` in `report-model` (a second report of the same application in the same second gets `_2`; existing files are never overwritten). The MCP server chooses the file when the investigation ends and passes it to the writer in `InvestigationFinished.reportFile`, so it can print the full path in its log and return it from the new tool `get_investigation_report`; tool results themselves stay unchanged (rule 3). The first card shows the user's request: the exact prompt when a test harness provides it (`AGENTDEBUG_REPORT_PROMPT`), otherwise the agent's `request` argument of `begin_debug_investigation`, labelled as such. The last card shows the agent's conclusion from the `summary` argument of `finish_debug_investigation`. Both arguments are used only for the report and never sent to Eclipse. *Changed 29 Nov (OPEN-78): the name is `<application>-v<n>.html`, one more than the highest version of that application in the folder; the date and time are only inside the report.*
 
 **One module, own writer (25 Nov 2026, OPEN-38 step 4).** ChainTest replaced: about 500 lines of the ChainTest writer worked around ChainTest's page, and the Agent Activity view already rendered the same investigation from the same events. `report-model`, `report-format` and `report-chaintest` became one module `report` without dependencies: the events and the recorder (unchanged), the shared formatting, the Agent Activity store and page (moved from the plugin, package `report.activity`; the plugin embeds `lib/report.jar`), the event JSON `ActivityEvents` (moved from the MCP server's `ActivityForwarder`) and `HtmlReportWriter`, which feeds the events into its own `ActivityStore` and writes `ActivityPage.report(...)`: one self-contained file, the view's page without its live parts. The plug-in mechanism for several writers (`ReportWriterProvider`, `ServiceLoader`, `META-INF/services`) was removed; `ReportRecorders` creates the one writer directly. The rules hold as before: rendering only on the recorder's thread; the writer cannot reach a tool result; rule 1 now reads "nothing in `report` depends on the MCP server, Eclipse or any library". Setting `AGENTDEBUG_REPORT=html` (default); the old value `chaintest` means the same. Tests HW-U1..U5.
+
+## ADR-010 — The conversation from Claude Code hooks declared in the skill (OPEN-88)
+
+**Context (Ayan, 5 Dec 2026).** Eclipse sees only the agent's calls to our tools, not what you type, what the agent
+answers, or commands it runs itself. Claude Code hooks are the only source. A hook setup in Claude Code's settings
+files (as in the IntelliJ recorder) brings setup, removal, folder and port problems.
+
+**Decision.** The hooks are declared in the header of the eclipse-debugger skill, a documented place ("Hooks in skills
+and agents"): they fire only in a conversation that used the skill and end with /clear or exit; Claude Code's settings
+files are never written. The plugin adds them when it installs the skill (`ClaudeHookSetup`, preference on by default;
+GitHub Copilot's copy stays without them). Three HTTP hooks: UserPromptSubmit, Stop, PostToolUse for Bash and the begin
+call, to `127.0.0.1:<bridge port + 1>/claude-hooks` with a private token, 5 s timeout. A small HTTP reader in the plugin
+(`ClaudeHookServer`; the JDK HTTP server's package is not something an Eclipse plugin can rely on) turns them into
+`hookStep` events (`ClaudeHookEvents`): never tool calls, so they never complete a running call and are not counted.
+A conversation is tied to an investigation by the begin call's result (or the only open Claude Code investigation).
+After the agent's last answer Eclipse writes the report again from its own copy.
+
+**Consequences.** Checked before building with `dev-e2e/HookProbe.java` (5 Dec 12:22). The prompt that loads the skill
+is not sent to hooks, so the first prompt stays "as passed on by the agent" unless it came after the skill was loaded.
+With Eclipse closed during such a conversation, Claude Code shows "UserPromptSubmit hook failed / Stop hook failed"
+lines; accepted (Ayan, 5 Dec), because the debugger tools do not work then either. Two Eclipses on the same machine
+write the skill with their own port; the last one started wins.

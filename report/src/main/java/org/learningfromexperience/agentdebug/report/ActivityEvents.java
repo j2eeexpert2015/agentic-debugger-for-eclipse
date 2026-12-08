@@ -16,6 +16,7 @@ import java.util.List;
  *   <li>{@code stepStarted}: investigationId, at, kind, title;</li>
  *   <li>{@code stepRecorded}: investigationId, at, kind, status, title, details (array), durationMs;</li>
  *   <li>{@code investigationFinished}: investigationId, at, outcome, conclusion, cleanup (array), reportFile;</li>
+ *   <li>{@code hookStep} (OPEN-88, Eclipse only): the fields of {@code stepRecorded}; a step from Claude Code's hooks;</li>
  *   <li>{@code eventsDropped}: count.</li>
  * </ul>
  * {@code at} is an ISO-8601 instant; absent values are JSON null. Details use the report's convention: the line
@@ -44,6 +45,17 @@ public final class ActivityEvents {
         return new Writer("stepRecorded").field("investigationId", e.investigationId()).field("at", e.at().toString())
                 .field("kind", e.kind().name()).field("status", e.status().name()).field("title", e.title())
                 .list("details", e.details()).number("durationMs", e.durationMs()).toString();
+    }
+
+    /**
+     * OPEN-88: a step from Claude Code's hooks (a message or a shell command the agent ran itself), as type
+     * {@code hookStep}: like {@code stepRecorded}, but always a step of its own; it never completes a running call.
+     */
+    public static String hookStep(String investigationId, String at, String kind, String status, String title,
+                                  List<String> details, long durationMs) {
+        return new Writer("hookStep").field("investigationId", investigationId).field("at", at).field("kind", kind)
+                .field("status", status).field("title", title).list("details", details).number("durationMs", durationMs)
+                .toString();
     }
 
     public static String json(ReportEvent.InvestigationFinished e) {

@@ -15,16 +15,19 @@ function table(lines){var rows=[],hdr=null;
 function frameOf(f){var m=(f||'').trim().match(/^(?:.*\.)?([\w$]+)\.([\w$<>]+):(\d+)$/);return m?{cls:m[1],method:m[2],line:+m[3]}:null;}
 function build(m){
   var d={model:m,steps:[],title:'Debugging session',request:m.request||'',agent:{client:m.client||'',model:m.model||'',skill:m.skill||'',effort:m.effort||''},
-    analysis:null,conclusion:m.conclusion||'',cleanup:m.cleanup||[],finish:null,outcome:m.outcome||null};
+    analysis:null,conclusion:m.conclusion||'',cleanup:m.cleanup||[],finish:null,outcome:m.outcome||null,msgs:[]};
+  var n=0;
   T0=m.startedAt||0;
   try{d.analysis=m.analysis||null;}catch(x){d.analysis=null;}
   (m.steps||[]).forEach(function(s,i){
     var lines=[].concat.apply([],(s.details||[]).map(function(l){return String(l).split('\n');})),k=lines.indexOf(TECH),reader=k<0?lines:lines.slice(0,k),tech=k<0?[]:lines.slice(k+1),args={};
     tech.forEach(function(l){var x=l.match(/^(\w+): ([\s\S]*)$/);if(x)args[x[1]]=x[2];});
     var st0=s.start?s.start:(s.end?s.end-Math.max(0,s.ms||0):T0);   // no start recorded: from its end and duration
-    var o={n:i+1,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:st0-T0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
+    var o={n:0,kind:s.kind,status:s.status,title:s.title||'',ms:s.ms||0,start:st0-T0,end:s.status==='RUNNING'||!s.end?null:s.end-T0,
       tool:args.Tool||'',args:args,reader:reader};
     if(o.end!=null&&o.end<o.start)o.end=o.start;
+    if(hookOf(o)){d.msgs.push(o);return;}   // OPEN-88: from Claude Code's hooks, shown between the steps, not a call
+    o.n=++n;
     if(s.kind==='STOP'&&/^Paused/.test(o.title)){
       var th=reader.filter(function(l){return l.indexOf('Thread: ')===0;})[0],fr=reader.filter(function(l){return l.indexOf('Frames: ')===0;})[0];
       o.thread=th?th.slice(8):'';o.frames=fr?fr.slice(8).split('<').map(function(x){return x.trim();}).filter(Boolean):[];
@@ -342,8 +345,26 @@ function timeline(st,c){var A=c.anchors,L=st.seen,G={},top=[],cur=RPL.on&&RPL.i>
   var tbl=function(list){return '<table class="c">'+list.map(function(x){return callRow(st,x[0],x[1],L,cur,live);}).join('')+'</table>';};
   var h=c.h.replace(/\u0001M(\w+)\u0001/g,function(m,g){var n=(G[g]||[]).length;if(!n)return '';
       return '<button class="gcnt'+(gFold[g]?' shut':'')+'" title="Show or hide the calls of this step" onclick="event.stopPropagation();gFold[\''+g+'\']=!gFold[\''+g+'\'];draw(window.__T);return false;"><span class="gf">&#9662;</span>'+n+' call'+(n>1?'s':'')+'</button>';})
-    .replace(/\u0001S(\w+)\u0001/g,function(m,g){return (G[g]||[]).length&&!gFold[g]?'<div class="gcalls">'+tbl(G[g])+'</div>':'';});
-  return (top.length?'<div class="gcalls">'+tbl(top)+'</div>':'')+h;}
+    .replace(/\u0001S(\w+)\u0001/g,function(m,g){return ((G[g]||[]).length&&!gFold[g]?'<div class="gcalls">'+tbl(G[g])+'</div>':'')+hookRows(st,A,g);});
+  return hookRows(st,A,null)+(top.length?'<div class="gcalls">'+tbl(top)+'</div>':'')+h;}
+// ---------- OPEN-88 (Ayan, 5 Dec 2026; mockup hooks-mockup-2.html): the conversation, from Claude Code's hooks ----------
+// Optional, Claude Code only: the hooks of the eclipse-debugger skill tell Eclipse your prompts and replies (blue), the
+// agent's answers (red) and the shell commands it runs itself (red, SHELL). Steps whose technical lines say "Source:
+// Claude Code hook"; they are never tool calls: not numbered, not in the call log or the diagrams. In the Timeline each
+// one sits after the calls of the step it happened in, always visible. Without the hooks (or with Copilot) nothing shows.
+var hkAll={};
+function hookOf(o){return /^Claude Code hook/.test(o.args.Source||'');}
+function hookMsg(o){var m=o.args.Message||'';return m?{agent:/^from agent/.test(m),kind:m.replace(/^from (agent \([^)]*\)|you), /,'')}:null;}
+function hookWaited(o){var a=o.start,b=o.end!=null?o.end:a;return D.steps.some(function(s){return s.kind==='STOP'&&/^Paused/.test(s.title)&&s.end!=null&&s.end>=a&&s.end<=b;});}
+function hookRows(st,A,g){return (D.msgs||[]).filter(function(o){return (o.start<=st.T||D.finish!=null&&!RPL.on&&st.T>=D.finish)&&(A.length?groupOf(o,A):null)===g;}).map(function(o){return hookRow(o);}).join('');}
+function hookRow(o){var mg=hookMsg(o),t='<span class="hkt">'+clk(o.start)+'</span>';
+  if(!mg){var out=(o.reader||[]).filter(function(l){return l.trim();})[0]||'',cmd=o.title.replace(/^Shell: /,'');
+    return '<div class="hk hka hks"><span class="hkw">'+esc(AGT())+' ran</span><span class="hkc">SHELL</span><code class="hkd" title="'+esc(cmd)+'">'+esc(cmd)+'</code>'
+      +'<span class="hkr">'+(o.status==='FAILED'?'failed &#183; ':'')+(hookWaited(o)?'waited at a breakpoint &#183; ':'')+(out?esc(out.length>60?out.slice(0,60)+'\u2026':out)+' &#183; ':'')+dur(o.ms)+'</span>'+t+'</div>';}
+  var text=(o.reader||[]).join('\n'),long=text.length>600||text.split('\n').length>8,key=D.msgs.indexOf(o),open=!!hkAll[key];
+  return '<div class="hk '+(mg.agent?'hka':'hky')+'"><span class="hkw">'+(mg.agent?esc(AgD())+' &#8594; you':'You &#8594; '+esc(AgD()))+'</span>'
+    +'<div class="hkb"><div class="hkm">'+esc(mg.kind)+'</div><div class="hkx'+(long&&!open?' clip':'')+'">'+esc(text)+'</div>'
+    +(long?'<button class="pm" onclick="hkAll['+key+']=!hkAll['+key+'];draw(window.__T);return false;">'+(open?'show less &#9652;':'show all &#9662;')+'</button>':'')+'</div>'+t+'</div>';}
 function setTl(m){tlMode=m;draw(window.__T);return false;}
 // ---------- render ----------
 var LAYOUT='__LAYOUT__',rightTab='seq';
@@ -390,10 +411,17 @@ function calllog(st,det){var R=rows(st),h='<div class="logbox"><div class="logsc
   return {h:h+'</ol><div class="notrec">Not recorded, so not shown: the prompt as typed, the reasoning and other tools of '+esc(agt())+', the HTTP request that reached the breakpoint.</div></div></div>',n:R.length};}
 function agentName(){var c=String(D.agent.client||'').trim(),sp=c.indexOf(' '),id=sp>0?c.slice(0,sp):c;
   return {name:id.split(/[-_]/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(' '),ver:sp>0?c.slice(sp+1):''};}
+// OPEN-88: each of your replies, with the agent's message just before it (usually its question)
+function hookFollowUps(hm,own){var out=[];hm.forEach(function(o,i){var m=hookMsg(o);if(m.agent||o===own)return;
+    var q=i>0&&hookMsg(hm[i-1]).agent?hm[i-1]:null,cut=function(x){x=(x.reader||[]).join(' ').replace(/\s+/g,' ').trim();return x.length>300?x.slice(0,300)+'\u2026':x;};
+    if(q)out.push('<div><span class="fua">'+clk(q.start)+' '+esc(AgD())+':</span> '+esc(cut(q))+'</div>');
+    out.push('<div><span class="fuy">'+clk(o.start)+' You:</span> '+esc(cut(o))+'</div>');});
+  return out.length?'<div class="fu">'+out.join('')+'</div>':'';}
 function chip(k,label,v){return '<span class="ach '+k+'"><span class="k">'+label+'</span><span class="v">'+esc(v)+'</span></span>';}
-function headHTML(){var q=String(D.request||''),long=q.length>150||q.split('\n').length>2,a=agentName();
-  return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by '+esc(agt())+'</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
-    +(long?'<button class="pm" onclick="promptAll=!promptAll;draw(window.__T);return false;">'+(promptAll?'show less &#9652;':'show all &#9662;')+'</button>':'')+'</div>'
+function headHTML(){var hm=(D.msgs||[]).filter(function(o){return hookMsg(o);}),own=hm.filter(function(o){var m=hookMsg(o);return !m.agent&&/prompt/.test(m.kind);})[0],
+  q=own?(own.reader||[]).join('\n'):String(D.request||''),long=q.length>150||q.split('\n').length>2,a=agentName(),fu=hookFollowUps(hm,own);
+  return '<div class="prompt'+(promptAll?' all':'')+'"><div class="lbl">Prompt'+(fu?' and follow-ups':'')+(own?' <span class="pn2">exactly as you typed it</span>':D.model&&D.model.requestExact===false?' <span class="pn2">as passed on by '+esc(agt())+'</span>':'')+'</div><div class="ptxt">'+esc(q)+'</div>'
+    +(long?'<button class="pm" onclick="promptAll=!promptAll;draw(window.__T);return false;">'+(promptAll?'show less &#9652;':'show all &#9662;')+'</button>':'')+fu+'</div>'
     +agentDetails(a)
     +(M.dropped>0?'<span class="tag" style="color:var(--bad);margin-left:0">'+M.dropped+' EVENTS NOT RECORDED</span>':'')+'</div>';}
 // 1 Dec 11:03 (Ayan): the agent's facts (agent, model, skill, effort) in a section of their own, "Agent details", folded

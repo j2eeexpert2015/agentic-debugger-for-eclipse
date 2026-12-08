@@ -1,5 +1,6 @@
 package org.learningfromexperience.agentdebug.report.activity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -261,5 +262,28 @@ class ActivityAppTest {
         assertTrue(page.contains("  lastKey=c.key;\n  tlFollow(c);\n"), "after every draw");
         assertTrue(page.contains("if(newId){avOn=true;avTab='tl';avOpen();tlKey='';"), "a new investigation follows from its start");
         assertTrue(page.contains("if(tlLog.length>12)tlLog.shift();"), "the last decisions are kept for the UI test");
+    }
+
+    @Test
+    @DisplayName("AA-U16 the conversation from Claude Code's hooks (OPEN-88): its steps reach the page, which shows them apart from the calls")
+    void aaU16() throws java.io.IOException {
+        ActivityStore store = new ActivityStore();
+        try (java.io.InputStream in = ActivityAppTest.class.getResourceAsStream("/activity-runs/spring-four-pauses-hooks.txt")) {
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                line = line.strip();
+                if (!line.isEmpty() && !line.startsWith("#")) assertEquals("{\"status\":\"success\"}", store.accept(line));
+            }
+        }
+        ActivityStore.Investigation inv = store.current();
+        assertEquals(25, inv.steps().size(), "19 calls and 6 steps from the hooks");
+        assertEquals(6, inv.steps().stream().filter(s -> s.details().contains(ClaudeHookEvents.SOURCE)).count());
+        String model = ActivityApp.model(inv, 0, false, null);
+        assertTrue(model.contains("Message: from agent (Claude), answer, the investigation is finished"), "the answer after the finish");
+        String page = ActivityApp.shell(false).replace("\r\n", "\n");
+        assertTrue(page.contains("if(hookOf(o)){d.msgs.push(o);return;}"), "not a call: not numbered, not in the call log or diagrams");
+        assertTrue(page.contains("function hookOf(o){return /^Claude Code hook/.test(o.args.Source||'');}"));
+        assertTrue(page.contains("+hookRows(st,A,g);});"), "after the calls of the step it happened in");
+        assertTrue(page.contains("' and follow-ups'"), "the Prompt panel shows the follow-ups");
+        assertTrue(page.contains(".hk.hka{--hkc:var(--agent)}.hk.hky{--hkc:var(--accent)}"), "the agent's colour; yours blue");
     }
 }
